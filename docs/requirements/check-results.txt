@@ -1,0 +1,13 @@
+PASS 18 scope entries classified once
+PASS 9 included features match SRS stories
+PASS 5 distinct quality targets
+PASS 26 distinct acceptance cases
+PASS Every included requirement has coverage and no case refers to a deferred feature
+PASS AC-07 two eligible windows
+PASS AC-08 pending vs no availability
+PASS AC-09 changed response
+PASS AC-10 gaps and exact fit
+PASS AC-12 vote replacement
+PASS AC-13 stable ranking
+PASS AC-16/17 overlap and boundary examples
+PASS Local document links resolve
