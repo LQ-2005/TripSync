@@ -1,0 +1,377 @@
+commit d373375ff746b89e9747f4bf845438c6e558be59
+docs: define TripSync requirements, shared editing rules and acceptance scenarios
+
+diff --git a/docs/requirements/README.md b/docs/requirements/README.md
+new file mode 100644
+index 0000000..f069c7e
+--- /dev/null
++++ b/docs/requirements/README.md
+@@ -0,0 +1,15 @@
++# TripSync | Requirements
++
++**Course** · CST3492, Assignment B · **Stage** · 1 of 5
++
++TripSync helps a group agree on dates, choose activities and share one itinerary. Start with the decisions, then check how each requirement will be demonstrated.
++
++| Document | What to look for |
++| --- | --- |
++| [Scope and decisions](scope.md) | What belongs in the first release and which choices are still proposals |
++| [Software requirements specification](SRS.md) | User stories, role permissions, business rules and quality targets |
++| [Acceptance criteria](acceptance.md) | A worked trip and reproducible scenarios with expected results |
++| [Requirements review](review.md) | Checks performed on the specification and questions for the team |
++| [AI4SE log](../../AI4SE/log.md) | Original exchanges, decisions and evidence |
++
++Use the FR and NFR identifiers in issues, design notes and tests. An acceptance scenario describes expected behaviour. Record actual application results separately during testing.
+diff --git a/docs/requirements/SRS.md b/docs/requirements/SRS.md
+new file mode 100644
+index 0000000..fb86be2
+--- /dev/null
++++ b/docs/requirements/SRS.md
+@@ -0,0 +1,109 @@
++# TripSync | Software requirements specification
++
++**Version 0.1 · Requirements review**
++
++The [scope register](scope.md) distinguishes user decisions D1–D3 from proposed operating rules. The product is a multi-tier Jakarta EE web application with a user interface, server-side business logic and persistent storage. Frameworks, schema, endpoints and deployment choices belong to design.
++
++## 1. People and permissions
++
++An account can organise one trip and participate in another. The creator is the sole organiser of that trip and also counts as a member for matching, voting and editing. “Participant” below means a joined member other than the organiser. Roles never transfer across trips.
++
++| Action | Signed-in non-member | Participant | Organiser |
++| --- | --- | --- | --- |
++| Create a separate trip or redeem a valid invitation | Yes | Yes | Yes |
++| View this trip, member names and results | No | Yes | Yes |
++| Manage this trip's details and invitations | No | No | Collecting only |
++| Submit or replace own available dates | No | Collecting | Collecting |
++| Change another person's availability or vote | No | No | No |
++| Select final dates | No | No | Collecting only |
++| Propose activities or vote | No | Until publication | Until publication |
++| Add, edit or remove any draft item | No | Scheduling | Scheduling |
++| Publish final itinerary | No | No | Scheduling only |
++| Change a published plan | No | No | No |
++
++Guests may register or sign in. A person with an invite code must authenticate before joining. Membership checks apply to individual activities and itinerary items as well as trip pages.
++
++## 2. Trip lifecycle
++
++| State | What the group can do | Condition for leaving the state |
++| --- | --- | --- |
++| Collecting | Invite, submit availability, propose and vote | Organiser selects one eligible window using current responses. |
++| Scheduling | Propose, vote and jointly edit the itinerary | Organiser publishes a current, valid, non-empty draft. |
++| Published | Read the final itinerary and voting results | Terminal in this version. |
++
++Selecting dates closes joining and freezes the roster, trip details and dates. The roster must stay fixed so that everyone included in the selected window remains accounted for. No action takes a trip backwards in this proposed release. A failed transition leaves the previous state intact.
++
++## 3. User stories and rules
++
++### FR-01 | Accounts
++
++As a traveller, I want to return to my own trips after signing out.
++
++Register with a display name, email and password. Require nonblank fields and a unique email after trimming and case normalisation. Reject invalid credentials. Signing out ends access until a new sign-in. A signed-in user sees only trips they belong to.
++
++### FR-03 | Trip workspace
++
++As an organiser, I want to set the destination and length before asking others when they can travel.
++
++Creating a trip requires a name, destination, inclusive candidate start and end dates and a positive whole number of travel days D. D must fit the range. The creator joins automatically. The trip list shows the name, destination, state and user's role. During Collecting, the organiser may edit the name and destination. The candidate range and D are fixed at creation to keep existing responses valid. When dates are selected, show the final range separately.
++
++### FR-04 | Invitations and membership
++
++As an organiser, I want to control who can join my trip.
++
++While Collecting, the organiser can issue a reusable invitation code or replace it to invalidate the previous code. Joining with a valid code adds a participant and updates the roster and response count. Reusing it cannot duplicate membership or change an existing role. Invalid or closed codes disclose no private trip details.
++
++### FR-05 | Common dates
++
++As a member, I want to find a continuous break that works for the entire group.
++
++1. Each member submits a set of available calendar dates within the candidate range. A new submission replaces that person's earlier set. An explicit “none available” is a response. A missing response is not.
++2. Show responses received out of total members. While any are missing, report who has yet to respond and prevent date selection. Do not silently drop new members from the calculation.
++3. Once all respond, list every sequence of D consecutive calendar days available to every member. Sort by start date, earliest first. A longer shared interval may yield overlapping choices.
++4. If there is no match, report that outcome and allow revised responses. When the organiser chooses a window, recheck it against the latest roster and availability. Reject obsolete choices.
++
++### FR-06 | Activity proposals
++
++As a member, I want to suggest a place so others can evaluate it.
++
++Before publication, any member can submit a nonblank activity name, location and a positive whole number of minutes as the suggested duration. Display the proposer and details to the trip. Proposals are shared within one trip. A proposal alone does not reserve time.
++
++### FR-07 | Activity voting
++
++As a member, I want to change my preference while the group is still deciding.
++
++For each proposal a member may choose Interested, Neutral or Against. A subsequent choice replaces the earlier one. Show counts for each choice, votes cast and total membership. Missing votes are separate from Neutral. Sort by Interested count descending, then Against count ascending, then creation order. All proposals remain eligible for scheduling regardless of votes. A vote never inserts, removes or moves an itinerary item.
++
++### FR-08 | Shared daily itinerary
++
++As a member, I want to adjust activities added by friends and see an ordered plan for each day.
++
++During Scheduling, any member can add a proposal from this trip, edit an existing item's day or times, or remove it from the draft. Removing a scheduled item preserves its proposal and votes. A proposal may appear once in the draft. Use destination-local calendar dates and minute precision. Show the proposal's duration as a suggestion. The saved start and end determine the actual duration. Order by day and start time, including days with no activities.
++
++### FR-09 | Conflict detection
++
++As an editor, I want to know exactly which existing activity blocks a proposed change.
++
++Require a selected trip day and same-day times with start strictly before end. An overlap exists on the same day when **new start < existing end** and **existing start < new end**. Touching endpoints are allowed. Exclude the item being edited from its own check. Reject the entire invalid change, identify the conflicting activity and interval, and preserve the previous draft. Calendar checks do not estimate travel time.
++
++### FR-12 | Publication
++
++As an organiser, I want everyone to see the same final version I approved.
++
++Only the organiser can publish. Present the current draft for confirmation. On confirmation, require at least one item, validate the full itinerary again and check that no intervening change occurred. Reject a stale confirmation and request review of the latest version. Successful publication locks the trip and makes the ordered itinerary available to all members. It does not create a public link.
++
++## 4. Quality requirements
++
++These targets are proposed for the group project. Each has an observable [acceptance scenario](acceptance.md).
++
++| ID | Quality | Proposed target |
++| --- | --- | --- |
++| NFR-01 | Access control | Enforce the role and trip boundary on every server operation. No unauthorised read or successful write in the access matrix checks. |
++| NFR-02 | Concurrent editing | Two writes based on the same draft revision cannot silently overwrite one another. At most one succeeds. The other editor receives a conflict and can reload. Publication follows the same rule. |
++| NFR-03 | Persistence | After an application restart with storage retained, members, date selections, votes and the published order must be identical. |
++| NFR-04 | Usability | At 390 px and 1366 px viewport widths, the vote, schedule and publication flows must be usable without page-wide horizontal scrolling. Validation errors identify the affected field or conflicting item. |
++| NFR-05 | Response time | In a documented local environment with 10 members, 30 proposals and a 7-day itinerary, at least 95 of 100 warmed trip-view requests must succeed within 2 seconds each. Record hardware and timing. |
++
++## 5. Course constraints
++
++Demonstrate the client, server components and data storage. Plan at least three engineering highlights from the assignment list. Comprehensive testing, containerisation and API documentation are candidates for design review. Keep AI interaction and verification records across all five stages. The app does not need an LLM to support this workflow.
+diff --git a/docs/requirements/acceptance.md b/docs/requirements/acceptance.md
+new file mode 100644
+index 0000000..678f020
+--- /dev/null
++++ b/docs/requirements/acceptance.md
+@@ -0,0 +1,51 @@
++# TripSync | Acceptance criteria
++
++These are scenarios for future testing. They contain expected results only. Each scenario starts from the stated preconditions, independently of the previous row unless otherwise noted.
++
++## Walkthrough fixture
++
++Ada organises a Tokyo trip. Ben and Chen participate. Dee is a signed-in outsider who organises a different trip. Use 1–6 June 2027 inclusive, with a requested stay of three days. The numbers below are June calendar dates.
++
++| Member | Available days | Preference on Museum |
++| --- | --- | --- |
++| Ada | 1, 2, 3, 4, 5 | Interested |
++| Ben | 2, 3, 4, 5, 6 | Neutral, later changed to Interested |
++| Chen | 1, 2, 3, 4, 5, 6 | No vote |
++
++The intersection is 2–5 June, yielding 2–4 and 3–5 June. Ada selects 2–4 June. Ben schedules Museum on 2 June from 09:00 to 11:00. Chen tries Café at 10:30, then schedules it from 11:00 to 12:00. Ben moves Café to 11:15–12:15. Ada reviews and publishes. A reopened itinerary must include Ben's edit. No step requires a financial record.
++
++## Functional checks
++
++| Case | Requirement | Given / When | Then |
++| --- | --- | --- | --- |
++| AC-01 | FR-01 | Register Ada, sign in, sign out and request the trip list again. | Access ends at sign-out. Signing back in restores Ada's list. |
++| AC-02 | FR-01 | Submit a blank name, an email differing from Ada's only by case or outer spaces, or a wrong password at login. | Reject each attempt. No second account or unauthorised session exists. |
++| AC-03 | FR-03 | Ada creates the fixture trip, edits its name and opens her list. | One Collecting trip shows the revised name, Tokyo and organiser role. Ada counts once. |
++| AC-04 | FR-03 | Try a reversed range, zero, 1.5 or seven days in a six-day range, then try changing the saved range. | Reject each invalid change. No invalid record or changed range persists. |
++| AC-05 | FR-04 | Ben redeems the active code twice. Ada redeems it too. | Ben counts once. Ada stays organiser. Only Ada can replace the code. |
++| AC-06 | FR-04 | Dee tries a replaced code or an active code after date selection. | Joining fails, membership is unchanged and trip details remain private. |
++| AC-07 | FR-05 | All three submit the dates in the fixture. Ben tries to select dates. Ada then picks 2–4 June. | Show exactly two windows in order. Deny Ben. Accept Ada and switch to Scheduling. |
++| AC-08 | FR-05 | Ada and Ben respond. Chen joins but has yet to respond, then explicitly submits no days. | Initially show 2/3 and Chen pending. Then show 3/3 and no match. Selection stays disabled. |
++| AC-09 | FR-05 | Before Ada confirms 2–4 June, Ben replaces his dates with 3, 4, 5, 6. | Only 3–5 remains. Reject the stale choice. Refuse out-of-range availability without changing Ben's saved dates. |
++| AC-10 | FR-05 | All three list 1, 3, 5 only. Then each replaces that set with 2, 3, 4. | First show no match. Then show exactly 2–4. Gaps never count as consecutive days. |
++| AC-11 | FR-06 | Ben submits Museum, Ueno, 120 minutes. Repeat with a blank location or zero duration. | One valid proposal appears with Ben as proposer. No time slot is created. Invalid submissions are rejected. |
++| AC-12 | FR-07 | Apply the fixture votes. Ben changes Neutral to Interested and resubmits the same choice. | Final counts are 2 Interested, 0 Neutral, 0 Against, 2/3 cast. Chen remains uncounted. |
++| AC-13 | FR-07 | Proposals A, B, C in creation order each get one Interested. A also gets one Against. | Order is B, C, A. No item is scheduled automatically. |
++| AC-14 | FR-08 | Ben and Chen schedule the fixture items. Ben edits Chen's item. Chen removes Ben's, then adds it back. | Both can edit. Removal preserves proposal and votes. Museum sorts first. Empty days remain visible. |
++| AC-15 | FR-08 | Add Museum again on day two, or submit a proposal ID belonging to another trip. | Both are rejected. No extra entry appears. |
++| AC-16 | FR-09 | With Museum at 09:00–11:00, try Café at 10:30–12:00, 09:30–10:00 and 08:00–12:00. | Each overlaps. The message names Museum and its times. No partial change persists. |
++| AC-17 | FR-09 | Save Café at 11:00–12:00, edit it to 11:15–12:15, then try to move it to 10:45–12:15. | Adjacency and the valid edit succeed. The last edit fails and Café remains at 11:15. |
++| AC-18 | FR-09 | Attempt zero length, reversed times, an overnight slot or 5 June. Try Museum's time on 3 June with a different proposal. | Reject the first four. Allow the same time on a different selected day. |
++| AC-19 | FR-12 | Ben tries publishing a valid plan. Ada tries an empty plan, then confirms the updated fixture draft. | Refuse Ben and the empty plan. Accept Ada's current, populated plan. All three see the same ordered result. |
++| AC-20 | FR-12 | After publication try adding a proposal, changing a vote, editing an item or joining. | Reject every mutation. Members retain read access. Dee has none. |
++
++## Quality checks
++
++| Case | Requirement | Given / When | Then |
++| --- | --- | --- | --- |
++| AC-21 | NFR-01 | For each permission in the SRS, try allowed and forbidden actions directly against the server. Include Dee using this trip's IDs and Ben trying to change Chen's vote or availability. | Every denied operation returns no private data and changes nothing. Every permitted operation with valid inputs succeeds. |
++| AC-22 | NFR-02 | Ben and Chen load the same draft and save competing edits to Café. | One edit succeeds. The other is told to reload and sees the winning version. No silent overwrite. |
++| AC-23 | NFR-02 | Ada previews publication. Ben edits Café before she confirms. Repeat with publication winning the race. | In the first run Ada must refresh and reconfirm. In the second, Ben's late write fails. The released version stays intact. |
++| AC-24 | NFR-03 | Restart the application after the walkthrough with the same persistent store and sign in again. | All three memberships, 2–4 June, vote counts, Published status and the two ordered activity times match. |
++| AC-25 | NFR-04 | Run the vote, overlap correction and publication flows at both specified widths. | All controls are reachable without horizontal page scrolling. The error identifies Museum and its time. |
++| AC-26 | NFR-05 | Use the SRS fixture size, record machine details and make five warm-up requests, then 100 sequential timed reads. | At least 95 complete successfully in two seconds or less. Keep individual timings and response status. |
+diff --git a/docs/requirements/check-results.txt b/docs/requirements/check-results.txt
+new file mode 100644
+index 0000000..77d6238
+--- /dev/null
++++ b/docs/requirements/check-results.txt
+@@ -0,0 +1,13 @@
++PASS 18 scope entries classified once
++PASS 9 included features match SRS stories
++PASS 5 distinct quality targets
++PASS 26 distinct acceptance cases
++PASS Every included requirement has coverage and no case refers to a deferred feature
++PASS AC-07 two eligible windows
++PASS AC-08 pending vs no availability
++PASS AC-09 changed response
++PASS AC-10 gaps and exact fit
++PASS AC-12 vote replacement
++PASS AC-13 stable ranking
++PASS AC-16/17 overlap and boundary examples
++PASS Local document links resolve
+diff --git a/docs/requirements/check.py b/docs/requirements/check.py
+new file mode 100644
+index 0000000..9605eeb
+--- /dev/null
++++ b/docs/requirements/check.py
+@@ -0,0 +1,66 @@
++"""Check document coverage and examples only. Run with Python 3.9+."""
++from datetime import date, timedelta
++from pathlib import Path
++import re
++
++HERE = Path(__file__).resolve().parent
++
++
++def read(name):
++    return (HERE / name).read_text(encoding="utf-8")
++
++
++def check(condition, label):
++    if not condition:
++        raise ValueError(label)
++    print("PASS", label)
++
++
++scope, srs, cases = map(read, ("scope.md", "SRS.md", "acceptance.md"))
++rows = re.findall(r"^\| (FR-\d+) \| [^|]+ \| (Include|Defer|Exclude)", scope, re.M)
++numbers = {f"FR-{i:02d}" for i in range(1, 19)}
++check(len(rows) == len(numbers) and set(dict(rows)) == numbers, "18 scope entries classified once")
++included = {item for item, status in rows if status == "Include"}
++features = re.findall(r"^### (FR-\d+) ", srs, re.M)
++quality = re.findall(r"^\| (NFR-\d+) ", srs, re.M)
++check(len(features) == len(included) == 9 and set(features) == included, "9 included features match SRS stories")
++check(len(quality) == len(set(quality)) == 5, "5 distinct quality targets")
++tests = re.findall(r"^\| (AC-\d+) \| (N?FR-\d+) \|", cases, re.M)
++check(len(tests) == 26 and len(dict(tests)) == 26, "26 distinct acceptance cases")
++check(set(dict(tests).values()) == included | set(quality), "Every included requirement has coverage and no case refers to a deferred feature")
++
++
++def windows(responses, days):
++    if None in responses:
++        return None
++    common = set.intersection(*responses)
++    return [(d.day, (d + timedelta(days=days-1)).day) for d in sorted(common)
++            if all(d + timedelta(days=i) in common for i in range(days))]
++
++
++def june(*days):
++    return {date(2027, 6, d) for d in days}
++
++
++a, b, c = june(1, 2, 3, 4, 5), june(2, 3, 4, 5, 6), june(1, 2, 3, 4, 5, 6)
++check(windows([a, b, c], 3) == [(2, 4), (3, 5)], "AC-07 two eligible windows")
++check(windows([a, b, None], 3) is None and windows([a, b, set()], 3) == [], "AC-08 pending vs no availability")
++check(windows([a, june(3, 4, 5, 6), c], 3) == [(3, 5)], "AC-09 changed response")
++check(windows([june(1, 3, 5)] * 3, 3) == [] and windows([june(2, 3, 4)] * 3, 3) == [(2, 4)], "AC-10 gaps and exact fit")
++votes = {}
++for member, vote in [("Ada", "+"), ("Ben", "0"), ("Ben", "+"), ("Ben", "+")]:
++    votes[member] = vote
++check(list(votes.values()) == ["+", "+"], "AC-12 vote replacement")
++ranking = sorted([("A", 1, 1), ("B", 1, 0), ("C", 1, 0)], key=lambda x: (-x[1], x[2]))
++check([item[0] for item in ranking] == ["B", "C", "A"], "AC-13 stable ranking")
++# Times use minutes from midnight. Museum occupies [540, 660).
++intervals = [(630, 720), (570, 600), (480, 720), (660, 720), (675, 735), (645, 735)]
++check([start < 660 and 540 < end for start, end in intervals] ==
++      [True, True, True, False, False, True], "AC-16/17 overlap and boundary examples")
++
++docs = [*HERE.glob("*.md"), *(HERE.parents[1] / "AI4SE").glob("*.md")]
++for doc in docs:
++    for link in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
++        if "://" not in link and not link.startswith("#") and not (doc.parent / link.split("#")[0]).is_file():
++            raise ValueError(f"Missing link in {doc.name}: {link}")
++check(True, "Local document links resolve")
+diff --git a/docs/requirements/review.md b/docs/requirements/review.md
+new file mode 100644
+index 0000000..0258c70
+--- /dev/null
++++ b/docs/requirements/review.md
+@@ -0,0 +1,34 @@
++# TripSync | Requirements review
++
++## Decision history
++
++The user selected TripSync and removed accounting and settlement. During this review the user confirmed all three feature options and chose shared editing with organiser-only publication. These answers resolve the feature and permission questions in the initial scope draft. See [the AI4SE record](../../AI4SE/log.md).
++
++## Desk review by Codex
++
++| Question | Finding and resulting specification |
++| --- | --- |
++| Can three people complete the trip without a financial operation? | Yes in the [walkthrough](acceptance.md). All steps use only dates, preferences, places, membership and times. FR-17 and FR-18 are excluded. |
++| Can a participant edit an item added by someone else? | The early organiser-only proposal conflicted with the user's decision. FR-08 and AC-14 now explicitly permit cross-member edits. AC-19 reserves publication for the organiser. |
++| What if the organiser publishes an old preview? | The latest edit could otherwise be missed. FR-12 and AC-23 require fresh confirmation after another change. |
++| Can the system confuse a missing response with no matching dates? | FR-05 separates pending responses from explicit empty sets. AC-08 checks both outcomes. |
++| Can membership or dates change underneath a draft? | The proposed transition freezes both once the organiser selects dates. AC-06 checks closed invitations. |
++
++## Proposed rules for team review
++
++The user confirmed D1–D3. The following choices have not been separately approved. The team can record changes here without losing the original decisions.
++
++| Topic | Working rule | Trade-off |
++| --- | --- | --- |
++| Date selection | All members must respond. Require a shared consecutive window. | A single non-response can delay planning. |
++| Voting | Votes guide the group. A ranking never forces an item onto the schedule. | An unpopular proposal can still be added. |
++| Publication | A published trip is read-only. Membership and dates freeze earlier, at date selection. | Changing dates later or reopening a trip would require more rules. |
++| Scope and quality | Keep the deferred features outside the first release and validate the proposed device widths and response-time target. | Fewer integrations leave time to test the shared workflow. |
++
++To review as a group, follow the fixture as Ada and Ben, walk through AC-08, AC-14 and AC-23, then record who participated, the date and any agreed changes. A team walkthrough has not been recorded. No application tests have run.
++
++## Reproduce the document checks
++
++From the repository root, run `python docs/requirements/check.py`. The script checks the scope and case identifiers, local links and selected calculations using independent example inputs. It cannot verify a running application or team approval.
++
++The [recorded run](check-results.txt) passed all 13 checks. The calculations cover selected parts of AC-07 to AC-10, AC-12, AC-13, AC-16 and AC-17. The remaining behaviours are specified for later implementation and testing.
+diff --git a/docs/requirements/scope.md b/docs/requirements/scope.md
+new file mode 100644
+index 0000000..2c2ed6e
+--- /dev/null
++++ b/docs/requirements/scope.md
+@@ -0,0 +1,44 @@
++# TripSync | First-release scope
++
++**Purpose** · Help friends decide when to travel, choose activities and publish one shared itinerary. A group can complete the entire workflow without recording any money.
++
++## Decisions from the project conversation
++
++| Decision | What the user confirmed | Effect on the release |
++| --- | --- | --- |
++| D1 | Choose TripSync and drop accounting and settlement to control complexity. | Exclude expense entry, splitting, balances, settlement and payments. |
++| D2 | Include all three proposed features. | Common-date matching, activity voting and schedule conflict detection are required. |
++| D3 | All members edit the itinerary. Only the organiser publishes it. | An ordinary member can add, change and remove draft items. Publication is a separate permission. |
++
++[Source excerpts and decisions](../../AI4SE/log.md) · [Detailed requirements](SRS.md)
++
++## Proposed delivery scope
++
++The following boundaries turn D1–D3 into a manageable release. They are recommendations for team review. The FR numbers follow the most recent project checklist.
++
++| ID | Feature | First-release boundary | Reason |
++| --- | --- | --- | --- |
++| FR-01 | Accounts | Include registration, sign-in and sign-out | Each action needs a known participant. |
++| FR-02 | Profile management | Defer editing and avatars. Capture a display name at registration. | A name is enough to identify trip members. |
++| FR-03 | Trip management | Include create, list, view and planning details | A trip groups its own members, activities and dates. |
++| FR-04 | Membership | Include invitations, joining, roster and trip roles | Keep planning private to the group. |
++| FR-05 | Date matching | Include personal availability and common consecutive dates | D2. |
++| FR-06 | Activity proposals | Include named suggestions with location and duration | A shared shortlist supports voting and scheduling. |
++| FR-07 | Voting | Include one changeable preference per member per proposal | D2. |
++| FR-08 | Daily itinerary | Include shared draft editing and ordered daily views | D3. |
++| FR-09 | Time conflicts | Include validation on creation and edits | D2. |
++| FR-10 | Comments | Defer | Voting covers the first decision workflow. |
++| FR-11 | Notifications | Defer | A refreshed trip view shows current status. |
++| FR-12 | Publication | Include organiser publication and a read-only final plan | D3. |
++| FR-13 | Platform administration | Defer | Trip-level roles cover the current workflow. |
++| FR-14 | Maps | Defer | Written locations suffice for scheduling. |
++| FR-15 | In-app AI | Defer | The team can test matching and voting with fixed inputs. AI4SE still applies to development. |
++| FR-16 | PDF itinerary export | Defer | Members can view the published plan in the app. |
++| FR-17 | Shared accounting | Exclude | D1. |
++| FR-18 | Expense settlement | Exclude | D1. |
++
++## End-to-end outcome
++
++An organiser invites two friends. All three submit availability and vote on proposals. The organiser sets a date range. The friends schedule activities on a shared draft, correct an overlap and review the daily view. The organiser publishes the latest version. All three can reopen the same final plan.
++
++The proposal assumes one destination time zone, day-level availability, same-day activities and a shared trip schedule. Live cursors, booking services, route optimisation and real-time chat are outside this release. [Review open assumptions](review.md) before committing to a design.
