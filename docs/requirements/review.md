@@ -48,7 +48,9 @@ Use the ID in the [rules](business-rules.md) and [scenarios](acceptance.md). OPT
 
 The [change matrix](../design/architecture-review.md) links AR-01 through AR-09 to the original decisions and cases. Desktop replaces mobile acceptance. A private candidate can persist across sessions without altering the shared schedule. Relevant dependency changes invalidate a plan, while a vote change normally gives advice. A trip can adjust an expired candidate range only before date selection.
 
-The [stack](../design/technology-stack.md) identifies providers for trials. Resolve linked city removal, verification-code lifetime and exact active-trip counts during detailed design. Check desktop and response targets against the application. Confirm provider reachability and the treatment of ambiguous local times before release.
+## v1.2 · Approved design details
+
+The [review matrix](../design/design-review.md) traces the six decisions to the rules and cases. City references, ambiguous times, active counts, email-code limits, shared copies and the planning budget now have acceptance criteria. Provider access, desktop behaviour and response times require runtime verification.
 
 ## Reproduce the checks
 

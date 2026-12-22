@@ -2,7 +2,7 @@
 
 [English](algorithms.md) · **简体中文**
 
-**待小组确认 · [详细设计总览](detailed-design.zh-CN.md)**
+**已通过 · 2026-12-23 · [详细设计总览](detailed-design.zh-CN.md)**
 
 [业务规则](../requirements/business-rules.zh-CN.md) · [计算样例](../requirements/acceptance.zh-CN.md) · [Agent](agent.zh-CN.md)
 

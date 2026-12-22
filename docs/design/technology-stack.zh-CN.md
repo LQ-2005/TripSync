@@ -106,4 +106,4 @@ JUnit 5 与 Mockito 验证 Java 逻辑和外部服务故障，Testcontainers 搭
 ## 4. 后续需要细化或试验的事项
 
 - **技术试验。** 用选定功能启动 Liberty，在空 MySQL 数据库执行迁移，登录并调用一个有文档的写接口。再用获授权的测试账户分别验证真实模型、地点与路线查询及邮件发送。确定现场演示方式前，核实演示环境的可用性和费用。
-- **详细设计。** [架构决策](architecture-decisions.zh-CN.md)明确时区、备用估算、任务归属和并发变更。[评审记录](../requirements/review.zh-CN.md)列出剩余事项。
+- **详细设计。** [架构决策](architecture-decisions.zh-CN.md)明确时区、备用估算、任务归属和并发变更。[评审记录](../requirements/review.zh-CN.md)记录已确认细则及待实测事项。

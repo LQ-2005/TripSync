@@ -2,7 +2,7 @@
 
 **English** · [简体中文](interface.zh-CN.md)
 
-**Review draft · [Design index](detailed-design.md)**
+**Approved · 2026-12-23 · [Design index](detailed-design.md)**
 
 [Open the bilingual offline prototype](prototype.html) in a desktop browser. It starts in Chinese. Use English in the header to switch languages. It demonstrates selected interactions with synthetic data and a fixed planning response. No live calls, persistence, real authentication or production map are included. Reload to start over.
 
@@ -34,3 +34,5 @@ Trip subroutes above are relative to /trips/:id. Use a persistent left menu, a c
 3. Switch to member, open Shared, copy and confirm. Review as a member, switch back to organiser, acknowledge the risk and publish. Inspect the separate summary-only admin view.
 
 The prototype concentrates on these paths. The inventory also specifies screens for implementation, such as account recovery, trip creation, comments, transfer and management forms. The role switch is a simulation control. It is excluded from the actual application.
+
+**Approved UI behaviour.** Show blocking references in city settings. Require an offset on repeated times and reject invalid local times. Label the active-trip metric and code resend countdown. Explain what survives clearing or revoking. On a planning limit offer manual scheduling, Java planning and retry. These are implementation criteria beyond the example prototype.

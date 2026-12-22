@@ -106,4 +106,4 @@ The [review index](../requirements/review.md) connects these requirements to bus
 ## 4. What still needs a decision or a trial
 
 - **Technical trial.** Start Liberty with the selected features, migrate a clean MySQL database, authenticate a user and exercise a documented write. Then verify one real model request, one place and route lookup and one email using authorised test accounts. Check reachability and cost in the presentation environment before committing to live delivery.
-- **Detailed design.** The [architecture decisions](architecture-decisions.md) define clocks, fallback estimates, job ownership and concurrent changes. The [review index](../requirements/review.md) tracks remaining details.
+- **Detailed design.** The [architecture decisions](architecture-decisions.md) define clocks, fallback estimates, job ownership and concurrent changes. The [review index](../requirements/review.md) records the approved refinements and remaining runtime checks.

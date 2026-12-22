@@ -2,7 +2,7 @@
 
 **English** · [简体中文](algorithms.zh-CN.md)
 
-**Review draft · [Design index](detailed-design.md)**
+**Approved · 2026-12-23 · [Design index](detailed-design.md)**
 
 [Rules](../requirements/business-rules.md) · [Worked examples](../requirements/acceptance.md) · [Agent](agent.md)
 

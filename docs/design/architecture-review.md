@@ -2,9 +2,9 @@
 
 **English** · [简体中文](architecture-review.zh-CN.md)
 
-[Architecture](system-architecture.md) · [Decisions](architecture-decisions.md) · [Requirements v1.1](../requirements/README.md) · [Cases](../requirements/acceptance.md) · [AI4SE](../../AI4SE/log.md)
+[Architecture](system-architecture.md) · [Decisions](architecture-decisions.md) · [Requirements v1.2](../requirements/README.md) · [Cases](../requirements/acceptance.md) · [AI4SE](../../AI4SE/log.md)
 
-## 1. Changes to the requirements baseline
+## 1. Architecture changes introduced in v1.1
 
 Keep the original 25 business IDs and 15 required features. AC-25 now checks desktop windows. Add 20 scenarios for a total of 75 required cases. PDF export remains conditional. Use the [complete index](../requirements/review.md) for earlier mappings.
 
@@ -45,4 +45,4 @@ python tools/check_bilingual.py
 
 ## 3. Review scope
 
-The [design checks](check-results.txt) verify references, model pairs and structure. The [requirements checks](../requirements/check-results.txt) cover the rule matrix and example calculations. Test the actual tasks, transaction races, desktop views and integrations after implementation. Stage 2.3 still needs module interfaces. Database and API specifications follow.
+The [design checks](check-results.txt) verify references, model pairs and structure. The [requirements checks](../requirements/check-results.txt) cover the rule matrix and example calculations. Test the actual tasks, transaction races, desktop views and integrations after implementation. The [2.11 review](design-review.md) covers the approved details and additions to v1.2.

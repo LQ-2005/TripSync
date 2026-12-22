@@ -2,7 +2,7 @@
 
 **English** · [简体中文](components.zh-CN.md)
 
-**Review draft · [Design index](detailed-design.md)**
+**Approved · 2026-12-23 · [Design index](detailed-design.md)**
 
 ![D10 Service contracts and write ownership](diagrams/10-components.svg)
 
@@ -14,7 +14,7 @@ Each REST resource calls its module’s application service. The signatures belo
 
 | Module | Representative service | Calls and guarantees |
 | --- | --- | --- |
-| M01 | AccountService.verify(Code, purpose) → Account | Consume once, persist identity, rotate session. Mail failure leaves verification pending. |
+| M01 | AccountService.verify(email, purpose, code) → Account | Consume once, persist identity, rotate session. Mail failure leaves verification pending. |
 | M02 | TripService.shift(Range, revision) → Impact | Preview with M04 and M07. On confirmation update dates, items and history atomically. |
 | M03 | MembershipService.transfer(memberId) → Trip | Confirm membership in this trip. Replace the sole organiser reference. |
 | M04 | MatchingService.rank(days, replies) → Matches | M03 supplies active members. M02 commits a choice only after recomputing. |
@@ -35,7 +35,7 @@ Avoid cyclic writes. A use-case coordinator asks the owning modules for checks a
 
 ## 3. Primary test ownership
 
-Assign each existing [case](../requirements/acceptance.md) once for tracking. Cross-module fixtures exercise every participating service. The mapping is a design proposal, independent of team assignments.
+Assign each existing [case](../requirements/acceptance.md) once for tracking. Cross-module fixtures exercise every participating service. This mapping covers module responsibilities only. Stage 2.10 is deferred.
 
 | Module | Primary requirement | Cases |
 | --- | --- | --- |

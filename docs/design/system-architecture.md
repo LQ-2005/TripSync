@@ -36,7 +36,7 @@ REST resources validate input and session context. Application services check th
 
 [PlantUML source](diagrams/04-modules.puml)
 
-These are logical modules inside one deployment. Each owns changes to its data. Cross-module operations call application services within a shared transaction when consistency requires it. The diagram shows the main dependencies. Exact interfaces and classes belong to stage 2.3.
+These are logical modules inside one deployment. Each owns changes to its data. Cross-module operations call application services within a shared transaction when consistency requires it. The diagram shows the main dependencies. See [component contracts](components.md) and the [2.11 review](design-review.md).
 
 | Module | Owns | Requirements |
 | --- | --- | --- |

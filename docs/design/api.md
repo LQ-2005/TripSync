@@ -2,7 +2,7 @@
 
 **English** · [简体中文](api.zh-CN.md)
 
-**Review draft · [Design index](detailed-design.md)**
+**Approved · 2026-12-23 · [Design index](detailed-design.md)**
 
 [OpenAPI 3.0.3 JSON](openapi.json) describes 82 operations, 67 schemas and the session cookie for /api/v1. This is the design input for the later MicroProfile export. Resolve differences before release. All paths below are relative to this base. Expand @ to /trips/{trip}.
 
@@ -45,6 +45,8 @@ Successful reads and updates use 200. Selected creations use 201, queued plannin
 ~~~json
 {"planVersion":6,"reviewVersion":12,"acknowledge":["LOW_TURNOUT-9"],"confirm":true}
 ~~~
+
+**Approved response rules.** editTrip reports 409 CITY_IN_USE with blocking references available to the organiser. Invalid or ambiguous local times return 422 with the affected field. metrics counts distinct eligible trips. issueCode enforces the 60-second interval, 10-minute lifetime and 5-failure limit. clearThread cancels active planning. revoke closes only the original link. An exhausted generation budget returns a FAILED job with recovery choices.
 
 ## 3. Operation catalogue
 

@@ -2,9 +2,9 @@
 
 **English** · [简体中文](database.zh-CN.md)
 
-**Review draft · [Design index](detailed-design.md)**
+**Approved · 2026-12-23 · [Design index](detailed-design.md)**
 
-[MySQL 8.4 DDL draft](schema.sql) lists all columns, nullability, primary and foreign keys, unique keys, checks and indexes. These 25 tables are a review artefact. The SQL has not been run on a MySQL server. The four PlantUML views show selected fields. Tables repeated across views are the same physical tables.
+[MySQL 8.4 DDL](schema.sql) lists all columns, nullability, primary and foreign keys, unique keys, checks and indexes. These 25 tables are the approved design. The SQL has not been run on a MySQL server. The four PlantUML views show selected fields. Tables repeated across views are the same physical tables.
 
 ## 1. Accounts and trips
 
@@ -70,4 +70,10 @@ The latest feedback row per member and plan revision supplies the current decisi
 
 - **Database guarantees.** Unique votes, per-day responses, one thread per membership, single active job slot and one application receipt. Foreign keys preserve referenced history. Use logical state changes for deletion where history must survive.
 - **Service guarantees.** Single-column foreign keys do not prove same-trip ownership. Resolve every referenced membership, destination, proposal, attachment, task and share against its parent and current actor. Enforce allowed enums, valid calendar ranges, current membership, single active organiser and no overlap under the trip lock. Reject cross-trip references even when every ID exists.
-- **Migration plan.** Split the approved draft into ordered Flyway migrations. Start with identity and trips, then schedules, then planning and history. Test clean install, upgrade and restart with preserved volumes. Use a new corrective migration for drift. Test duplicate ballot rejection, slot contention, cross-trip denial and transaction rollback.
+- **Migration plan.** Split the approved design into ordered Flyway migrations. Start with identity and trips, then schedules, then planning and history. Test clean install, upgrade and restart with preserved volumes. Use a new corrective migration for drift. Test duplicate ballot rejection, slot contention, cross-trip denial and transaction rollback.
+
+## 6. Approved constraints
+
+- Q1 · Lock the trip and check active proposals and both endpoints before retiring a destination. Keep its ID for history. Set retired_at and clear ordinal so the active ordering can be reused. Q2 · Validate the regional offset before saving and retain the resolved UTC instant and wall time.
+- Q3 · Count directly from trip using the four active states and all three exclusion flags. Use distinct trip IDs if a city or roster join is necessary. Q4 · Use issued_at and expires_at for the 60-second resend interval and 10-minute lifetime. For each email and purpose invalidate earlier codes on reissue. Atomically count failures up to 5.
+- Q5 · A copy has a separate candidate ID. Clearing chat updates the epoch and closes outstanding work without cascading into candidates. Q6 · The worker enforces one total budget across all calls and correction attempts.

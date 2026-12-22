@@ -2,7 +2,7 @@
 
 [English](components.md) · **简体中文**
 
-**待小组确认 · [详细设计总览](detailed-design.zh-CN.md)**
+**已通过 · 2026-12-23 · [详细设计总览](detailed-design.zh-CN.md)**
 
 ![D10 服务契约与写入归属](diagrams/10-components.zh-CN.svg)
 
@@ -14,7 +14,7 @@ REST 接口调用所属模块的应用服务。下列签名为设计名称。认
 
 | 模块 | 代表性服务 | 依赖及保证 |
 | --- | --- | --- |
-| M01 | AccountService.verify(Code, purpose) → Account | 验证码按用途消费一次，保存身份并更新会话。邮件失败仍待验证。 |
+| M01 | AccountService.verify(email, purpose, code) → Account | 验证码按用途消费一次，保存身份并更新会话。邮件失败仍待验证。 |
 | M02 | TripService.shift(Range, revision) → Impact | 联合 M04、M07 预览，确认后原子变更日期、条目和历史。 |
 | M03 | MembershipService.transfer(memberId) → Trip | 校验同一旅行内有效成员，替换唯一组织者引用。 |
 | M04 | MatchingService.rank(days, replies) → Matches | M03 提供有效成员，M02 重算后才确定日期。 |
@@ -35,7 +35,7 @@ TripWriteGuard 开启短 JTA 事务，先锁旅行并读取最新状态。相关
 
 ## 3. 验收主责
 
-每个既有[验收场景](../requirements/acceptance.zh-CN.md)指定一个跟踪模块，跨模块用例需覆盖所有协作服务。此表为测试归属建议，人员分工另定。
+每个既有[验收场景](../requirements/acceptance.zh-CN.md)指定一个跟踪模块，跨模块用例需覆盖所有协作服务。此表仅标明模块职责。2.10 暂缓。
 
 | 模块 | 主要需求 | 场景 |
 | --- | --- | --- |

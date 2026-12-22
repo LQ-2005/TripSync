@@ -14,6 +14,8 @@ The platform has an administrator role. Each trip has exactly one organiser and 
 
 Require a display name, unique email (trimmed and case-normalised), password and matching confirmation. Verify the registration code sent by email before activating the account. Sign in with email and password. Sign out ends the session. A verified email code enables password reset. Provision admin accounts separately. No public role selection or third-party sign-in.
 
+**Q4.** Registration and password reset codes expire after 10 minutes. Allow resend after 60 seconds. Resending invalidates the previous code for the same email and purpose. Reject a code after 5 failed attempts or one successful use.
+
 ### BR-03 · Profile
 
 Members may edit their name and avatar, change their password and view their email, registration time and counts of trips created, joined and completed. Omit personal bios, interest tags and stored travel preferences. Planning settings belong to a planning request.
@@ -23,6 +25,8 @@ Members may edit their name and avatar, change their password and view their ema
 Administrators can list and search users and trips, disable or restore accounts, and suspend or restore trips. Record significant actions. Show user, trip and active-trip totals, registration trends, trip status distribution, popular destinations and recent actions. Admin access alone exposes basic details only. It grants no access to passwords, private itinerary details, editing or proxy voting. Lifting a suspension does not undo a cancellation.
 
 Travellers and administrators use separate desktop layouts and routes in one web application. Check administrative permissions on the server. Neither an organiser nor an administrator may read another member’s private planning history.
+
+**Q3.** Count each Collecting, Scheduling, Published or Ongoing trip once. Exclude expired, suspended and deleted trips, irrespective of destination or member counts.
 
 ## 2. Trips and membership
 
@@ -47,6 +51,8 @@ An organiser must transfer before leaving. Select a different current participan
 ### BR-09 · Information, deletion and cancellation
 
 Only the organiser may change name, cover, description and cities during Collecting or Scheduling. Candidate dates and D may change only while Collecting. Retain still-valid availability and recalculate. For selected dates see BR-13. The organiser may cancel while Collecting, Scheduling or Published. Only a trip nobody else has ever joined can be soft-deleted. Once another person has joined, even if they leave, cancellation is the only removal option. Require a second confirmation for either action. Hide deleted records from lists. Cancelled trips keep the full history read-only. No recovery in this release.
+
+**Q1.** Reject removal of a destination while an active proposal or either endpoint of a transport item refers to it. List the blocking references. Resolve them by reassignment or removal under the existing protection rules before retrying. Keep at least one city and preserve historical links.
 
 ## 3. Choosing dates
 
@@ -128,6 +134,10 @@ Offer an existing-proposals-only mode and an opt-in mode for new places. Label n
 
 **Model outage.** Offer retry, manual scheduling or explicitly labelled Java rule-based planning. Rank existing proposals by preferences, preserve requested fixed entries and fit duration, daily limits, breaks, known hours and transfers. Explain omissions. Do not claim language understanding or suggest new places in this mode. Both paths require the same checks, preview and human confirmation.
 
+**Q5.** Revoking a share leaves independent private copies accessible to their owners while they remain members. Clearing a thread deletes its messages and cancels pending or running generation. Keep saved candidates and applied history. Late results cannot repopulate the cleared thread.
+
+**Q6.** Each complex planning request initially permits at most 8 tool calls, 1 correction and 90 seconds in total. Stop when a further step would exceed a limit. Offer retry, manual planning or the Java planner without changing the shared itinerary.
+
 ### BR-20 · Repeat visits
 
 One proposal can have multiple occurrences. Share source details and votes. Each occurrence owns its date, start, end and notes. Allow different days freely and warn before same-day repeats. Overlap rules still apply. Removing one occurrence preserves all others. Order the plan by day and time, including empty days.
@@ -155,6 +165,8 @@ When no route is available use the following initial advisory settings. Use perm
 | Same city, no usable coordinates | 30 |
 | Different cities | At least 120 for screening, ask the traveller to check |
 | Relationship unknown | Unknown, request manual review |
+
+**Q2.** Reject a local time that does not exist in its region. If a local time maps to two instants, require a choice of valid offset for that endpoint. The trip clock still governs lifecycle dates.
 
 ### BR-22 · Concurrent edits and history
 

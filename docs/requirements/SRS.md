@@ -2,7 +2,7 @@
 
 **English** · [简体中文](SRS.zh-CN.md)
 
-**Version 1.1 · Stage 1** · A Jakarta EE multi-tier web application with a client interface, server-side services and persistent data. One group shares an itinerary. The AI assistant proposes options, members choose what to apply and the organiser controls publication.
+**Version 1.2 · Stage 1** · A Jakarta EE multi-tier web application with a client interface, server-side services and persistent data. One group shares an itinerary. The AI assistant proposes options, members choose what to apply and the organiser controls publication.
 
 The [business rules](business-rules.md) define the required behaviours. Use the [scope](scope.md) for exclusions, the [review matrix](review.md) for traceability and the [cases](acceptance.md) to derive tests.
 
@@ -67,6 +67,8 @@ The first destination supplies the initial trip time zone. It controls lifecycle
 - Tie comments to proposals and confirmations to plan versions. Distinguish saved edits from candidate changes. Preserve change history and the person authorising an AI update. Check permissions again when opening a notification.
 - External dependencies include email, language models, place data, routes and maps. Do not invent missing provider data. Keep manual planning usable when AI or maps fail. Never bypass verification because an email failed.
 - Keep task status, private conversation, candidate revision, sharing and applied history separate. A preview may persist privately. Only confirmation can change the shared itinerary. Poll for changes, preserve drafts and check server versions on save.
+
+**Approved refinements.** See [Q1–Q6](../design/design-review.md) for protected destinations, offset selection, active counts, code limits, copy and chat behaviour, and the planning budget. These refine existing features.
 
 ## 5. Quality and evaluation
 

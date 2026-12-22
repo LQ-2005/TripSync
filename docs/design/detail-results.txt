@@ -2,3 +2,4 @@ PASS 25 SQL table declarations and foreign key targets
 PASS 82 operation IDs, path parameters, CSRF declarations and 67 schema references
 PASS Both catalogues, JSON examples, Q1–Q6 and one assignment per required case
 PASS D10 through D16 have paired PlantUML sources, readable SVG previews and known ER entities
+PASS Q1 to Q6 linked to the correct rule and case in both languages

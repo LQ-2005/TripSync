@@ -2,7 +2,7 @@
 
 **English** · [简体中文](agent.zh-CN.md)
 
-**Review draft · [Design index](detailed-design.md)**
+**Approved · 2026-12-23 · [Design index](detailed-design.md)**
 
 ![D15 One agent and the rule planner](diagrams/15-agent.svg)
 
@@ -25,13 +25,15 @@ LangChain4j coordinates one configured model. Java builds a short context from s
 | estimateTransfer | allowed endpoints | M11 minutes, provenance and uncertainty. Reuse only permitted data. |
 | checkSchedule | proposed changes | M07 validation messages without writes. |
 
-The caller fixes trip and actor outside model arguments. Reject unknown tools, out-of-trip references, changes outside scope and writes. Suggested bounds per job are 8 tool calls, 1 repair and 90 seconds total. On exhaustion fail visibly and offer retry, manual planning or an explicit Java request. Never switch silently to a paid model or automatically retry an ambiguous charge.
+The caller fixes trip and actor outside model arguments. Reject unknown tools, out-of-trip references, changes outside scope and writes. For each complex planning request, Q6 sets initial limits of 8 tool calls, 1 repair and 90 seconds total. On exhaustion fail visibly and offer retry, manual planning or an explicit Java request. Never switch silently to a paid model or automatically retry an ambiguous charge.
 
 ## 3. Output and consent
 
 Generate a list of Change objects and omitted reasons as defined in [OpenAPI](openapi.json). The server supplies IDs, ownership, versions, source, impact, checks and state. ADD identifies an existing proposal or one verified new activity. MOVE and REMOVE require an existing in-scope occurrence. KEEP must match the original. ADD and MOVE require valid start and end. Reject duplicate or contradictory operations on one item. New suggestions stay unvoted until accepted. BULK uses proposal cards and individual creation confirmation, without applying itinerary changes.
 
 Check the cancellation token, membership and epoch after every remote return and at persistence. Store the private result, completion and requester notification together. A late cancellation cannot undo an applied plan. Share a sanitised immutable snapshot. Copying creates a new owner and never inherits the original prompt. See [job states and concurrency](architecture-decisions.md) and [final write sequence](system-architecture.md).
+
+**Q5 · Clear or revoke.** Clear messages, increment the thread epoch and cancel active work together. Suppress old results and remove private chat context from retry data. Preserve saved candidates and application history. Revoking a snapshot closes its link without deleting an existing private copy. Recheck membership on every access.
 
 ## 4. Evaluation fixtures
 

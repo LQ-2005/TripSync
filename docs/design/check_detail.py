@@ -74,3 +74,16 @@ for n in range(10, 17):
             entities = set(re.findall(r"^entity .* as (\w+) \{", path.read_text(encoding="utf-8"), re.M))
             require(entities and entities <= tables, str(path))
 print("PASS D10 through D16 have paired PlantUML sources, readable SVG previews and known ER entities")
+
+for suffix in ["", ".zh-CN"]:
+    review = read("design-review" + suffix + ".md")
+    rules = read("../requirements/business-rules" + suffix + ".md")
+    cases = read("../requirements/acceptance" + suffix + ".md")
+    links = re.findall(r"^\| (Q\d+) \| (N?FR-\d+) \| (BR-\d+) \| (AC-\d+) \|", review, re.M)
+    require([q for q, *_ in links] == [f"Q{i}" for i in range(1, 7)], "Sign-off rows")
+    for q, feature, rule, case in links:
+        section = rules.split("### " + rule + " ", 1)[1].split("\n### ", 1)[0]
+        match = next(row for row in cases.splitlines() if row.startswith("| " + case + " |"))
+        require(q in section and q in match and rule in match.split("|")[3]
+                and feature == match.split("|")[2].strip(), q)
+print("PASS Q1 to Q6 linked to the correct rule and case in both languages")

@@ -1,4 +1,4 @@
--- TripSync / MySQL 8.4 / design draft, not a deployed migration
+-- TripSync / MySQL 8.4 / approved design 2026-12-23 / migration pending
 -- UTC for instants. *_local columns hold wall times.
 
 CREATE TABLE account (
@@ -18,9 +18,13 @@ CREATE TABLE mail_challenge (
   email VARCHAR(255) NOT NULL,
   purpose VARCHAR(48) NOT NULL,
   digest VARCHAR(255) NOT NULL,
+  issued_at DATETIME(6) NOT NULL,
+  invalidated_at DATETIME(6) NULL,
   expires_at DATETIME(6) NOT NULL,
   used_at DATETIME(6) NULL,
-  attempts INT NOT NULL
+  attempts INT NOT NULL DEFAULT 0,
+  CHECK (attempts BETWEEN 0 AND 5),
+  INDEX (email, purpose, issued_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE media_asset (
@@ -73,7 +77,9 @@ CREATE TABLE trip (
 CREATE TABLE destination (
   id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   trip_id BIGINT NOT NULL,
-  ordinal INT NOT NULL,
+  ordinal INT NULL,
+  retired_at DATETIME(6) NULL,
+  CHECK ((retired_at IS NULL) = (ordinal IS NOT NULL)),
   name VARCHAR(255) NOT NULL,
   zone VARCHAR(255) NOT NULL,
   FOREIGN KEY (trip_id) REFERENCES trip (id),

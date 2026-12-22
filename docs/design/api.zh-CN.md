@@ -2,7 +2,7 @@
 
 [English](api.md) · **简体中文**
 
-**待小组确认 · [详细设计总览](detailed-design.zh-CN.md)**
+**已通过 · 2026-12-23 · [详细设计总览](detailed-design.zh-CN.md)**
 
 [OpenAPI 3.0.3 JSON](openapi.json)描述 /api/v1 下 82 个操作、67 个数据结构和会话 Cookie。此文件是后续 MicroProfile 导出的设计依据，发布前核对差异。下表为相对路径，@ 表示 /trips/{trip}。
 
@@ -45,6 +45,8 @@
 ~~~json
 {"planVersion":6,"reviewVersion":12,"acknowledge":["LOW_TURNOUT-9"],"confirm":true}
 ~~~
+
+**已确认响应规则。** editTrip 返回 409 CITY_IN_USE，向组织者列出阻塞引用。无效或歧义当地时间返回 422，标明字段。metrics 按有效旅行去重。issueCode 遵守 60 秒间隔、10 分钟有效期及 5 次失败上限。clearThread 取消活动任务。revoke 仅关闭原链接。生成预算耗尽时任务变为 FAILED，提供恢复选项。
 
 ## 3. 操作目录
 

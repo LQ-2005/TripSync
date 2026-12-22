@@ -2,9 +2,9 @@
 
 [English](architecture-review.md) · **简体中文**
 
-[总体架构](system-architecture.zh-CN.md) · [架构决策](architecture-decisions.zh-CN.md) · [需求 v1.1](../requirements/README.zh-CN.md) · [验收场景](../requirements/acceptance.zh-CN.md) · [AI4SE](../../AI4SE/log.zh-CN.md)
+[总体架构](system-architecture.zh-CN.md) · [架构决策](architecture-decisions.zh-CN.md) · [需求 v1.2](../requirements/README.zh-CN.md) · [验收场景](../requirements/acceptance.zh-CN.md) · [AI4SE](../../AI4SE/log.zh-CN.md)
 
-## 1. 需求基线变更
+## 1. 架构评审引入的 v1.1 变更
 
 保留原有 25 条业务编号和 15 项必做功能。AC-25 改为电脑窗口验收。新增 20 个场景，共 75 个必验场景，PDF 导出仍为可选项。原有映射见[完整追溯表](../requirements/review.zh-CN.md)。
 
@@ -45,4 +45,4 @@ python tools/check_bilingual.py
 
 ## 3. 评审边界
 
-[设计检查译本](check-results.zh-CN.txt)及[原始输出](check-results.txt)核对引用、模型配对和结构。[需求检查](../requirements/check-results.zh-CN.txt)覆盖规则矩阵及示例计算。开发后仍需实测后台任务、事务竞争、电脑端界面及服务集成。2.3 尚需细化模块接口，后续再完成数据库及 API 规格。
+[设计检查译本](check-results.zh-CN.txt)及[原始输出](check-results.txt)核对引用、模型配对和结构。[需求检查](../requirements/check-results.zh-CN.txt)覆盖规则矩阵及示例计算。开发后仍需实测后台任务、事务竞争、电脑端界面及服务集成。[2.11 评审](design-review.zh-CN.md)列出已通过的详细设计和 v1.2 补充内容。

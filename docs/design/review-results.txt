@@ -1,0 +1,4 @@
+PASS 19 requirements checks
+PASS 7 technology and architecture checks
+PASS 5 detailed design and decision traceability checks
+PASS 16 paired PlantUML models with SVG previews present

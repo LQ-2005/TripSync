@@ -2,7 +2,7 @@
 
 **English** · [简体中文](development.zh-CN.md)
 
-**Review draft · [Design index](detailed-design.md)**
+**Approved · 2026-12-23 · [Design index](detailed-design.md)**
 
 ## 1. Proposed tree
 
@@ -42,7 +42,7 @@ TripSync/
 - Under each Java feature use api, application, domain and persistence packages as needed. Keep domain calculations independent of HTTP, SQL, wall-clock globals and live providers. Inject Clock and provider interfaces. Cross-module calls go through application contracts. Scope shared utilities to genuine reuse.
 - Java classes use PascalCase, methods camelCase and constants UPPER_SNAKE_CASE. Use Resource, Service and Repository suffixes. Use snake_case for SQL, camelCase JSON, PascalCase Vue components and useXxx composables. Keep enums consistent across contract, Java and TypeScript. Use UTF-8 and LF.
 - Keep route guards for navigation and enforce access again in Java. One HTTP client sends session credentials, CSRF, revisions and request keys. Keep form state separate from polled data. Show errors at the affected field and keep unsaved input. Use no production secrets or private trip data in tests, screenshots, prompts or logs.
-- Map instants and local endpoint values explicitly. Add migrations as V001__identity.sql, V002__trips.sql and subsequent unique versions. Never modify a migration already applied to shared data. Generate the OpenAPI export from the application and compare with the approved draft before changing public fields.
+- Map instants and local endpoint values explicitly. Add migrations as V001__identity.sql, V002__trips.sql and subsequent unique versions. Never modify a migration already applied to shared data. Generate the OpenAPI export from the application and compare with the approved contract before changing public fields.
 
 ## 3. Change and review flow
 

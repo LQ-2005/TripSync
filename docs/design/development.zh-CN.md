@@ -2,7 +2,7 @@
 
 [English](development.md) · **简体中文**
 
-**待小组确认 · [详细设计总览](detailed-design.zh-CN.md)**
+**已通过 · 2026-12-23 · [详细设计总览](detailed-design.zh-CN.md)**
 
 ## 1. 建议目录
 
@@ -42,7 +42,7 @@ TripSync/
 - Java 功能模块按需使用 api、application、domain、persistence 分包。领域计算不直接依赖 HTTP、SQL、全局时钟或真实服务。注入 Clock 和外部接口。跨模块通过应用契约调用，共享工具仅放通用能力。
 - Java 类采用 PascalCase、方法 camelCase、常量 UPPER_SNAKE_CASE，接口资源、服务、仓储分别用 Resource、Service、Repository 后缀。SQL 用 snake_case，JSON 用 camelCase，Vue 组件用 PascalCase，组合函数用 useXxx。契约、Java、TypeScript 枚举一致。统一 UTF-8 和 LF。
 - 路由守卫负责导航，Java 再次鉴权。统一 HTTP 客户端发送会话、CSRF、版本与请求键。表单状态和轮询数据分离。错误定位字段并保留未提交输入。测试、截图、提示词和日志不含正式密钥或私人旅行数据。
-- 明确区分绝对时刻与当地端点。迁移依次用 V001__identity.sql、V002__trips.sql 等唯一版本。已在共享数据执行的迁移不再修改。由应用导出 OpenAPI，公开字段变动前与已确认的草案核对。
+- 明确区分绝对时刻与当地端点。迁移依次用 V001__identity.sql、V002__trips.sql 等唯一版本。已在共享数据执行的迁移不再修改。由应用导出 OpenAPI，公开字段变动前与已确认的契约核对。
 
 ## 3. 提交与审核流程
 

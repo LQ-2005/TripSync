@@ -2,7 +2,7 @@
 
 **English** · [简体中文](scope.zh-CN.md)
 
-**Version 1.1 · Requirements** · Deliver the collaborative trip workflow with an AI planning assistant. All 25 business decisions are recorded in the [rulebook](business-rules.md).
+**Version 1.2 · Requirements** · Deliver the collaborative trip workflow with an AI planning assistant. All 25 business decisions are recorded in the [rulebook](business-rules.md).
 
 - D1 · Keep travel planning and exclude accounting and settlement.
 - D2 · Include common dates, activity voting and conflict detection.
@@ -39,4 +39,4 @@ Weather integration, complaints and appeals, email invitations, recovery of canc
 
 **Desktop scope.** Use one Vue application with separate member and administrator layouts. Phone and tablet optimisation, PWA installation, offline plans, system push, a full-screen chat, multiple threads and group voting on alternative plans are outside this release. Resetting an expired candidate window before date selection is allowed. Dates already selected stay outside negotiation.
 
-FR-15 includes a contextual sidebar, private history, cancellable jobs, shared snapshots, independent copies and an optional switch to a required Java fallback when the model fails. See the [architecture decisions](../design/architecture-decisions.md) and [remaining questions](review.md).
+FR-15 includes a contextual sidebar, private history, cancellable jobs, shared snapshots, independent copies and an optional switch to a required Java fallback when the model fails. See the [architecture decisions](../design/architecture-decisions.md) and [review history](review.md).
