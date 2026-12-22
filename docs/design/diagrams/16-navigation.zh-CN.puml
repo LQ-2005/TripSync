@@ -1,0 +1,54 @@
+@startuml
+' TripSync | D16 | English: 16-navigation.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam defaultFontColor #173552
+skinparam titleFontSize 20
+skinparam titleFontColor #163550
+skinparam ArrowColor #36688C
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #254969
+skinparam roundCorner 12
+skinparam componentStyle rectangle
+skinparam rectangleBackgroundColor #ECF4FF
+skinparam rectangleBorderColor #48799C
+skinparam packageBorderColor #87A5BF
+skinparam databaseBackgroundColor #E1F5ED
+skinparam databaseBorderColor #23796C
+skinparam participantBackgroundColor #EAF1FC
+skinparam participantBorderColor #48799C
+skinparam sequenceLifeLineBorderColor #95AFC5
+skinparam sequenceGroupBackgroundColor #F0F6FC
+skinparam noteBackgroundColor #FFF4DC
+skinparam noteBorderColor #BC9147
+title TripSync  /  D16     电脑端导航
+
+left to right direction
+rectangle "登录" as login
+rectangle "我的旅行" as trips
+rectangle "个人中心与通知" as account
+rectangle "邀请" as invite
+rectangle "旅行工作区" as w #D6F2E9
+rectangle "日期协商" as dates
+rectangle "成员与设置" as team
+rectangle "活动与投票" as votes
+rectangle "行程与地图" as plan
+rectangle "规划侧栏" as ai
+rectangle "审核与发布" as review
+rectangle "管理后台" as adm
+invite --> login
+login --> trips
+login --> adm
+trips --> account
+trips --> w
+w --> dates
+w --> team
+w --> votes
+w --> plan
+w --> review
+votes ..> ai
+plan ..> ai
+review ..> ai
+@enduml

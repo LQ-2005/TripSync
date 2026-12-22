@@ -1,0 +1,100 @@
+@startuml
+' TripSync | D13 | English: 13-assistant.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam defaultFontColor #173552
+skinparam titleFontSize 20
+skinparam titleFontColor #163550
+skinparam ArrowColor #36688C
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #254969
+skinparam roundCorner 12
+skinparam componentStyle rectangle
+skinparam rectangleBackgroundColor #ECF4FF
+skinparam rectangleBorderColor #48799C
+skinparam packageBorderColor #87A5BF
+skinparam databaseBackgroundColor #E1F5ED
+skinparam databaseBorderColor #23796C
+skinparam participantBackgroundColor #EAF1FC
+skinparam participantBorderColor #48799C
+skinparam sequenceLifeLineBorderColor #95AFC5
+skinparam sequenceGroupBackgroundColor #F0F6FC
+skinparam noteBackgroundColor #FFF4DC
+skinparam noteBorderColor #BC9147
+title TripSync  /  D13     私人规划
+
+skinparam nodesep 36
+skinparam ranksep 54
+hide circle
+skinparam linetype polyline
+entity "membership\n保留离开记录和重入限制" as membership {
+  * id <<PK>>
+  --
+  status
+  joined_at
+}
+entity "conversation\n每份成员关系一个私人会话" as conversation {
+  * id <<PK>>
+  --
+  member_id <<FK>>
+  epoch
+  updated_at
+}
+entity "chat_message\n隔离的对话记录" as chat_message {
+  * id <<PK>>
+  --
+  thread_id <<FK>>
+  epoch
+  role
+}
+entity "planning_job\n私人请求与依赖版本" as planning_job {
+  * id <<PK>>
+  --
+  member_id <<FK>>
+  state
+  source
+}
+entity "job_slot\n仅活动任务占用" as job_slot {
+  * id <<PK>>
+  --
+  member_id <<FK>>
+  job_id <<FK>>
+}
+entity "candidate\n每版候选内容固定" as candidate {
+  * id <<PK>>
+  --
+  owner <<FK>>
+  job_id <<FK>>
+  state
+  source
+}
+entity "shared_plan\n脱敏成员快照" as shared_plan {
+  * id <<PK>>
+  --
+  candidate_id <<FK>>
+  owner <<FK>>
+  snapshot
+  shared_at
+}
+entity "application_receipt\n防止重复应用" as application_receipt {
+  * id <<PK>>
+  --
+  candidate_id <<FK>>
+  actor <<FK>>
+  plan_rev
+  applied_at
+}
+membership ||--o| conversation : member_id
+conversation ||--o{ chat_message : thread_id
+membership ||--o{ planning_job : member_id
+membership ||--o| job_slot : member_id
+planning_job ||--o| job_slot : job_id
+membership ||--o{ candidate : owner
+planning_job |o--o{ candidate : job_id
+candidate ||--o{ shared_plan : candidate_id
+membership ||--o{ shared_plan : owner
+candidate ||--o| application_receipt : candidate_id
+membership ||--o{ application_receipt : actor
+@enduml

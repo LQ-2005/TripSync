@@ -1,0 +1,114 @@
+@startuml
+' TripSync | D14 | English: 14-review.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam defaultFontColor #173552
+skinparam titleFontSize 20
+skinparam titleFontColor #163550
+skinparam ArrowColor #36688C
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #254969
+skinparam roundCorner 12
+skinparam componentStyle rectangle
+skinparam rectangleBackgroundColor #ECF4FF
+skinparam rectangleBorderColor #48799C
+skinparam packageBorderColor #87A5BF
+skinparam databaseBackgroundColor #E1F5ED
+skinparam databaseBorderColor #23796C
+skinparam participantBackgroundColor #EAF1FC
+skinparam participantBorderColor #48799C
+skinparam sequenceLifeLineBorderColor #95AFC5
+skinparam sequenceGroupBackgroundColor #F0F6FC
+skinparam noteBackgroundColor #FFF4DC
+skinparam noteBorderColor #BC9147
+title TripSync  /  D14     审核与通知
+
+skinparam nodesep 36
+skinparam ranksep 54
+hide circle
+skinparam linetype polyline
+entity "account\n账户身份和限制" as account {
+  * id <<PK>>
+  --
+  email
+  display_name
+}
+entity "trip\n主要时钟与分离的版本" as trip {
+  * id <<PK>>
+  --
+  creator <<FK>>
+  organiser <<FK>>
+  title
+  description
+}
+entity "membership\n保留离开记录和重入限制" as membership {
+  * id <<PK>>
+  --
+  trip_id <<FK>>
+  user_id <<FK>>
+  status
+  joined_at
+}
+entity "feedback\n追加意见版本" as feedback {
+  * id <<PK>>
+  --
+  member_id <<FK>>
+  plan_rev
+  decision
+}
+entity "publication\n记录发布与已确认提醒" as publication {
+  * id <<PK>>
+  --
+  trip_id <<FK>>
+  actor <<FK>>
+  plan_rev
+  warnings
+}
+entity "notice\n跳转时重新鉴权" as notice {
+  * id <<PK>>
+  --
+  recipient <<FK>>
+  trip_id <<FK>>
+  kind
+  target
+}
+entity "trip_change\n变更历史，不含对话" as trip_change {
+  * id <<PK>>
+  --
+  trip_id <<FK>>
+  actor <<FK>>
+  action
+  target
+}
+entity "application_receipt\n防止重复应用" as application_receipt {
+  * id <<PK>>
+  --
+  candidate_id <<FK>>
+  actor <<FK>>
+  plan_rev
+  applied_at
+}
+entity "candidate\n每版候选内容固定" as candidate {
+  * id <<PK>>
+  --
+  owner <<FK>>
+  state
+  source
+}
+account ||--o{ trip : creator
+account ||--o{ trip : organiser
+trip ||--o{ membership : trip_id
+account ||--o{ membership : user_id
+membership ||--o{ feedback : member_id
+trip ||--o{ publication : trip_id
+membership ||--o{ publication : actor
+account ||--o{ notice : recipient
+trip ||--o{ notice : trip_id
+trip ||--o{ trip_change : trip_id
+account |o--o{ trip_change : actor
+candidate ||--o| application_receipt : candidate_id
+membership ||--o{ application_receipt : actor
+membership ||--o{ candidate : owner
+@enduml

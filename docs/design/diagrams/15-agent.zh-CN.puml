@@ -1,0 +1,52 @@
+@startuml
+' TripSync | D15 | English: 15-agent.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam defaultFontColor #173552
+skinparam titleFontSize 20
+skinparam titleFontColor #163550
+skinparam ArrowColor #36688C
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #254969
+skinparam roundCorner 12
+skinparam componentStyle rectangle
+skinparam rectangleBackgroundColor #ECF4FF
+skinparam rectangleBorderColor #48799C
+skinparam packageBorderColor #87A5BF
+skinparam databaseBackgroundColor #E1F5ED
+skinparam databaseBorderColor #23796C
+skinparam participantBackgroundColor #EAF1FC
+skinparam participantBorderColor #48799C
+skinparam sequenceLifeLineBorderColor #95AFC5
+skinparam sequenceGroupBackgroundColor #F0F6FC
+skinparam noteBackgroundColor #FFF4DC
+skinparam noteBorderColor #BC9147
+title TripSync  /  D15     单 Agent 与基础规划
+
+start
+:核对访问权并记录范围;
+:读取最新依赖版本;
+if (使用 Java 基础规划？) then (是)
+  :按偏好在空闲时段安排行程;
+else (否)
+  :构造必要上下文;
+  :在预算内调用授权只读工具;
+  if (服务故障？) then (是)
+    :提供重试、Java 或手动规划;
+    stop
+  endif
+endif
+:校验输出、范围及冲突;
+if (结果无效、取消或已失权？) then (是)
+  :丢弃不可用结果;
+  stop
+endif
+:保存私人候选并通知本人;
+:展示差异供审核;
+if (成员确认？) then (是)
+  :提交行程服务最终复核;
+endif
+stop
+@enduml

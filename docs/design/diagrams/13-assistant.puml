@@ -1,0 +1,100 @@
+@startuml
+' TripSync | D13 | 简体中文: 13-assistant.zh-CN.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam defaultFontColor #173552
+skinparam titleFontSize 20
+skinparam titleFontColor #163550
+skinparam ArrowColor #36688C
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #254969
+skinparam roundCorner 12
+skinparam componentStyle rectangle
+skinparam rectangleBackgroundColor #ECF4FF
+skinparam rectangleBorderColor #48799C
+skinparam packageBorderColor #87A5BF
+skinparam databaseBackgroundColor #E1F5ED
+skinparam databaseBorderColor #23796C
+skinparam participantBackgroundColor #EAF1FC
+skinparam participantBorderColor #48799C
+skinparam sequenceLifeLineBorderColor #95AFC5
+skinparam sequenceGroupBackgroundColor #F0F6FC
+skinparam noteBackgroundColor #FFF4DC
+skinparam noteBorderColor #BC9147
+title TripSync  /  D13     Private planning
+
+skinparam nodesep 36
+skinparam ranksep 54
+hide circle
+skinparam linetype polyline
+entity "membership\nKeep former members and re-entry restrictions" as membership {
+  * id <<PK>>
+  --
+  status
+  joined_at
+}
+entity "conversation\nOne private thread per membership" as conversation {
+  * id <<PK>>
+  --
+  member_id <<FK>>
+  epoch
+  updated_at
+}
+entity "chat_message\nScoped history" as chat_message {
+  * id <<PK>>
+  --
+  thread_id <<FK>>
+  epoch
+  role
+}
+entity "planning_job\nPrivate request and dependencies" as planning_job {
+  * id <<PK>>
+  --
+  member_id <<FK>>
+  state
+  source
+}
+entity "job_slot\nActive job reservation only" as job_slot {
+  * id <<PK>>
+  --
+  member_id <<FK>>
+  job_id <<FK>>
+}
+entity "candidate\nImmutable plan content per version" as candidate {
+  * id <<PK>>
+  --
+  owner <<FK>>
+  job_id <<FK>>
+  state
+  source
+}
+entity "shared_plan\nSanitised member snapshot" as shared_plan {
+  * id <<PK>>
+  --
+  candidate_id <<FK>>
+  owner <<FK>>
+  snapshot
+  shared_at
+}
+entity "application_receipt\nPrevent duplicate application" as application_receipt {
+  * id <<PK>>
+  --
+  candidate_id <<FK>>
+  actor <<FK>>
+  plan_rev
+  applied_at
+}
+membership ||--o| conversation : member_id
+conversation ||--o{ chat_message : thread_id
+membership ||--o{ planning_job : member_id
+membership ||--o| job_slot : member_id
+planning_job ||--o| job_slot : job_id
+membership ||--o{ candidate : owner
+planning_job |o--o{ candidate : job_id
+candidate ||--o{ shared_plan : candidate_id
+membership ||--o{ shared_plan : owner
+candidate ||--o| application_receipt : candidate_id
+membership ||--o{ application_receipt : actor
+@enduml

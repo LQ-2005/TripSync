@@ -1,0 +1,114 @@
+@startuml
+' TripSync | D11 | 简体中文: 11-identity.zh-CN.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam defaultFontColor #173552
+skinparam titleFontSize 20
+skinparam titleFontColor #163550
+skinparam ArrowColor #36688C
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #254969
+skinparam roundCorner 12
+skinparam componentStyle rectangle
+skinparam rectangleBackgroundColor #ECF4FF
+skinparam rectangleBorderColor #48799C
+skinparam packageBorderColor #87A5BF
+skinparam databaseBackgroundColor #E1F5ED
+skinparam databaseBorderColor #23796C
+skinparam participantBackgroundColor #EAF1FC
+skinparam participantBorderColor #48799C
+skinparam sequenceLifeLineBorderColor #95AFC5
+skinparam sequenceGroupBackgroundColor #F0F6FC
+skinparam noteBackgroundColor #FFF4DC
+skinparam noteBorderColor #BC9147
+title TripSync  /  D11     Accounts and travel
+
+skinparam nodesep 36
+skinparam ranksep 54
+hide circle
+skinparam linetype polyline
+entity "account\nSigned-in identity and restrictions" as account {
+  * id <<PK>>
+  --
+  email
+  display_name
+}
+entity "mail_challenge\nSingle use by purpose" as mail_challenge {
+  * id <<PK>>
+  --
+  email
+  purpose
+}
+entity "media_asset\nMetadata for private files" as media_asset {
+  * id <<PK>>
+  --
+  owner <<FK>>
+  object_key
+  mime
+}
+entity "trip\nPrimary clock and independent revisions" as trip {
+  * id <<PK>>
+  --
+  creator <<FK>>
+  organiser <<FK>>
+  cover <<FK>>
+  title
+  description
+}
+entity "destination\nOrdered trip cities" as destination {
+  * id <<PK>>
+  --
+  trip_id <<FK>>
+  ordinal
+  name
+}
+entity "membership\nKeep former members and re-entry restrictions" as membership {
+  * id <<PK>>
+  --
+  trip_id <<FK>>
+  user_id <<FK>>
+  status
+  joined_at
+}
+entity "invitation\nReplace on reset" as invitation {
+  * id <<PK>>
+  --
+  trip_id <<FK>>
+  digest
+  issued_at
+}
+entity "availability\nOne submitted answer per day" as availability {
+  * id <<PK>>
+  --
+  member_id <<FK>>
+  day
+  answer
+}
+entity "admin_action\nModeration history" as admin_action {
+  * id <<PK>>
+  --
+  actor <<FK>>
+  action
+  subject
+}
+entity "request_receipt\nIdempotency for sensitive commands" as request_receipt {
+  * id <<PK>>
+  --
+  user_id <<FK>>
+  operation
+  key_value
+}
+account ||--o{ media_asset : owner
+account ||--o{ trip : creator
+account ||--o{ trip : organiser
+media_asset |o--o{ trip : cover
+trip ||--o{ destination : trip_id
+trip ||--o{ membership : trip_id
+account ||--o{ membership : user_id
+trip ||--o| invitation : trip_id
+membership ||--o{ availability : member_id
+account ||--o{ admin_action : actor
+account ||--o{ request_receipt : user_id
+@enduml

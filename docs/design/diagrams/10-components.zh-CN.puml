@@ -1,0 +1,50 @@
+@startuml
+' TripSync | D10 | English: 10-components.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam defaultFontColor #173552
+skinparam titleFontSize 20
+skinparam titleFontColor #163550
+skinparam ArrowColor #36688C
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #254969
+skinparam roundCorner 12
+skinparam componentStyle rectangle
+skinparam rectangleBackgroundColor #ECF4FF
+skinparam rectangleBorderColor #48799C
+skinparam packageBorderColor #87A5BF
+skinparam databaseBackgroundColor #E1F5ED
+skinparam databaseBorderColor #23796C
+skinparam participantBackgroundColor #EAF1FC
+skinparam participantBorderColor #48799C
+skinparam sequenceLifeLineBorderColor #95AFC5
+skinparam sequenceGroupBackgroundColor #F0F6FC
+skinparam noteBackgroundColor #FFF4DC
+skinparam noteBorderColor #BC9147
+title TripSync  /  D10     服务契约与写入归属
+
+rectangle "REST 命令" as api
+rectangle "M08  候选服务" as ai
+rectangle "M09  发布服务" as pub
+rectangle "M07  排期命令" as svc #D6F2E9
+rectangle "M03  成员权限" as auth
+rectangle "ScheduleValidator" as v
+rectangle "TripWriteGuard" as guard
+rectangle "JPA 仓储" as repo
+rectangle "M10  通知写入" as notice
+api --> ai : preview
+api --> svc : edit / apply
+api --> pub : publish
+ai --> v
+pub --> guard
+svc --> guard
+guard --> auth
+guard --> v
+guard --> repo
+guard --> notice
+note bottom of guard
+  最终写入使用短事务
+end note
+@enduml
