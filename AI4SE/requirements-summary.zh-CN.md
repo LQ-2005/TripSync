@@ -23,3 +23,5 @@
 | 评审后提交 | [2a9830b739281c5b4f50bed418a19ae7951ce7ee](commits/2a9830b739281c5b4f50bed418a19ae7951ce7ee.txt) |
 
 **后续修订。** 上文数量对应原始需求基线。[架构评审](../docs/design/architecture-review.zh-CN.md)调整电脑端范围并新增 AC-56 至 AC-75。修订及证据见[第 6.2 节](design-summary.zh-CN.md)。
+
+**v1.2。** [设计审核](../docs/design/design-review.zh-CN.md)细化六个既有场景，保留全部 75 个编号。见[日志](log.zh-CN.md)中的 PLAN-008。

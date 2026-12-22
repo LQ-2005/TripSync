@@ -10,13 +10,13 @@ Keep exchanges that explain a requirement, design choice or verification result.
 
 The [baseline](../docs/requirements/README.md) reflects 25 decisions. REQ-001 through REQ-002 cover the initial draft. REQ-003 through REQ-009 cover this review. Both work commits have saved diffs. See the [review matrix](../docs/requirements/review.md) and [section 6.1](requirements-summary.md). Record actual participants, dates and outcomes when the group tests the application.
 
-## Design and planning in progress
+## Design review completed · 2.10 deferred
 
-PLAN-001 and PLAN-002 cover the [technology choices](../docs/design/technology-stack.md) and [4+1 plan](../docs/design/engineering-highlights.md). See the [section 6.2 draft](design-summary.md). Run `python docs/design/check.py` and `python tools/check_bilingual.py` to check references and language pairs. Append later architecture, data and interface decisions as the design develops.
+PLAN-001 and PLAN-002 cover the [technology choices](../docs/design/technology-stack.md) and [4+1 plan](../docs/design/engineering-highlights.md). See the [section 6.2 draft](design-summary.md). Run `python docs/design/check.py` and `python tools/check_bilingual.py` to check references and language pairs. Use `python docs/design/check_detail.py` for detailed design references.
 
 PLAN-003 to PLAN-006 record the [architecture review and PlantUML catalogue](../docs/design/architecture-review.md). Requirements v1.1 preserves the original case IDs and adds 20 cases. Rerun `python docs/requirements/check.py` when checking the revised baseline.
 
-PLAN-007 links the [2.3–2.9 drafts](../docs/design/detailed-design.md). Record the team’s response to Q1–Q6 when received. Preserve the distinction between the offline demo and application acceptance.
+PLAN-007 records preparation of the [detailed design](../docs/design/detailed-design.md). PLAN-008 records approval of Q1–Q6 and the [2.11 review](../docs/design/design-review.md). Stage 2.10 remains deferred. See [section 6.2](design-summary.md) for the evidence trail.
 
 ## Saving evidence
 

@@ -23,3 +23,5 @@ We checked the proposed rules through follow-up decisions on missing replies, vo
 | Reviewed baseline commit | [2a9830b739281c5b4f50bed418a19ae7951ce7ee](commits/2a9830b739281c5b4f50bed418a19ae7951ce7ee.txt) |
 
 **Subsequent revision.** The counts above describe the original baseline. During [architecture review](../docs/design/architecture-review.md) we revised desktop scope and added AC-56 through AC-75. See [section 6.2](design-summary.md) for the revision and its evidence.
+
+**v1.2.** The [design review](../docs/design/design-review.md) refined six existing cases without renumbering the 75 cases. See PLAN-008 in the [log](log.md).

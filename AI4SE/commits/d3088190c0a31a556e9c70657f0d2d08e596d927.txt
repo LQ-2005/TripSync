@@ -1,0 +1,632 @@
+commit d3088190c0a31a556e9c70657f0d2d08e596d927
+docs: approve Q1 through Q6 and close design review 2.11 with 2.10 deferred
+
+diff --git a/docs/design/agent.md b/docs/design/agent.md
+index 9bdf9fe..ea8d654 100644
+--- a/docs/design/agent.md
++++ b/docs/design/agent.md
+@@ -5 +5 @@
+-**Review draft · [Design index](detailed-design.md)**
++**Approved · 2026-12-23 · [Design index](detailed-design.md)**
+@@ -28 +28 @@ LangChain4j coordinates one configured model. Java builds a short context from s
+-The caller fixes trip and actor outside model arguments. Reject unknown tools, out-of-trip references, changes outside scope and writes. Suggested bounds per job are 8 tool calls, 1 repair and 90 seconds total. On exhaustion fail visibly and offer retry, manual planning or an explicit Java request. Never switch silently to a paid model or automatically retry an ambiguous charge.
++The caller fixes trip and actor outside model arguments. Reject unknown tools, out-of-trip references, changes outside scope and writes. For each complex planning request, Q6 sets initial limits of 8 tool calls, 1 repair and 90 seconds total. On exhaustion fail visibly and offer retry, manual planning or an explicit Java request. Never switch silently to a paid model or automatically retry an ambiguous charge.
+@@ -35,0 +36,2 @@ Check the cancellation token, membership and epoch after every remote return and
++**Q5 · Clear or revoke.** Clear messages, increment the thread epoch and cancel active work together. Suppress old results and remove private chat context from retry data. Preserve saved candidates and application history. Revoking a snapshot closes its link without deleting an existing private copy. Recheck membership on every access.
++
+diff --git a/docs/design/agent.zh-CN.md b/docs/design/agent.zh-CN.md
+index dc13b99..bc2bb58 100644
+--- a/docs/design/agent.zh-CN.md
++++ b/docs/design/agent.zh-CN.md
+@@ -5 +5 @@
+-**待小组确认 · [详细设计总览](detailed-design.zh-CN.md)**
++**已通过 · 2026-12-23 · [详细设计总览](detailed-design.zh-CN.md)**
+@@ -28 +28 @@ LangChain4j 编排单个可配置模型。Java 组合结构化约束、已授权
+-调用方在模型参数外固定旅行与操作者。拒绝未知工具、跨旅行引用、越界调整及写入。每任务暂建议最多 8 次工具调用、1 次修正、总计 90 秒。超限提示失败，允许重试、手动或明确选择 Java 规划。不静默切换付费模型，不自动重试计费状态不明的请求。
++调用方在模型参数外固定旅行与操作者。拒绝未知工具、跨旅行引用、越界调整及写入。Q6 规定每个复杂规划任务的初始上限为 8 次工具调用、1 次修正、总计 90 秒。超限提示失败，允许重试、手动或明确选择 Java 规划。不静默切换付费模型，不自动重试计费状态不明的请求。
+@@ -35,0 +36,2 @@ LangChain4j 编排单个可配置模型。Java 组合结构化约束、已授权
++**Q5 · 清空与撤销。** 删除消息、递增会话代次并取消活动任务，三者一起执行。丢弃旧结果，重试数据不得恢复已清除的私人对话。保留已存候选和应用历史。撤销快照关闭原链接，已复制的私人副本仍保留。每次访问重查成员权限。
++
+diff --git a/docs/design/algorithms.md b/docs/design/algorithms.md
+index 1ca7f35..02765df 100644
+--- a/docs/design/algorithms.md
++++ b/docs/design/algorithms.md
+@@ -5 +5 @@
+-**Review draft · [Design index](detailed-design.md)**
++**Approved · 2026-12-23 · [Design index](detailed-design.md)**
+diff --git a/docs/design/algorithms.zh-CN.md b/docs/design/algorithms.zh-CN.md
+index 1130130..c96b713 100644
+--- a/docs/design/algorithms.zh-CN.md
++++ b/docs/design/algorithms.zh-CN.md
+@@ -5 +5 @@
+-**待小组确认 · [详细设计总览](detailed-design.zh-CN.md)**
++**已通过 · 2026-12-23 · [详细设计总览](detailed-design.zh-CN.md)**
+diff --git a/docs/design/api.md b/docs/design/api.md
+index 7f6eddd..a3ae704 100644
+--- a/docs/design/api.md
++++ b/docs/design/api.md
+@@ -5 +5 @@
+-**Review draft · [Design index](detailed-design.md)**
++**Approved · 2026-12-23 · [Design index](detailed-design.md)**
+@@ -48,0 +49,2 @@ Successful reads and updates use 200. Selected creations use 201, queued plannin
++**Approved response rules.** editTrip reports 409 CITY_IN_USE with blocking references available to the organiser. Invalid or ambiguous local times return 422 with the affected field. metrics counts distinct eligible trips. issueCode enforces the 60-second interval, 10-minute lifetime and 5-failure limit. clearThread cancels active planning. revoke closes only the original link. An exhausted generation budget returns a FAILED job with recovery choices.
++
+diff --git a/docs/design/api.zh-CN.md b/docs/design/api.zh-CN.md
+index ffa859f..5ae616b 100644
+--- a/docs/design/api.zh-CN.md
++++ b/docs/design/api.zh-CN.md
+@@ -5 +5 @@
+-**待小组确认 · [详细设计总览](detailed-design.zh-CN.md)**
++**已通过 · 2026-12-23 · [详细设计总览](detailed-design.zh-CN.md)**
+@@ -48,0 +49,2 @@
++**已确认响应规则。** editTrip 返回 409 CITY_IN_USE，向组织者列出阻塞引用。无效或歧义当地时间返回 422，标明字段。metrics 按有效旅行去重。issueCode 遵守 60 秒间隔、10 分钟有效期及 5 次失败上限。clearThread 取消活动任务。revoke 仅关闭原链接。生成预算耗尽时任务变为 FAILED，提供恢复选项。
++
+diff --git a/docs/design/architecture-review.md b/docs/design/architecture-review.md
+index 3144783..8338b3c 100644
+--- a/docs/design/architecture-review.md
++++ b/docs/design/architecture-review.md
+@@ -5 +5 @@
+-[Architecture](system-architecture.md) · [Decisions](architecture-decisions.md) · [Requirements v1.1](../requirements/README.md) · [Cases](../requirements/acceptance.md) · [AI4SE](../../AI4SE/log.md)
++[Architecture](system-architecture.md) · [Decisions](architecture-decisions.md) · [Requirements v1.2](../requirements/README.md) · [Cases](../requirements/acceptance.md) · [AI4SE](../../AI4SE/log.md)
+@@ -7 +7 @@
+-## 1. Changes to the requirements baseline
++## 1. Architecture changes introduced in v1.1
+@@ -48 +48 @@ python tools/check_bilingual.py
+-The [design checks](check-results.txt) verify references, model pairs and structure. The [requirements checks](../requirements/check-results.txt) cover the rule matrix and example calculations. Test the actual tasks, transaction races, desktop views and integrations after implementation. Stage 2.3 still needs module interfaces. Database and API specifications follow.
++The [design checks](check-results.txt) verify references, model pairs and structure. The [requirements checks](../requirements/check-results.txt) cover the rule matrix and example calculations. Test the actual tasks, transaction races, desktop views and integrations after implementation. The [2.11 review](design-review.md) covers the approved details and additions to v1.2.
+diff --git a/docs/design/architecture-review.zh-CN.md b/docs/design/architecture-review.zh-CN.md
+index 020f211..012ae66 100644
+--- a/docs/design/architecture-review.zh-CN.md
++++ b/docs/design/architecture-review.zh-CN.md
+@@ -5 +5 @@
+-[总体架构](system-architecture.zh-CN.md) · [架构决策](architecture-decisions.zh-CN.md) · [需求 v1.1](../requirements/README.zh-CN.md) · [验收场景](../requirements/acceptance.zh-CN.md) · [AI4SE](../../AI4SE/log.zh-CN.md)
++[总体架构](system-architecture.zh-CN.md) · [架构决策](architecture-decisions.zh-CN.md) · [需求 v1.2](../requirements/README.zh-CN.md) · [验收场景](../requirements/acceptance.zh-CN.md) · [AI4SE](../../AI4SE/log.zh-CN.md)
+@@ -7 +7 @@
+-## 1. 需求基线变更
++## 1. 架构评审引入的 v1.1 变更
+@@ -48 +48 @@ python tools/check_bilingual.py
+-[设计检查译本](check-results.zh-CN.txt)及[原始输出](check-results.txt)核对引用、模型配对和结构。[需求检查](../requirements/check-results.zh-CN.txt)覆盖规则矩阵及示例计算。开发后仍需实测后台任务、事务竞争、电脑端界面及服务集成。2.3 尚需细化模块接口，后续再完成数据库及 API 规格。
++[设计检查译本](check-results.zh-CN.txt)及[原始输出](check-results.txt)核对引用、模型配对和结构。[需求检查](../requirements/check-results.zh-CN.txt)覆盖规则矩阵及示例计算。开发后仍需实测后台任务、事务竞争、电脑端界面及服务集成。[2.11 评审](design-review.zh-CN.md)列出已通过的详细设计和 v1.2 补充内容。
+diff --git a/docs/design/check_detail.py b/docs/design/check_detail.py
+index 53f1055..0a8e632 100644
+--- a/docs/design/check_detail.py
++++ b/docs/design/check_detail.py
+@@ -76,0 +77,13 @@ print("PASS D10 through D16 have paired PlantUML sources, readable SVG previews
++
++for suffix in ["", ".zh-CN"]:
++    review = read("design-review" + suffix + ".md")
++    rules = read("../requirements/business-rules" + suffix + ".md")
++    cases = read("../requirements/acceptance" + suffix + ".md")
++    links = re.findall(r"^\| (Q\d+) \| (N?FR-\d+) \| (BR-\d+) \| (AC-\d+) \|", review, re.M)
++    require([q for q, *_ in links] == [f"Q{i}" for i in range(1, 7)], "Sign-off rows")
++    for q, feature, rule, case in links:
++        section = rules.split("### " + rule + " ", 1)[1].split("\n### ", 1)[0]
++        match = next(row for row in cases.splitlines() if row.startswith("| " + case + " |"))
++        require(q in section and q in match and rule in match.split("|")[3]
++                and feature == match.split("|")[2].strip(), q)
++print("PASS Q1 to Q6 linked to the correct rule and case in both languages")
+diff --git a/docs/design/components.md b/docs/design/components.md
+index 913b57f..cbc5510 100644
+--- a/docs/design/components.md
++++ b/docs/design/components.md
+@@ -5 +5 @@
+-**Review draft · [Design index](detailed-design.md)**
++**Approved · 2026-12-23 · [Design index](detailed-design.md)**
+@@ -17 +17 @@ Each REST resource calls its module’s application service. The signatures belo
+-| M01 | AccountService.verify(Code, purpose) → Account | Consume once, persist identity, rotate session. Mail failure leaves verification pending. |
++| M01 | AccountService.verify(email, purpose, code) → Account | Consume once, persist identity, rotate session. Mail failure leaves verification pending. |
+@@ -38 +38 @@ Avoid cyclic writes. A use-case coordinator asks the owning modules for checks a
+-Assign each existing [case](../requirements/acceptance.md) once for tracking. Cross-module fixtures exercise every participating service. The mapping is a design proposal, independent of team assignments.
++Assign each existing [case](../requirements/acceptance.md) once for tracking. Cross-module fixtures exercise every participating service. This mapping covers module responsibilities only. Stage 2.10 is deferred.
+diff --git a/docs/design/components.zh-CN.md b/docs/design/components.zh-CN.md
+index 1b706c5..9bc3697 100644
+--- a/docs/design/components.zh-CN.md
++++ b/docs/design/components.zh-CN.md
+@@ -5 +5 @@
+-**待小组确认 · [详细设计总览](detailed-design.zh-CN.md)**
++**已通过 · 2026-12-23 · [详细设计总览](detailed-design.zh-CN.md)**
+@@ -17 +17 @@ REST 接口调用所属模块的应用服务。下列签名为设计名称。认
+-| M01 | AccountService.verify(Code, purpose) → Account | 验证码按用途消费一次，保存身份并更新会话。邮件失败仍待验证。 |
++| M01 | AccountService.verify(email, purpose, code) → Account | 验证码按用途消费一次，保存身份并更新会话。邮件失败仍待验证。 |
+@@ -38 +38 @@ TripWriteGuard 开启短 JTA 事务，先锁旅行并读取最新状态。相关
+-每个既有[验收场景](../requirements/acceptance.zh-CN.md)指定一个跟踪模块，跨模块用例需覆盖所有协作服务。此表为测试归属建议，人员分工另定。
++每个既有[验收场景](../requirements/acceptance.zh-CN.md)指定一个跟踪模块，跨模块用例需覆盖所有协作服务。此表仅标明模块职责。2.10 暂缓。
+diff --git a/docs/design/database.md b/docs/design/database.md
+index f2975d6..e61a986 100644
+--- a/docs/design/database.md
++++ b/docs/design/database.md
+@@ -5 +5 @@
+-**Review draft · [Design index](detailed-design.md)**
++**Approved · 2026-12-23 · [Design index](detailed-design.md)**
+@@ -7 +7 @@
+-[MySQL 8.4 DDL draft](schema.sql) lists all columns, nullability, primary and foreign keys, unique keys, checks and indexes. These 25 tables are a review artefact. The SQL has not been run on a MySQL server. The four PlantUML views show selected fields. Tables repeated across views are the same physical tables.
++[MySQL 8.4 DDL](schema.sql) lists all columns, nullability, primary and foreign keys, unique keys, checks and indexes. These 25 tables are the approved design. The SQL has not been run on a MySQL server. The four PlantUML views show selected fields. Tables repeated across views are the same physical tables.
+@@ -73 +73,7 @@ The latest feedback row per member and plan revision supplies the current decisi
+-- **Migration plan.** Split the approved draft into ordered Flyway migrations. Start with identity and trips, then schedules, then planning and history. Test clean install, upgrade and restart with preserved volumes. Use a new corrective migration for drift. Test duplicate ballot rejection, slot contention, cross-trip denial and transaction rollback.
++- **Migration plan.** Split the approved design into ordered Flyway migrations. Start with identity and trips, then schedules, then planning and history. Test clean install, upgrade and restart with preserved volumes. Use a new corrective migration for drift. Test duplicate ballot rejection, slot contention, cross-trip denial and transaction rollback.
++
++## 6. Approved constraints
++
++- Q1 · Lock the trip and check active proposals and both endpoints before retiring a destination. Keep its ID for history. Set retired_at and clear ordinal so the active ordering can be reused. Q2 · Validate the regional offset before saving and retain the resolved UTC instant and wall time.
++- Q3 · Count directly from trip using the four active states and all three exclusion flags. Use distinct trip IDs if a city or roster join is necessary. Q4 · Use issued_at and expires_at for the 60-second resend interval and 10-minute lifetime. For each email and purpose invalidate earlier codes on reissue. Atomically count failures up to 5.
++- Q5 · A copy has a separate candidate ID. Clearing chat updates the epoch and closes outstanding work without cascading into candidates. Q6 · The worker enforces one total budget across all calls and correction attempts.
+diff --git a/docs/design/database.zh-CN.md b/docs/design/database.zh-CN.md
+index f389a51..356f2ea 100644
+--- a/docs/design/database.zh-CN.md
++++ b/docs/design/database.zh-CN.md
+@@ -5 +5 @@
+-**待小组确认 · [详细设计总览](detailed-design.zh-CN.md)**
++**已通过 · 2026-12-23 · [详细设计总览](detailed-design.zh-CN.md)**
+@@ -7 +7 @@
+-[MySQL 8.4 建表草案](schema.sql)列出全部字段、可空性、主外键、唯一性、检查和索引。25 张表供评审，SQL 尚未在 MySQL 实例执行。四张 PlantUML 图只显示关键字段，跨图同名表为同一物理表。
++[MySQL 8.4 建表设计](schema.sql)列出全部字段、可空性、主外键、唯一性、检查和索引。25 张表设计已通过，SQL 尚未在 MySQL 实例执行。四张 PlantUML 图只显示关键字段，跨图同名表为同一物理表。
+@@ -73 +73,7 @@
+-- **迁移计划。** 确认后按账户与旅行、排期、规划及历史的依赖次序拆分 Flyway 迁移。测试空库、升级、保留卷重启。使用新修正迁移处理差异。验证重复选票拒绝、任务竞争、跨旅行拒绝及事务失败回退。
++- **迁移计划。** 按账户与旅行、排期、规划及历史的依赖次序拆分 Flyway 迁移。测试空库、升级、保留卷重启。使用新修正迁移处理差异。验证重复选票拒绝、任务竞争、跨旅行拒绝及事务失败回退。
++
++## 6. 已确认约束
++
++- Q1 · 锁定旅行，检查有效提案及交通两端。允许移除后保留城市 ID 供历史引用，写入 retired_at 并清空 ordinal 以释放顺序号。Q2 · 保存前验证地区偏移，保留实际 UTC 时刻及当地时间。
++- Q3 · 从 trip 表按四种有效状态和三个排除标记统计，关联城市或成员时按旅行 ID 去重。Q4 · 使用 issued_at 和 expires_at 判断 60 秒重发间隔及 10 分钟有效期。同邮箱同用途重发时废止旧码，原子累计失败次数，最多 5 次。
++- Q5 · 副本有独立候选 ID，清空会话更新代次并结束在途任务，不级联删除候选。Q6 · 工作线程在全部调用和修正尝试间共用同一总预算。
+diff --git a/docs/design/design-review.md b/docs/design/design-review.md
+new file mode 100644
+index 0000000..e83a6ef
+--- /dev/null
++++ b/docs/design/design-review.md
+@@ -0,0 +1,40 @@
++# 2.11 · Design review and evidence archive
++
++**English** · [简体中文](design-review.zh-CN.md)
++
++**2026-12-23 · Design approved · Stage 2.10 deferred**
++
++The project representative accepted the detailed design and all six recommendations in the recorded exchange. This review covers stages 2.1–2.9 and their consistency with [requirements v1.2](../requirements/README.md). It closes the design review only. No team assignment, development schedule or application acceptance is included.
++
++## 1. Reviewed deliverables
++
++| Stage | Reviewed material | Finding |
++| --- | --- | --- |
++| 2.1 | [Technology choices](technology-stack.md) · [Highlights](engineering-highlights.md) | Four core highlights and one conditional CI/CD goal. Evidence of implementation remains to be collected. |
++| 2.2 | [Architecture](system-architecture.md) · [Matrix](architecture-review.md) | AR-01 to AR-09 cover access, planning, availability, time and concurrent changes. |
++| 2.3 | [Components](components.md) | 12 modules cover all 75 case IDs. Each case has one primary module. |
++| 2.4 | [Data model](database.md) · [DDL](schema.sql) | 25 tables. Destination retirement preserves old references. Code issuance and invalidation support resend limits. |
++| 2.5 | [REST catalogue](api.md) · [OpenAPI](openapi.json) | 82 operations and 67 schemas. Request checks remain on the server. |
++| 2.6 | [Algorithms](algorithms.md) | Five algorithms share criteria for manual, AI and Java-generated changes. |
++| 2.7 | [Agent](agent.md) | Read-only tools, bounded generation, explicit preview and confirmation. |
++| 2.8 | [Screens](interface.md) · [Prototype](prototype.html) | The earlier offline walkthrough used synthetic data. Production integration is outstanding. |
++| 2.9 | [Conventions](development.md) | Approved repository structure, module boundaries, change and evidence conventions. |
++
++## 2. Six decisions traced to acceptance
++
++The [approved decisions](detailed-design.md) refine existing [rules](../requirements/business-rules.md) and [cases](../requirements/acceptance.md). The last column identifies the expected behaviour to verify after implementation.
++
++| ID | Feature | Rule | Case | Expected result |
++| --- | --- | --- | --- | --- |
++| Q1 | FR-03 | BR-09 | AC-34 | Return blocking references before removal. Preserve historical destinations. |
++| Q2 | FR-09 | BR-21 | AC-69 | Reject a gap. Choose an explicit offset for a repeated time. |
++| Q3 | FR-13 | BR-04 | AC-29 | Four eligible states, three exclusion flags, one count per trip. |
++| Q4 | FR-01 | BR-02 | AC-68 | 10 minutes, 60 seconds, 5 failures. Resend replaces the old code. |
++| Q5 | NFR-01 | BR-19 | AC-64 | Revocation respects independent copies. Clearing cancels work without deleting saved candidates. |
++| Q6 | FR-15 | BR-19 | AC-61 | Stop at 8 calls, 1 correction or 90 seconds. Keep the shared schedule unchanged on failure. |
++
++## 3. Checks and evidence
++
++See the [requirements results](../requirements/check-results.txt), [architecture results](check-results.txt), [detail results](detail-results.txt) and [review checks](review-results.txt). D01–D16 retain English and Chinese PlantUML sources and SVG previews. Their structure was checked using existing files. No new diagram or prototype run was required for this text and contract revision.
++
++[PLAN-008](../../AI4SE/log.md) and [report section 6.2](../../AI4SE/design-summary.md) link the work commit and exported patch. MySQL execution, provider integration, deployed API behaviour, performance and system acceptance remain unverified. Stage 2.10 stays outside this approval.
+diff --git a/docs/design/design-review.zh-CN.md b/docs/design/design-review.zh-CN.md
+new file mode 100644
+index 0000000..e4ea9a5
+--- /dev/null
++++ b/docs/design/design-review.zh-CN.md
+@@ -0,0 +1,40 @@
++# 2.11 · 设计审核与证据归档
++
++[English](design-review.md) · **简体中文**
++
++**2026-12-23 · 设计审核通过 · 2.10 暂缓**
++
++项目代表在对话中确认详细设计通过，采纳全部六项建议。本次审核覆盖 2.1–2.9 及其与[需求 v1.2](../requirements/README.zh-CN.md)的一致性。2.11 设计审核完成。2.10 团队分工与开发计划暂缓，本次不包含应用验收。
++
++## 1. 审核范围与结论
++
++| 阶段 | 审核材料 | 结论 |
++| --- | --- | --- |
++| 2.1 | [技术选型](technology-stack.zh-CN.md) · [工程亮点](engineering-highlights.zh-CN.md) | 四项核心和一项进阶 CI/CD，实际实现证据待收集。 |
++| 2.2 | [架构](system-architecture.zh-CN.md) · [追溯矩阵](architecture-review.zh-CN.md) | AR-01 至 AR-09 涵盖权限、规划、可用性、时间与并发变更。 |
++| 2.3 | [组件](components.zh-CN.md) | 12 个模块覆盖 75 个场景，每个场景归属一个主模块。 |
++| 2.4 | [数据模型](database.zh-CN.md) · [建表设计](schema.sql) | 25 张表。目的地停用保留历史引用，验证码签发及作废字段支持重发限制。 |
++| 2.5 | [REST 目录](api.zh-CN.md) · [OpenAPI](openapi.json) | 82 个操作、67 个数据结构，由服务端执行请求校验。 |
++| 2.6 | [核心算法](algorithms.zh-CN.md) | 五项算法，手动、AI 和 Java 规划共用校验标准。 |
++| 2.7 | [Agent](agent.zh-CN.md) | 工具只读，生成有上限，预览后由成员确认。 |
++| 2.8 | [页面](interface.zh-CN.md) · [原型](prototype.html) | 此前离线走查使用模拟数据，真实联调尚未执行。 |
++| 2.9 | [开发规范](development.zh-CN.md) | 目录、模块边界、变更及证据规范通过。 |
++
++## 2. 六项决定的验收追溯
++
++[已确认决定](detailed-design.zh-CN.md)细化现有[业务规则](../requirements/business-rules.zh-CN.md)及[验收场景](../requirements/acceptance.zh-CN.md)。末列为应用实现后须验证的预期行为。
++
++| 编号 | 需求 | 规则 | 场景 | 预期行为 |
++| --- | --- | --- | --- | --- |
++| Q1 | FR-03 | BR-09 | AC-34 | 移除前列出阻塞引用，历史目的地保留。 |
++| Q2 | FR-09 | BR-21 | AC-69 | 拒绝不存在的时刻，重复时刻须选偏移。 |
++| Q3 | FR-13 | BR-04 | AC-29 | 四种有效状态，排除三类标记，按旅行去重。 |
++| Q4 | FR-01 | BR-02 | AC-68 | 有效 10 分钟、间隔 60 秒、最多失败 5 次，重发旧码失效。 |
++| Q5 | NFR-01 | BR-19 | AC-64 | 撤销不删除独立副本。清空会话取消生成并保留已存候选。 |
++| Q6 | FR-15 | BR-19 | AC-61 | 上限 8 次调用、1 次修正、90 秒，失败不改变共享行程。 |
++
++## 3. 检查与归档
++
++参见[需求检查](../requirements/check-results.zh-CN.txt)、[架构检查](check-results.zh-CN.txt)、[详细设计检查](detail-results.zh-CN.txt)及[本次审核检查](review-results.zh-CN.txt)和[原始输出](review-results.txt)。D01–D16 均保留中英文 PlantUML 源文件及 SVG 预览。本次用现有文件检查结构，未重新渲染图或重跑原型。
++
++[PLAN-008](../../AI4SE/log.zh-CN.md)及[报告第 6.2 节](../../AI4SE/design-summary.zh-CN.md)记录工作提交及补丁。MySQL 执行、服务联调、部署后的接口行为、性能和系统验收仍待验证。2.10 不在此次通过范围内。
+diff --git a/docs/design/detail-results.txt b/docs/design/detail-results.txt
+index c28e35a..571d212 100644
+--- a/docs/design/detail-results.txt
++++ b/docs/design/detail-results.txt
+@@ -4,0 +5 @@ PASS D10 through D16 have paired PlantUML sources, readable SVG previews and kno
++PASS Q1 to Q6 linked to the correct rule and case in both languages
+diff --git a/docs/design/detail-results.zh-CN.txt b/docs/design/detail-results.zh-CN.txt
+index 67a6d80..bbb3a8d 100644
+--- a/docs/design/detail-results.zh-CN.txt
++++ b/docs/design/detail-results.zh-CN.txt
+@@ -5,0 +6 @@
++通过 Q1 至 Q6 在中英文中均关联正确的规则和场景
+diff --git a/docs/design/detailed-design.md b/docs/design/detailed-design.md
+index be77e74..5a74952 100644
+--- a/docs/design/detailed-design.md
++++ b/docs/design/detailed-design.md
+@@ -5 +5 @@
+-**Stages 2.3–2.9 · Draft awaiting team confirmation**
++**Stages 2.3–2.9 · Approved · 2026-12-23**
+@@ -7 +7 @@
+-[Open the interactive desktop demo](prototype.html) · [Approved direction](architecture-decisions.md) · [Requirements v1.1](../requirements/README.md) · [AI4SE](../../AI4SE/log.md)
++[Open the interactive desktop demo](prototype.html) · [Approved direction](architecture-decisions.md) · [Requirements v1.2](../requirements/README.md) · [AI4SE](../../AI4SE/log.md)
+@@ -9 +9 @@
+-Start with the demo. Generate a candidate, simulate a teammate’s edit and regenerate. Share it, copy it as a member and review as organiser. The choices below are proposed additions to the existing baseline. Team approval and application testing remain outstanding.
++Start with the demo. Generate a candidate, simulate a teammate’s edit and regenerate. Share it, copy it as a member and review as organiser. The team approved Q1–Q6. See the [2.11 review](design-review.md) for evidence and the scope of sign-off.
+@@ -11 +11 @@ Start with the demo. Generate a candidate, simulate a teammate’s edit and rege
+-## 1. Review decisions
++## 1. Approved decisions
+@@ -13 +13 @@ Start with the demo. Generate a candidate, simulate a teammate’s edit and rege
+-| ID | Proposed behaviour | Why it matters |
++| ID | Approved behaviour | Why it matters |
+@@ -18 +18 @@ Start with the demo. Generate a candidate, simulate a teammate’s edit and rege
+-| Q4 | Use a 10-minute email code lifetime, a 60-second resend interval and a maximum of 5 failed attempts per code. Invalidate the previous code on resend. | These are initial configuration proposals for testing. |
++| Q4 | Use a 10-minute email code lifetime, a 60-second resend interval and a maximum of 5 failed attempts per code. Invalidate the previous code on resend. | Use these limits for the first integration test. |
+@@ -20 +20 @@ Start with the demo. Generate a candidate, simulate a teammate’s edit and rege
+-| Q6 | Start with 8 tool calls, 1 correction and 90 seconds per complex request. On failure offer manual action, Java planning or retry. | Bound waiting and cost. Tune after real provider tests. |
++| Q6 | Use at most 8 tool calls, 1 correction and 90 seconds per complex request. On failure offer manual action, Java planning or retry. | Bound waiting and cost. Tune after real provider tests. |
+@@ -38 +38 @@ Each model is editable in PlantUML. D10 covers component contracts, D11–D14 co
+-[Detailed checks](detail-results.txt) cover structural consistency. The prototype uses local data. No MySQL migration, live model call, deployed REST operation, production security assessment or full-system acceptance run is claimed. The [team log](../../AI4SE/log.md) retains the review status. Allocation and final stage sign-off follow separately.
++[Detailed checks](detail-results.txt) cover structural consistency. The prototype uses local data. No MySQL migration, live model call, deployed REST operation, production security assessment or full-system acceptance run is claimed. The [team log](../../AI4SE/log.md) retains the review status. Stage 2.11 is complete for design. Stage 2.10 is deferred.
+diff --git a/docs/design/detailed-design.zh-CN.md b/docs/design/detailed-design.zh-CN.md
+index 2d9ba78..0227d37 100644
+--- a/docs/design/detailed-design.zh-CN.md
++++ b/docs/design/detailed-design.zh-CN.md
+@@ -5 +5 @@
+-**阶段 2.3–2.9 · 设计草案，待小组确认**
++**阶段 2.3–2.9 · 已通过 · 2026-12-23**
+@@ -7 +7 @@
+-[打开电脑端交互原型](prototype.html) · [已确定的架构方向](architecture-decisions.zh-CN.md) · [需求 v1.1](../requirements/README.zh-CN.md) · [AI4SE](../../AI4SE/log.zh-CN.md)
++[打开电脑端交互原型](prototype.html) · [已确定的架构方向](architecture-decisions.zh-CN.md) · [需求 v1.2](../requirements/README.zh-CN.md) · [AI4SE](../../AI4SE/log.zh-CN.md)
+@@ -9 +9 @@
+-建议先试原型。生成候选后模拟队友修改，再重新生成并分享。切换成员复制方案，回到组织者审核。以下建议为原有基线的补充，尚待团队确认及开发后实测。
++建议先试原型。生成候选后模拟队友修改，再重新生成并分享。切换成员复制方案，回到组织者审核。小组已采纳 Q1–Q6，审核边界与证据见 [2.11 设计评审](design-review.zh-CN.md)。
+@@ -11 +11 @@
+-## 1. 待确认事项
++## 1. 已确认事项
+@@ -13 +13 @@
+-| 编号 | 建议方案 | 影响 |
++| 编号 | 确认方案 | 影响 |
+@@ -18 +18 @@
+-| Q4 | 邮箱验证码有效 10 分钟，重发间隔 60 秒，每个验证码最多失败 5 次，重发后旧码失效。 | 作为首轮联调配置，后续可调。 |
++| Q4 | 邮箱验证码有效 10 分钟，重发间隔 60 秒，每个验证码最多失败 5 次，重发后旧码失效。 | 作为首轮联调的已确认配置。 |
+@@ -20 +20 @@
+-| Q6 | 复杂规划每次暂设 8 次工具调用、1 次修正、总计 90 秒，失败后提供手动处理、Java 规划或重试。 | 控制等待及成本，真实联调后调整。 |
++| Q6 | 复杂规划每次最多 8 次工具调用、1 次修正、总计 90 秒，失败后提供手动处理、Java 规划或重试。 | 控制等待及成本，真实联调后调整。 |
+@@ -27 +27 @@
+-| 2.4 | [数据设计](database.zh-CN.md) | [25 张表的建表草案](schema.sql)及四张 ER 图 |
++| 2.4 | [数据设计](database.zh-CN.md) | [25 张表的建表设计](schema.sql)及四张 ER 图 |
+@@ -38 +38 @@
+-[检查结果译本](detail-results.zh-CN.txt)与[原始输出](detail-results.txt)覆盖结构一致性。原型仅使用本地示例。尚未运行 MySQL 迁移、真实模型、部署后接口、安全评估或全系统验收。[小组日志](../../AI4SE/log.zh-CN.md)保留审核状态，人员分工和阶段签核另行开展。
++[检查结果译本](detail-results.zh-CN.txt)与[原始输出](detail-results.txt)覆盖结构一致性。原型仅使用本地示例。尚未运行 MySQL 迁移、真实模型、部署后接口、安全评估或全系统验收。[小组日志](../../AI4SE/log.zh-CN.md)保留审核状态，2.11 设计审核已完成，2.10 暂缓。
+diff --git a/docs/design/development.md b/docs/design/development.md
+index 290d036..c20545e 100644
+--- a/docs/design/development.md
++++ b/docs/design/development.md
+@@ -5 +5 @@
+-**Review draft · [Design index](detailed-design.md)**
++**Approved · 2026-12-23 · [Design index](detailed-design.md)**
+@@ -45 +45 @@ TripSync/
+-- Map instants and local endpoint values explicitly. Add migrations as V001__identity.sql, V002__trips.sql and subsequent unique versions. Never modify a migration already applied to shared data. Generate the OpenAPI export from the application and compare with the approved draft before changing public fields.
++- Map instants and local endpoint values explicitly. Add migrations as V001__identity.sql, V002__trips.sql and subsequent unique versions. Never modify a migration already applied to shared data. Generate the OpenAPI export from the application and compare with the approved contract before changing public fields.
+diff --git a/docs/design/development.zh-CN.md b/docs/design/development.zh-CN.md
+index f0e5754..c897120 100644
+--- a/docs/design/development.zh-CN.md
++++ b/docs/design/development.zh-CN.md
+@@ -5 +5 @@
+-**待小组确认 · [详细设计总览](detailed-design.zh-CN.md)**
++**已通过 · 2026-12-23 · [详细设计总览](detailed-design.zh-CN.md)**
+@@ -45 +45 @@ TripSync/
+-- 明确区分绝对时刻与当地端点。迁移依次用 V001__identity.sql、V002__trips.sql 等唯一版本。已在共享数据执行的迁移不再修改。由应用导出 OpenAPI，公开字段变动前与已确认的草案核对。
++- 明确区分绝对时刻与当地端点。迁移依次用 V001__identity.sql、V002__trips.sql 等唯一版本。已在共享数据执行的迁移不再修改。由应用导出 OpenAPI，公开字段变动前与已确认的契约核对。
+diff --git a/docs/design/interface.md b/docs/design/interface.md
+index bad93e6..cd9fd56 100644
+--- a/docs/design/interface.md
++++ b/docs/design/interface.md
+@@ -5 +5 @@
+-**Review draft · [Design index](detailed-design.md)**
++**Approved · 2026-12-23 · [Design index](detailed-design.md)**
+@@ -36,0 +37,2 @@ The prototype concentrates on these paths. The inventory also specifies screens
++
++**Approved UI behaviour.** Show blocking references in city settings. Require an offset on repeated times and reject invalid local times. Label the active-trip metric and code resend countdown. Explain what survives clearing or revoking. On a planning limit offer manual scheduling, Java planning and retry. These are implementation criteria beyond the example prototype.
+diff --git a/docs/design/interface.zh-CN.md b/docs/design/interface.zh-CN.md
+index 0c0f292..377a4ba 100644
+--- a/docs/design/interface.zh-CN.md
++++ b/docs/design/interface.zh-CN.md
+@@ -5 +5 @@
+-**待小组确认 · [详细设计总览](detailed-design.zh-CN.md)**
++**已通过 · 2026-12-23 · [详细设计总览](detailed-design.zh-CN.md)**
+@@ -36,0 +37,2 @@
++
++**已确认界面行为。** 城市设置列出阻塞引用。重复时刻要求选择偏移，不存在的时刻提示改选。标明活跃旅行口径和验证码重发倒计时。清空或撤销前说明保留内容。规划超限时提供手动、Java 规划及重试。以上为实现验收条件，原型仅演示部分路径。
+diff --git a/docs/design/openapi.json b/docs/design/openapi.json
+index 01c8429..2509bcc 100644
+--- a/docs/design/openapi.json
++++ b/docs/design/openapi.json
+@@ -3 +3 @@
+-"info": {"title":"TripSync | Design contract","version":"0.1.0","description":"Pending team review. Access codes P public, U authenticated, M trip member, O organiser, E author or organiser, S self within trip, A administrator. Enforce lifecycle and ownership on every request."},
++"info": {"title":"TripSync | Design contract","version":"0.1.0","description":"Design approved 2026-12-23. Implementation pending. Access codes P public, U authenticated, M trip member, O organiser, E author or organiser, S self within trip, A administrator. Enforce lifecycle and ownership on every request."},
+@@ -7 +7 @@
+-  "/codes": {"post":{"operationId":"issueCode","tags":["M01"],"summary":"issue code","x-access":"P","security":[],"parameters":[{"name":"X-CSRF-Token","in":"header","required":true,"schema":{"type":"string"}}],"responses":{"204":{"description":"No content"},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}},"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Code"}}}}}},
++  "/codes": {"post":{"operationId":"issueCode","description":"Code valid 10 minutes. Resend after 60 seconds invalidates the old code. Limit 5 failed attempts.","tags":["M01"],"summary":"issue code","x-access":"P","security":[],"parameters":[{"name":"X-CSRF-Token","in":"header","required":true,"schema":{"type":"string"}}],"responses":{"204":{"description":"No content"},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}},"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Code"}}}}}},
+@@ -15 +15 @@
+-  "/trips/{trip}": {"get":{"operationId":"trip","tags":["M02"],"summary":"trip","x-access":"M","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Trip"}}},"headers":{"ETag":{"schema":{"type":"string"},"description":"Quoted resource revision"}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}},"patch":{"operationId":"editTrip","tags":["M02"],"summary":"edit trip","x-access":"O","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"X-CSRF-Token","in":"header","required":true,"schema":{"type":"string"}},{"name":"If-Match","in":"header","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Trip"}}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}},"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/EditTrip"}}}}},"delete":{"operationId":"deleteTrip","tags":["M02"],"summary":"delete trip","x-access":"O","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"X-CSRF-Token","in":"header","required":true,"schema":{"type":"string"}},{"name":"If-Match","in":"header","required":true,"schema":{"type":"string"}},{"name":"confirm","in":"query","required":true,"schema":{"type":"boolean"}}],"responses":{"204":{"description":"No content"},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}}},
++  "/trips/{trip}": {"get":{"operationId":"trip","tags":["M02"],"summary":"trip","x-access":"M","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Trip"}}},"headers":{"ETag":{"schema":{"type":"string"},"description":"Quoted resource revision"}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}},"patch":{"operationId":"editTrip","description":"Reject referenced destinations with CITY_IN_USE. List active references for the organiser.","tags":["M02"],"summary":"edit trip","x-access":"O","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"X-CSRF-Token","in":"header","required":true,"schema":{"type":"string"}},{"name":"If-Match","in":"header","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Trip"}}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}},"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/EditTrip"}}}}},"delete":{"operationId":"deleteTrip","tags":["M02"],"summary":"delete trip","x-access":"O","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"X-CSRF-Token","in":"header","required":true,"schema":{"type":"string"}},{"name":"If-Match","in":"header","required":true,"schema":{"type":"string"}},{"name":"confirm","in":"query","required":true,"schema":{"type":"boolean"}}],"responses":{"204":{"description":"No content"},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}}},
+@@ -40,2 +40,2 @@
+-  "/trips/{trip}/thread": {"get":{"operationId":"thread","tags":["M08"],"summary":"thread","x-access":"S","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/Message"}}}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}},"delete":{"operationId":"clearThread","tags":["M08"],"summary":"clear thread","x-access":"S","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"X-CSRF-Token","in":"header","required":true,"schema":{"type":"string"}}],"responses":{"204":{"description":"No content"},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}},"post":{"operationId":"ask","tags":["M08"],"summary":"ask","x-access":"S","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"X-CSRF-Token","in":"header","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Message"}}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}},"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Chat"}}}}}},
+-  "/trips/{trip}/jobs": {"post":{"operationId":"generate","tags":["M08"],"summary":"generate","x-access":"S","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"X-CSRF-Token","in":"header","required":true,"schema":{"type":"string"}},{"name":"Idempotency-Key","in":"header","required":true,"schema":{"type":"string"}}],"responses":{"202":{"description":"Accepted","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Job"}}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}},"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Plan"}}}}},"get":{"operationId":"jobs","tags":["M08"],"summary":"jobs","x-access":"S","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/Job"}}}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}}},
++  "/trips/{trip}/thread": {"get":{"operationId":"thread","tags":["M08"],"summary":"thread","x-access":"S","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/Message"}}}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}},"delete":{"operationId":"clearThread","description":"Delete messages, cancel active generation and keep saved candidates and applied history.","tags":["M08"],"summary":"clear thread","x-access":"S","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"X-CSRF-Token","in":"header","required":true,"schema":{"type":"string"}}],"responses":{"204":{"description":"No content"},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}},"post":{"operationId":"ask","tags":["M08"],"summary":"ask","x-access":"S","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"X-CSRF-Token","in":"header","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Message"}}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}},"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Chat"}}}}}},
++  "/trips/{trip}/jobs": {"post":{"operationId":"generate","description":"Initial total budget of 8 tool calls, 1 correction and 90 seconds. Offer retry, manual planning or Java on failure.","tags":["M08"],"summary":"generate","x-access":"S","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"X-CSRF-Token","in":"header","required":true,"schema":{"type":"string"}},{"name":"Idempotency-Key","in":"header","required":true,"schema":{"type":"string"}}],"responses":{"202":{"description":"Accepted","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Job"}}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}},"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Plan"}}}}},"get":{"operationId":"jobs","tags":["M08"],"summary":"jobs","x-access":"S","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/Job"}}}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}}},
+@@ -48 +48 @@
+-  "/trips/{trip}/shares/{share}": {"get":{"operationId":"snapshot","tags":["M08"],"summary":"snapshot","x-access":"M","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"share","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Snapshot"}}},"headers":{"ETag":{"schema":{"type":"string"},"description":"Quoted resource revision"}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}},"delete":{"operationId":"revoke","tags":["M08"],"summary":"revoke","x-access":"S","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"share","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"X-CSRF-Token","in":"header","required":true,"schema":{"type":"string"}}],"responses":{"204":{"description":"No content"},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}}},
++  "/trips/{trip}/shares/{share}": {"get":{"operationId":"snapshot","tags":["M08"],"summary":"snapshot","x-access":"M","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"share","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Snapshot"}}},"headers":{"ETag":{"schema":{"type":"string"},"description":"Quoted resource revision"}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}},"delete":{"operationId":"revoke","description":"Close the original share link. Independent copies remain subject to membership.","tags":["M08"],"summary":"revoke","x-access":"S","security":[{"SessionCookie":[]}],"parameters":[{"name":"trip","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"share","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"X-CSRF-Token","in":"header","required":true,"schema":{"type":"string"}}],"responses":{"204":{"description":"No content"},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}}},
+@@ -63 +63 @@
+-  "/admin/metrics": {"get":{"operationId":"metrics","tags":["M12"],"summary":"metrics","x-access":"A","security":[{"SessionCookie":[]}],"parameters":[],"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Metrics"}}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}}},
++  "/admin/metrics": {"get":{"operationId":"metrics","description":"Count distinct Collecting, Scheduling, Published and Ongoing trips excluding expired, suspended and deleted trips.","tags":["M12"],"summary":"metrics","x-access":"A","security":[{"SessionCookie":[]}],"parameters":[],"responses":{"200":{"description":"Success","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Metrics"}}}},"default":{"description":"Access, validation, conflict or dependency error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}}}}},
+@@ -108 +108 @@
+-  "Point": {"type":"object","additionalProperties":false,"properties":{"cityId":{"type":"integer","format":"int64"},"place":{"type":"string"},"local":{"type":"string"},"zone":{"type":"string"},"offset":{"type":"string"}},"required":["cityId","place","local","zone"]},
++  "Point": {"description":"Reject nonexistent local times and require a valid offset when ambiguous.","type":"object","additionalProperties":false,"properties":{"cityId":{"type":"integer","format":"int64"},"place":{"type":"string"},"local":{"type":"string"},"zone":{"type":"string"},"offset":{"type":"string"}},"required":["cityId","place","local","zone"]},
+diff --git a/docs/design/review-results.txt b/docs/design/review-results.txt
+new file mode 100644
+index 0000000..f75bbcc
+--- /dev/null
++++ b/docs/design/review-results.txt
+@@ -0,0 +1,4 @@
++PASS 19 requirements checks
++PASS 7 technology and architecture checks
++PASS 5 detailed design and decision traceability checks
++PASS 16 paired PlantUML models with SVG previews present
+diff --git a/docs/design/review-results.zh-CN.txt b/docs/design/review-results.zh-CN.txt
+new file mode 100644
+index 0000000..d0f8385
+--- /dev/null
++++ b/docs/design/review-results.zh-CN.txt
+@@ -0,0 +1,5 @@
++中文译本 · 原始输出见 review-results.txt
++通过 需求检查 19 项
++通过 技术选型与总体架构检查 7 项
++通过 详细设计与六项决定追溯检查 5 项
++通过 16 对 PlantUML 模型及配套 SVG 预览均存在
+diff --git a/docs/design/schema.sql b/docs/design/schema.sql
+index ebcd176..c3402da 100644
+--- a/docs/design/schema.sql
++++ b/docs/design/schema.sql
+@@ -1 +1 @@
+--- TripSync / MySQL 8.4 / design draft, not a deployed migration
++-- TripSync / MySQL 8.4 / approved design 2026-12-23 / migration pending
+@@ -20,0 +21,2 @@ CREATE TABLE mail_challenge (
++  issued_at DATETIME(6) NOT NULL,
++  invalidated_at DATETIME(6) NULL,
+@@ -23 +25,3 @@ CREATE TABLE mail_challenge (
+-  attempts INT NOT NULL
++  attempts INT NOT NULL DEFAULT 0,
++  CHECK (attempts BETWEEN 0 AND 5),
++  INDEX (email, purpose, issued_at)
+@@ -76 +80,3 @@ CREATE TABLE destination (
+-  ordinal INT NOT NULL,
++  ordinal INT NULL,
++  retired_at DATETIME(6) NULL,
++  CHECK ((retired_at IS NULL) = (ordinal IS NOT NULL)),
+diff --git a/docs/design/system-architecture.md b/docs/design/system-architecture.md
+index abe098e..844b0e8 100644
+--- a/docs/design/system-architecture.md
++++ b/docs/design/system-architecture.md
+@@ -39 +39 @@ REST resources validate input and session context. Application services check th
+-These are logical modules inside one deployment. Each owns changes to its data. Cross-module operations call application services within a shared transaction when consistency requires it. The diagram shows the main dependencies. Exact interfaces and classes belong to stage 2.3.
++These are logical modules inside one deployment. Each owns changes to its data. Cross-module operations call application services within a shared transaction when consistency requires it. The diagram shows the main dependencies. See [component contracts](components.md) and the [2.11 review](design-review.md).
+diff --git a/docs/design/system-architecture.zh-CN.md b/docs/design/system-architecture.zh-CN.md
+index f289e69..cc53011 100644
+--- a/docs/design/system-architecture.zh-CN.md
++++ b/docs/design/system-architecture.zh-CN.md
+@@ -39 +39 @@ REST 接口校验输入与会话。应用服务检查用户、旅行和目标对
+-以下为同一部署单元内的逻辑模块。各模块负责自身数据的变更。跨模块操作调用应用服务，需保持一致时共用事务。图中只列主要依赖，接口和类留待 2.3 细化。
++以下为同一部署单元内的逻辑模块。各模块负责自身数据的变更。跨模块操作调用应用服务，需保持一致时共用事务。图中只列主要依赖，具体见[组件契约](components.zh-CN.md)和 [2.11 评审](design-review.zh-CN.md)。
+diff --git a/docs/design/technology-stack.md b/docs/design/technology-stack.md
+index ee2ed5c..386d31e 100644
+--- a/docs/design/technology-stack.md
++++ b/docs/design/technology-stack.md
+@@ -109 +109 @@ The [review index](../requirements/review.md) connects these requirements to bus
+-- **Detailed design.** The [architecture decisions](architecture-decisions.md) define clocks, fallback estimates, job ownership and concurrent changes. The [review index](../requirements/review.md) tracks remaining details.
++- **Detailed design.** The [architecture decisions](architecture-decisions.md) define clocks, fallback estimates, job ownership and concurrent changes. The [review index](../requirements/review.md) records the approved refinements and remaining runtime checks.
+diff --git a/docs/design/technology-stack.zh-CN.md b/docs/design/technology-stack.zh-CN.md
+index a8d50af..a02ee27 100644
+--- a/docs/design/technology-stack.zh-CN.md
++++ b/docs/design/technology-stack.zh-CN.md
+@@ -109 +109 @@ JUnit 5 与 Mockito 验证 Java 逻辑和外部服务故障，Testcontainers 搭
+-- **详细设计。** [架构决策](architecture-decisions.zh-CN.md)明确时区、备用估算、任务归属和并发变更。[评审记录](../requirements/review.zh-CN.md)列出剩余事项。
++- **详细设计。** [架构决策](architecture-decisions.zh-CN.md)明确时区、备用估算、任务归属和并发变更。[评审记录](../requirements/review.zh-CN.md)记录已确认细则及待实测事项。
+diff --git a/docs/requirements/README.md b/docs/requirements/README.md
+index e695258..edb670e 100644
+--- a/docs/requirements/README.md
++++ b/docs/requirements/README.md
+@@ -5 +5 @@
+-**CST3492 · Assignment B · Stage 1 · v1.1**
++**CST3492 · Assignment B · Stage 1 · v1.2**
+@@ -8,0 +9,2 @@ All 25 decisions are recorded. The release covers 15 features and 5 quality requ
++**v1.2 · 2026-12-23.** The [design review](../design/design-review.md) records approval of Q1–Q6. Six existing cases now test these decisions. The 75 case IDs and 25 business rule IDs are unchanged.
++
+diff --git a/docs/requirements/README.zh-CN.md b/docs/requirements/README.zh-CN.md
+index 0c7883b..ce9be8d 100644
+--- a/docs/requirements/README.zh-CN.md
++++ b/docs/requirements/README.zh-CN.md
+@@ -5 +5 @@
+-**CST3492 · 作业 B · 第一阶段 · v1.1**
++**CST3492 · 作业 B · 第一阶段 · v1.2**
+@@ -8,0 +9,2 @@
++**v1.2 · 2026-12-23。** [设计评审](../design/design-review.zh-CN.md)记录 Q1–Q6 的通过结果。六个既有场景补充验收条件，保留原有 75 个场景和 25 条业务规则编号。
++
+diff --git a/docs/requirements/SRS.md b/docs/requirements/SRS.md
+index e1eac0b..4c7996a 100644
+--- a/docs/requirements/SRS.md
++++ b/docs/requirements/SRS.md
+@@ -5 +5 @@
+-**Version 1.1 · Stage 1** · A Jakarta EE multi-tier web application with a client interface, server-side services and persistent data. One group shares an itinerary. The AI assistant proposes options, members choose what to apply and the organiser controls publication.
++**Version 1.2 · Stage 1** · A Jakarta EE multi-tier web application with a client interface, server-side services and persistent data. One group shares an itinerary. The AI assistant proposes options, members choose what to apply and the organiser controls publication.
+@@ -70,0 +71,2 @@ The first destination supplies the initial trip time zone. It controls lifecycle
++**Approved refinements.** See [Q1–Q6](../design/design-review.md) for protected destinations, offset selection, active counts, code limits, copy and chat behaviour, and the planning budget. These refine existing features.
++
+diff --git a/docs/requirements/SRS.zh-CN.md b/docs/requirements/SRS.zh-CN.md
+index 4e16db5..45884d9 100644
+--- a/docs/requirements/SRS.zh-CN.md
++++ b/docs/requirements/SRS.zh-CN.md
+@@ -5 +5 @@
+-**版本 1.1 · 第一阶段**　基于 Jakarta EE 的多层 Web 应用，包含客户端、服务端业务组件和持久化数据。团队共享一份行程，AI 提供候选方案，成员决定是否应用，组织者负责发布。
++**版本 1.2 · 第一阶段**　基于 Jakarta EE 的多层 Web 应用，包含客户端、服务端业务组件和持久化数据。团队共享一份行程，AI 提供候选方案，成员决定是否应用，组织者负责发布。
+@@ -70,0 +71,2 @@
++**已确认细则。** 目的地保护、时区偏移选择、活跃统计、验证码限制、副本与会话处理及规划预算见 [Q1–Q6](../design/design-review.zh-CN.md)，均归入现有功能。
++
+diff --git a/docs/requirements/acceptance.md b/docs/requirements/acceptance.md
+index de881c2..66438f6 100644
+--- a/docs/requirements/acceptance.md
++++ b/docs/requirements/acceptance.md
+@@ -65 +65 @@ For the separate five-person example use G = available, Y = maybe, R = unavailab
+-| AC-29 | FR-13 | BR-04 | As admin, search, disable and restore a user, suspend and restore a trip. Inspect totals, trends and recent actions. | Controls take effect and leave records. Show status distribution and popular destinations without exposing private plans. |
++| AC-29 | FR-13 | BR-04 | As admin, search, disable and restore a user, suspend and restore a trip. Inspect totals, trends and recent actions. Include one trip per state and three extra Scheduling trips flagged expired, suspended or deleted. Give one active trip two cities. | Controls take effect and leave records. Show status distribution and popular destinations without exposing private plans. Q3 counts exactly 4 active trips. |
+@@ -70 +70 @@ For the separate five-person example use G = available, Y = maybe, R = unavailab
+-| AC-34 | FR-03 | BR-09, BR-13 | Change cover, name, description and cities during planning. Try as participant or after publication. | Only organiser can edit these in Collecting or Scheduling. Selected dates require a separate impact review. |
++| AC-34 | FR-03 | BR-09, BR-13 | Change cover, name, description and cities during planning. Try as participant or after publication. Try removing a city referenced by a proposal or transport endpoint. | Only organiser can edit these in Collecting or Scheduling. Selected dates require a separate impact review. Q1 lists and blocks active references until resolved. Keep historical links. |
+@@ -112 +112 @@ For the separate five-person example use G = available, Y = maybe, R = unavailab
+-| AC-61 | FR-15 | BR-19 | Cancel a running job before the reply. Deliver a late result. Simulate a failed retry. | CANCELLED cannot become COMPLETED. FAILED retains retry inputs. Neither changes the itinerary. |
++| AC-61 | FR-15 | BR-19 | Cancel a running job before the reply. Deliver a late result. Simulate a failed retry. Separately request a ninth tool call, a second correction or exceed 90 seconds. | CANCELLED cannot become COMPLETED. FAILED retains retry inputs. Neither changes the itinerary. Q6 stops at each limit and offers retry, manual or Java planning. |
+@@ -115 +115 @@ For the separate five-person example use G = available, Y = maybe, R = unavailab
+-| AC-64 | NFR-01 | BR-07, BR-19, BR-25 | Revoke a share. Remove a member and follow older task and share links. | No access via revoked share or lost membership. Applied itinerary history survives. |
++| AC-64 | NFR-01 | BR-07, BR-19, BR-25 | Revoke a share. Remove a member and follow older task and share links. Copy before revocation. Clear chat during generation before removal. | No access via revoked share or lost membership. Applied itinerary history survives. Q5 preserves the copy while authorised. Messages clear and generation stops. Saved candidates and history survive. |
+@@ -119,2 +119,2 @@ For the separate five-person example use G = available, Y = maybe, R = unavailab
+-| AC-68 | FR-01 | BR-02, BR-25 | Fail email during signup and reset. Retry rapidly and sign in as an existing user. | Enforce rate limits and verification. No unverified activation or reset. Existing sign-in works. |
+-| AC-69 | FR-09 | BR-21 | Fly Tokyo 10:00 to Bangkok 15:00 on the same date. Add a Bangkok visit at 14:30. | Duration is 7 hours. Block the overlap. Use the arrival point for the next transfer. |
++| AC-68 | FR-01 | BR-02, BR-25 | Fail email during signup and reset. Retry rapidly and sign in as an existing user. Try resends at 59 and 60 seconds. Separately test the old code, expiry at 10 minutes and 5 failures. | Enforce rate limits and verification. No unverified activation or reset. Existing sign-in works. Q4 allows resend only from 60 seconds. Replaced, expired and exhausted codes fail. |
++| AC-69 | FR-09 | BR-21 | Fly Tokyo 10:00 to Bangkok 15:00 on the same date. Add a Bangkok visit at 14:30. Also test an invalid and a repeated local time. | Duration is 7 hours. Block the overlap. Use the arrival point for the next transfer. Q2 rejects the gap and requires a valid offset for the repeated time. |
+diff --git a/docs/requirements/acceptance.zh-CN.md b/docs/requirements/acceptance.zh-CN.md
+index 803cf47..b9139be 100644
+--- a/docs/requirements/acceptance.zh-CN.md
++++ b/docs/requirements/acceptance.zh-CN.md
+@@ -65 +65 @@ Ada 组织旅行，Ben 和 Chen 加入。Dee 起初属于另一次旅行。选
+-| AC-29 | FR-13 | BR-04 | 管理员搜索、禁用及恢复用户，封禁及解封旅行，查看统计趋势和操作记录。 | 控制生效且留痕，展示状态分布和热门目的地，不暴露私人行程。 |
++| AC-29 | FR-13 | BR-04 | 管理员搜索、禁用及恢复用户，封禁及解封旅行，查看统计趋势和操作记录。 六种状态各一场，另加三场排期中旅行，分别过期、封禁、删除。一场活跃旅行含两城。 | 控制生效且留痕，展示状态分布和热门目的地，不暴露私人行程。 Q3 活跃旅行恰为 4 场。 |
+@@ -70 +70 @@ Ada 组织旅行，Ben 和 Chen 加入。Dee 起初属于另一次旅行。选
+-| AC-34 | FR-03 | BR-09, BR-13 | 规划时修改封面、名称、简介、城市。换成普通成员或发布后再试。 | 仅组织者能在征集或排期时修改。改已定日期须另看影响。 |
++| AC-34 | FR-03 | BR-09, BR-13 | 规划时修改封面、名称、简介、城市。换成普通成员或发布后再试。 尝试移除提案或交通端点引用的城市。 | 仅组织者能在征集或排期时修改。改已定日期须另看影响。 Q1 列出并阻止仍有有效引用的移除，关联处理后才可移除，保留历史引用。 |
+@@ -112 +112 @@ Ada 组织旅行，Ben 和 Chen 加入。Dee 起初属于另一次旅行。选
+-| AC-61 | FR-15 | BR-19 | 回复前取消运行中的任务，再返回迟到结果。模拟重试失败。 | CANCELLED 不转为 COMPLETED。FAILED 保留重试输入。均不改变行程。 |
++| AC-61 | FR-15 | BR-19 | 回复前取消运行中的任务，再返回迟到结果。模拟重试失败。 分别尝试第 9 次工具调用、第 2 次修正或超过 90 秒。 | CANCELLED 不转为 COMPLETED。FAILED 保留重试输入。均不改变行程。 Q6 各项均在上限停止，提供重试、手动或 Java 规划。 |
+@@ -115 +115 @@ Ada 组织旅行，Ben 和 Chen 加入。Dee 起初属于另一次旅行。选
+-| AC-64 | NFR-01 | BR-07, BR-19, BR-25 | 撤销分享。移除成员后访问旧任务和分享链接。 | 撤销后不能通过该分享访问，离开后不能访问该旅行数据。已应用行程历史保留。 |
++| AC-64 | NFR-01 | BR-07, BR-19, BR-25 | 撤销分享。移除成员后访问旧任务和分享链接。 撤销前先复制，移除成员前在生成中清空会话。 | 撤销后不能通过该分享访问，离开后不能访问该旅行数据。已应用行程历史保留。 Q5 在仍有权限时保留副本。清空消息并取消生成，保留已存候选和历史。 |
+@@ -119,2 +119,2 @@ Ada 组织旅行，Ben 和 Chen 加入。Dee 起初属于另一次旅行。选
+-| AC-68 | FR-01 | BR-02, BR-25 | 注册和重置时邮件故障，连续重试，已有账户正常登录。 | 限频且保留验证，不绕过激活或重置，已有账户不受影响。 |
+-| AC-69 | FR-09 | BR-21 | 同日东京 10:00 出发，曼谷 15:00 到达，插入曼谷 14:30 的活动。 | 实际 7 小时，阻止重叠，下一段从到达点估算。 |
++| AC-68 | FR-01 | BR-02, BR-25 | 注册和重置时邮件故障，连续重试，已有账户正常登录。 分别在 59 和 60 秒重发，另测旧码、满 10 分钟及连续失败 5 次。 | 限频且保留验证，不绕过激活或重置，已有账户不受影响。 Q4 满 60 秒才允许重发，旧码、过期码及耗尽次数的码均无效。 |
++| AC-69 | FR-09 | BR-21 | 同日东京 10:00 出发，曼谷 15:00 到达，插入曼谷 14:30 的活动。 另测不存在与重复的当地时刻。 | 实际 7 小时，阻止重叠，下一段从到达点估算。 Q2 拒绝不存在的时刻，重复时刻须选择有效偏移。 |
+diff --git a/docs/requirements/business-rules.md b/docs/requirements/business-rules.md
+index 56bbb73..7043ee0 100644
+--- a/docs/requirements/business-rules.md
++++ b/docs/requirements/business-rules.md
+@@ -16,0 +17,2 @@ Require a display name, unique email (trimmed and case-normalised), password and
++**Q4.** Registration and password reset codes expire after 10 minutes. Allow resend after 60 seconds. Resending invalidates the previous code for the same email and purpose. Reject a code after 5 failed attempts or one successful use.
++
+@@ -26,0 +29,2 @@ Travellers and administrators use separate desktop layouts and routes in one web
++**Q3.** Count each Collecting, Scheduling, Published or Ongoing trip once. Exclude expired, suspended and deleted trips, irrespective of destination or member counts.
++
+@@ -50,0 +55,2 @@ Only the organiser may change name, cover, description and cities during Collect
++**Q1.** Reject removal of a destination while an active proposal or either endpoint of a transport item refers to it. List the blocking references. Resolve them by reassignment or removal under the existing protection rules before retrying. Keep at least one city and preserve historical links.
++
+@@ -130,0 +137,4 @@ Offer an existing-proposals-only mode and an opt-in mode for new places. Label n
++**Q5.** Revoking a share leaves independent private copies accessible to their owners while they remain members. Clearing a thread deletes its messages and cancels pending or running generation. Keep saved candidates and applied history. Late results cannot repopulate the cleared thread.
++
++**Q6.** Each complex planning request initially permits at most 8 tool calls, 1 correction and 90 seconds in total. Stop when a further step would exceed a limit. Offer retry, manual planning or the Java planner without changing the shared itinerary.
++
+@@ -158,0 +169,2 @@ When no route is available use the following initial advisory settings. Use perm
++**Q2.** Reject a local time that does not exist in its region. If a local time maps to two instants, require a choice of valid offset for that endpoint. The trip clock still governs lifecycle dates.
++
+diff --git a/docs/requirements/business-rules.zh-CN.md b/docs/requirements/business-rules.zh-CN.md
+index 490d0ea..6b2cfa5 100644
+--- a/docs/requirements/business-rules.zh-CN.md
++++ b/docs/requirements/business-rules.zh-CN.md
+@@ -16,0 +17,2 @@
++**Q4。** 注册及密码重置验证码有效 10 分钟，间隔 60 秒可重发。重发使同邮箱同用途的旧码立即失效。每码失败 5 次或成功使用一次后失效。
++
+@@ -26,0 +29,2 @@
++**Q3。** 征集中、排期中、已发布及旅行中计入活跃旅行，排除已过期、封禁及删除。无论目的地和成员数量，每场只计一次。
++
+@@ -50,0 +55,2 @@
++**Q1。** 有效提案或交通条目的任一端点仍引用目的地时禁止移除，列出阻塞引用。先按原有保护规则调整或移除关联，再重试。至少保留一座城市，并保留历史引用。
++
+@@ -130,0 +137,4 @@ Agent 将评分作为规划的重要依据。成员仍可自行安排任何提
++**Q5。** 撤销分享后，仍有成员权限的接收者保留其独立私人副本。清空会话删除消息并取消排队或运行中的生成任务。保留已存候选及应用历史，迟到结果不得恢复已清空的会话。
++
++**Q6。** 每次复杂规划初始上限为 8 次工具调用、1 次修正、总计 90 秒。不得执行会超出限制的下一步。失败后提供重试、手动处理或 Java 基础规划，不修改共享行程。
++
+@@ -158,0 +169,2 @@ Agent 将评分作为规划的重要依据。成员仍可自行安排任何提
++**Q2。** 当地时刻不存在时要求改选。若同一当地时间对应两个实际时刻，须为该端点明确选择有效偏移。旅行状态仍按主要时区判断。
++
+diff --git a/docs/requirements/review.md b/docs/requirements/review.md
+index 6563948..fa528f5 100644
+--- a/docs/requirements/review.md
++++ b/docs/requirements/review.md
+@@ -51 +51,3 @@ The [change matrix](../design/architecture-review.md) links AR-01 through AR-09
+-The [stack](../design/technology-stack.md) identifies providers for trials. Resolve linked city removal, verification-code lifetime and exact active-trip counts during detailed design. Check desktop and response targets against the application. Confirm provider reachability and the treatment of ambiguous local times before release.
++## v1.2 · Approved design details
++
++The [review matrix](../design/design-review.md) traces the six decisions to the rules and cases. City references, ambiguous times, active counts, email-code limits, shared copies and the planning budget now have acceptance criteria. Provider access, desktop behaviour and response times require runtime verification.
+diff --git a/docs/requirements/review.zh-CN.md b/docs/requirements/review.zh-CN.md
+index 34ca2c7..fb3bf03 100644
+--- a/docs/requirements/review.zh-CN.md
++++ b/docs/requirements/review.zh-CN.md
+@@ -51 +51,3 @@
+-[技术选型](../design/technology-stack.zh-CN.md)已列出待联调的服务。详细设计仍需明确关联城市移除、验证码有效期和活跃旅行完整统计口径。电脑端与响应目标需实测，发布前须验证服务可用性及当地时间歧义的处理。
++## v1.2 · 详细设计确认
++
++[设计评审矩阵](../design/design-review.zh-CN.md)将六项决定关联到业务规则和验收场景。城市引用、时间歧义、活跃统计、验证码限制、分享副本及规划预算均已有验收条件。服务可用性、电脑端操作与响应时间仍待运行验证。
+diff --git a/docs/requirements/scope.md b/docs/requirements/scope.md
+index d64fe74..ef8eb08 100644
+--- a/docs/requirements/scope.md
++++ b/docs/requirements/scope.md
+@@ -5 +5 @@
+-**Version 1.1 · Requirements** · Deliver the collaborative trip workflow with an AI planning assistant. All 25 business decisions are recorded in the [rulebook](business-rules.md).
++**Version 1.2 · Requirements** · Deliver the collaborative trip workflow with an AI planning assistant. All 25 business decisions are recorded in the [rulebook](business-rules.md).
+@@ -42 +42 @@ Weather integration, complaints and appeals, email invitations, recovery of canc
+-FR-15 includes a contextual sidebar, private history, cancellable jobs, shared snapshots, independent copies and an optional switch to a required Java fallback when the model fails. See the [architecture decisions](../design/architecture-decisions.md) and [remaining questions](review.md).
++FR-15 includes a contextual sidebar, private history, cancellable jobs, shared snapshots, independent copies and an optional switch to a required Java fallback when the model fails. See the [architecture decisions](../design/architecture-decisions.md) and [review history](review.md).
+diff --git a/docs/requirements/scope.zh-CN.md b/docs/requirements/scope.zh-CN.md
+index ef674b4..d82c5be 100644
+--- a/docs/requirements/scope.zh-CN.md
++++ b/docs/requirements/scope.zh-CN.md
+@@ -5 +5 @@
+-**版本 1.1 · 需求基线**　首版提供多人旅行协作及 AI 辅助规划。[业务规则](business-rules.zh-CN.md)收录全部 25 项评审决定。
++**版本 1.2 · 需求基线**　首版提供多人旅行协作及 AI 辅助规划。[业务规则](business-rules.zh-CN.md)收录全部 25 项评审决定。
+@@ -42 +42 @@
+-FR-15 包括上下文侧边助手、私人历史、可取消任务、共享快照和独立副本。模型不可用时必须提供 Java 基础自动规划，由用户决定是否启用。参见[架构决策](../design/architecture-decisions.zh-CN.md)和[待细化事项](review.zh-CN.md)。
++FR-15 包括上下文侧边助手、私人历史、可取消任务、共享快照和独立副本。模型不可用时必须提供 Java 基础自动规划，由用户决定是否启用。参见[架构决策](../design/architecture-decisions.zh-CN.md)和[评审记录](review.zh-CN.md)。

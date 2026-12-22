@@ -240,12 +240,27 @@ Codex ran the design, requirements and bilingual checks. The 75 cases specify ex
 
 **AI** — “最后只做一轮必要检查，覆盖双语一致性、模型渲染、接口与数据表对应关系，以及原型的主要操作。”
 
-**Decision status** · The team delegated drafting ahead of review. Q1–Q6 are proposals pending confirmation. The existing v1.1 requirements and the nine architecture decisions remain the baseline. No group approval of these drafts is claimed.
+**At drafting time** · The team authorised the drafts against v1.1. Q1–Q6 were awaiting review. PLAN-008 records their subsequent approval.
 
 **Outputs and checks** · Codex mapped the 75 cases to 12 modules, checked table names, foreign key targets and API references, and rendered 7 paired models. In the offline prototype Codex exercised cancellation, stale rejection, regeneration, sharing, copying, application and organiser publication. The model response was simulated. MySQL execution, deployed endpoints, live providers and application acceptance remain outstanding.
 
 - [Design review and open questions](../docs/design/detailed-design.md) · [Desktop demo](../docs/design/prototype.html) · [Checks](../docs/design/check_detail.py) · [Results](../docs/design/detail-results.txt)
 - [be3c5a7b4df2b831c4901cd7c160926ffc74a660](commits/be3c5a7b4df2b831c4901cd7c160926ffc74a660.txt)
+
+### PLAN-008 · Design sign-off and archive · 2026-12-23
+
+**AI** — “我将剩余需要团队决定的事项集中整理如下，其他技术细节已经由我完成设计。”
+
+**Team** — “采用上述推荐方案，详细设计通过，现在同步更新中英文文档和AI4SE记录，团队分工与开发计划先不做先完成2.11”
+
+**AI** — “我会把 Q1–Q6 和 2.3–2.9 的通过状态同步到中英文文档，补齐 2.11 设计审核与证据归档。”
+
+**Decision and rationale** · The team approved all six recommendations. Protect referenced cities, resolve ambiguous times and count distinct active trips to prevent broken references, time shifts and inflated totals. Bound email retries and agent work. Keep copies independent of the original share and cancel outstanding generation on chat clearing. The team explicitly deferred 2.10. The completed review under 2.11 covers the design only.
+
+**Verification** · Codex refined six existing cases in v1.2, linked each decision to its rule and case, and updated the SQL and API contracts. The 19 requirements, 7 architecture and 5 detailed design checks passed. The 16 bilingual model pairs and SVG files were present. No new application run, provider test or team rehearsal is claimed.
+
+- [Review matrix](../docs/design/design-review.md) · [Approved design](../docs/design/detailed-design.md) · [Checks](../docs/design/review-results.txt) · [Report section 6.2](design-summary.md)
+- [d3088190c0a31a556e9c70657f0d2d08e596d927](commits/d3088190c0a31a556e9c70657f0d2d08e596d927.txt)
 
 ## 3. Implementation
 
