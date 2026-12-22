@@ -1,15 +1,17 @@
-# TripSync 的 AI4SE 记录指南
+# TripSync | AI4SE recording guide
 
-全组共用 [log.md](log.md)。五个阶段各有一个标题，按实际工作顺序追加条目。每次 AI 对需求、设计、代码、测试或交付有重要影响时，用文末模板记一条。可将同一任务的多轮追问合在一条中，保留先后顺序。
+**English** · [简体中文](README.zh-CN.md)
 
-## 第一阶段归档
+The team shares one [log](log.md) with a heading for each of the five stages. Append entries in chronological order. Use the template at the end for each task where AI materially influenced requirements, design, code, testing or delivery. Keep related follow-ups in one entry in their original order.
 
-[需求文档](../docs/requirements/README.md)和[第 6.1 节英文摘要](requirements-summary.md)已建立。REQ-001、REQ-002 共用同一次需求提交。日志已记录用户确认的选项和 Codex 的检查结果。小组实际评审完成后，请在[评审记录](../docs/requirements/review.md)补充日期、参与者、结论和修改依据，再同步更新日志与英文摘要。
+## Requirements archive
 
-## 以后如何保存证据
+The [requirements](../docs/requirements/README.md) and [report section 6.1](requirements-summary.md) are available. REQ-001 and REQ-002 cite the same work commit. The log records user choices and Codex's checks. After the team review, record the date, participants, conclusions and reasons for changes in the [review notes](../docs/requirements/review.md), then update both language versions of the log and summary.
 
-1. 将相关工作和验证结果提交到 Git，核对本次提交包含的文件。
-2. 确认 HEAD 指向要引用的工作提交。如果已经有更新的提交，用实际要引用的 ID 替代 HEAD。以下命令在仓库根目录的 PowerShell 中运行。
+## Saving evidence
+
+1. Commit the work and verification results. Check which files the commit contains.
+2. Check that HEAD points to the work commit to be cited. If newer commits exist, substitute the actual ID for HEAD. Run the following commands in PowerShell at the repository root.
 
 ~~~powershell
 $commit = git rev-parse HEAD
@@ -18,18 +20,22 @@ git show --format="commit %H%n%s" --patch --output="AI4SE/commits/$commit.txt" $
 Write-Output $commit
 ~~~
 
-3. 打开导出文件检查内容，删除对话摘录和证据里的密钥、个人信息等敏感内容。如有脱敏，标明处理位置。复制真实提交 ID 和导出文件路径到日志，后续再提交这两项。无需为了写入 ID 修改原提交。不要把导出文件本身的存档提交再当作同一条工作的引用。
+3. Inspect the export. Redact credentials and personal information from evidence and excerpts. Identify any redactions. Add the actual commit ID and export path to the log in a later commit. Leave the original work commit intact. Cite the work commit once for that task and keep the subsequent archive commit separate.
 
-## 各阶段可以保留什么
+## Examples by stage
 
-| 阶段 | 工作成果示例 | 组员如何验证 |
-|---|---|---|
-| 需求 | 项目范围、验收条件 | 逐项对照团队决策和用户场景 |
-| 设计与规划 | 数据表、API、权限表 | 用两位成员投票和其中一人改票的例子检查设计 |
-| 实现 | 投票接口代码 | 记录调用前后的数据及接口响应 |
-| 测试与审查 | 冲突检测用例、缺陷修复 | 保存测试输出和修复后复测结果 |
-| 交付 | 部署说明、配置示例 | 从干净环境启动并完成一次核心操作，记录结果 |
+| Stage | Output | Team check |
+| --- | --- | --- |
+| Requirements | Scope and acceptance criteria | Compare each item with team decisions and user scenarios. |
+| Design and planning | Tables, APIs and permission matrix | Walk through two members voting and one changing their vote. |
+| Implementation | Voting endpoint | Record before and after data and API responses. |
+| Testing and review | Conflict tests and fixes | Save test output and the retest after a fix. |
+| Delivery | Deployment guide and sample configuration | Start from a clean environment, complete a core task and record the outcome. |
 
-## 最终提交前
+## Before submission
 
-英文报告第 6 章按五个阶段分别写小节，每节包括目标、指示 AI 执行的步骤、团队产出、检查方法和实际结果、证据路径及至少一个相关 Git 提交 ID。用简短摘要连接日志和证据。每个引用的提交都要在源码目录附上对应改动。已有文件按路径引用即可。解压最终 ZIP 后检查所有引用是否能找到。
+Write a subsection for each of the five stages in section 6 of the English report. Include the objective, steps requested of AI, outputs, checks and observed results, evidence paths and at least one relevant commit ID per stage. Connect each concise summary to the log and evidence. Include the changes from every cited commit in the source folder. Reference existing files by path. Extract the final ZIP and verify that every reference resolves.
+
+## Bilingual maintenance
+
+The English submission draft and Chinese review copy share a folder. Use the link at the top to switch languages. Create or edit both together, run `python tools/check_bilingual.py` at the repository root and compare their meaning.

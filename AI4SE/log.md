@@ -1,5 +1,7 @@
 # TripSync | AI4SE exchange and decision log
 
+**English** · [简体中文](log.zh-CN.md)
+
 Working record. Keep entries in chronological order within each stage. Original Chinese excerpts are preserved. The English text describes the context and the team's decisions. Copy the template at the end for new entries. A stage may have many entries.
 
 ## 1. Requirements

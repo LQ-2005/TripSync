@@ -1,5 +1,7 @@
 # TripSync | Software requirements specification
 
+**English** · [简体中文](SRS.zh-CN.md)
+
 **Version 0.1 · Requirements review**
 
 The [scope register](scope.md) distinguishes user decisions D1–D3 from proposed operating rules. The product is a multi-tier Jakarta EE web application with a user interface, server-side business logic and persistent storage. Frameworks, schema, endpoints and deployment choices belong to design.

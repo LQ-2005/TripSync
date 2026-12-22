@@ -1,5 +1,7 @@
 # TripSync | Acceptance criteria
 
+**English** · [简体中文](acceptance.zh-CN.md)
+
 These are scenarios for future testing. They contain expected results only. Each scenario starts from the stated preconditions, independently of the previous row unless otherwise noted.
 
 ## Walkthrough fixture

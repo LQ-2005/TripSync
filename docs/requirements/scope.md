@@ -1,5 +1,7 @@
 # TripSync | First-release scope
 
+**English** · [简体中文](scope.zh-CN.md)
+
 **Purpose** · Help friends decide when to travel, choose activities and publish one shared itinerary. A group can complete the entire workflow without recording any money.
 
 ## Decisions from the project conversation

@@ -1,5 +1,7 @@
 # TripSync | Requirements review
 
+**English** · [简体中文](review.zh-CN.md)
+
 ## Decision history
 
 The user selected TripSync and removed accounting and settlement. During this review the user confirmed all three feature options and chose shared editing with organiser-only publication. These answers resolve the feature and permission questions in the initial scope draft. See [the AI4SE record](../../AI4SE/log.md).
