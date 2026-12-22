@@ -21,3 +21,5 @@
 | 检查与结果 | [docs/requirements/check.py](../docs/requirements/check.py) · [docs/requirements/check-results.zh-CN.txt](../docs/requirements/check-results.zh-CN.txt) |
 | 初稿提交 | [d373375ff746b89e9747f4bf845438c6e558be59](commits/d373375ff746b89e9747f4bf845438c6e558be59.txt) |
 | 评审后提交 | [2a9830b739281c5b4f50bed418a19ae7951ce7ee](commits/2a9830b739281c5b4f50bed418a19ae7951ce7ee.txt) |
+
+**后续修订。** 上文数量对应原始需求基线。[架构评审](../docs/design/architecture-review.zh-CN.md)调整电脑端范围并新增 AC-56 至 AC-75。修订及证据见[第 6.2 节](design-summary.zh-CN.md)。

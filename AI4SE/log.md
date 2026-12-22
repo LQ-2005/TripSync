@@ -166,6 +166,70 @@ The team reviewed the options in conversation. Codex ran 16 document and example
 - [Design checks](../docs/design/check.py) · [Recorded results](../docs/design/check-results.txt) · [Requirements review](../docs/requirements/review.md)
 - [850bd5db78a6a56edb7c5305255036d3ffcd942e](commits/850bd5db78a6a56edb7c5305255036d3ffcd942e.txt)
 
+### PLAN-003 · Desktop and collaboration · AR-01–AR-03
+
+**Team** — “接下来我们进入2.2系统总体架构设计，先讨论一下整体架构应该怎么设计，有哪些问题需要我们确认、”
+
+**AI** — “同一前端项目，独立管理后台布局”
+
+**Team** — “同一个Vue项目，用户端和管理端采用独立的布局和路由，这样既能保证用户体验，也不会增加太多开发和维护成本”
+
+**AI** — “用户端全面适配电脑、平板和手机。”
+
+**Team revision** — “暂时只考虑电脑使用，因为我们短期开发时间有限并且开发资源有限”
+
+**AI** — “只有检测到数据变化时，才获取对应的最新数据。”
+
+**Team** — “版本检测加智能轮询和手动刷新就够了，既能保证多人协作的使用体验，也不会增加太多开发成本，WebSocket实时协同作为后续拓展方向”
+
+**Outcome** · Separate routes preserve a common build. The team narrowed the device scope. Codex revised NFR-04 and AC-25 and added AC-56 and AC-57 for access and unsaved edits. Desktop sizes and polling intervals are proposed test settings.
+
+### PLAN-004 · Assistant ownership · AR-04–AR-06
+
+**AI** — “统一 AI 助手 + 业务页面快捷入口”
+
+**Team** — “支持自动上下文感知和结构化交互卡片，单Agent加多工具调用就够了，没必要增加独立的全屏AI聊天页面”
+
+**AI** — “简单任务直接返回结果，复杂任务在后台执行。”
+
+**Team** — “支持主动取消和完成通知，同一成员在同一旅行中同时只能执行一个复杂规划任务，任务记录集成到AI侧边助手就行”
+
+**AI** — “分享时生成一份固定的方案快照。”
+
+**Team** — “采用私人持续会话加主动分享候选方案，其他成员可以复制后独立调整，这样既能保护个人隐私，也能体现多人协作规划的特色，公共方案投票和多会话管理作为后续拓展方向”
+
+**Outcome** · AC-58 to AC-64 separate job completion from applying a candidate. A recipient can change a copy without seeing another member’s prompt or altering the original. Cancellation must suppress late output. The sidebar avoids a second management interface.
+
+### PLAN-005 · Resilience and time · AR-07–AR-08
+
+**AI** — “基础规划算法生成的结果必须明确标记来源，避免用户误认为是大模型生成的方案。”
+
+**Team** — “增加基于Java规则的基础自动规划算法，交通时间根据距离和城市分级估算，这样既能保证系统的可靠性，也能体现我们自己的算法设计能力”
+
+**AI** — “后台定时任务 + 请求时校验”
+
+**Team** — “活动采用当地时间，跨时区交通独立设置出发和到达地点及时间，旅行主要时区默认采用第一个目的地城市的时区，状态自动转换采用方案C，未确定日期的旅行过期后允许组织者调整候选日期”
+
+**Outcome** · AC-65 to AC-71 cover outages and time boundaries. Codex checked the distance tiers and recalculated 7 hours from the Tokyo and Bangkok example. The lifecycle still has six states.
+
+### PLAN-006 · Concurrent changes and models · AR-09
+
+**AI** — “局部规划只检查可能实际影响当前方案的数据。” · “只有在真正向数据库提交修改时，才进行短暂的事务保护和版本检查。”
+
+**Team** — “采用上述推荐方案，现在根据我们讨论的结果统一更新第二阶段的中英文系统总体架构设计文档、架构图和AI4SE记录，同时同步修改第一阶段涉及变更的需求文档”
+
+**Team follow-up** — “所有模型使用puml格式”
+
+**Outcome** · Preserve edits for comparison. Classify critical, advisory and irrelevant changes. Check local dependencies and require acknowledgement of new publication risks. Short final transactions let other members edit during preview. AC-72 to AC-75 include unrelated changes, stale inputs, new suggestions and rollback. Codex rendered all 18 PlantUML sources and adjusted overlapping interface labels after inspecting previews.
+
+### Architecture evidence · 2026-12-22
+
+- PLAN-003–PLAN-006 · [Architecture](../docs/design/system-architecture.md) · [Decision record](../docs/design/architecture-decisions.md) · [Model catalogue and traceability](../docs/design/architecture-review.md)
+- [Design checks](../docs/design/check-results.txt) · [Requirements checks](../docs/requirements/check-results.txt) · [Updated cases](../docs/requirements/acceptance.md) · [Section 6.2](design-summary.md)
+- [963a27fe3e062578093b86fcf7dc4b29afea3571](commits/963a27fe3e062578093b86fcf7dc4b29afea3571.txt)
+
+Codex ran the design, requirements and bilingual checks. The 75 cases specify expected behaviour. Application and provider tests are pending.
+
 ## 3. Implementation
 
 No entry yet. Link the actual code changes and the check used to verify them.

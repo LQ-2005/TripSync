@@ -14,6 +14,8 @@
 
 PLAN-001 和 PLAN-002 记录[技术选型](../docs/design/technology-stack.zh-CN.md)和 [4+1 方案](../docs/design/engineering-highlights.zh-CN.md)。参见[第 6.2 节草稿](design-summary.zh-CN.md)。运行 `python docs/design/check.py` 和 `python tools/check_bilingual.py` 核对引用及双语文件。架构、数据和接口设计确定后继续追加。
 
+PLAN-003 至 PLAN-006 记录[架构评审及 PlantUML 模型目录](../docs/design/architecture-review.zh-CN.md)。需求 v1.1 保留原有场景编号并增加 20 项。复核新版需求时还需执行 `python docs/requirements/check.py`。
+
 ## 以后如何保存证据
 
 1. 将相关工作和验证结果提交到 Git，核对本次提交包含的文件。

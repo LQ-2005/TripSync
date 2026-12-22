@@ -2,13 +2,17 @@
 
 [English](design-summary.md) · **简体中文**
 
-**阶段性报告 · 技术选型**
+**阶段性报告 · 技术选型及总体架构**
 
 我们请 Codex 对照 Jakarta EE 作业要求和已确认的协作规则比较技术方案。小组决定工程优先级，具体选型委托 Codex。评估各项的演示方式后，我们选定四项核心亮点和一项进阶目标。核心项包括规划 Agent 集成、综合测试、容器化和 API 文档。CI/CD 需要将可追溯的构建版本部署至测试环境并完成验证后才算完成。
 
 设计将 Vue 客户端、运行在 Open Liberty 上的模块化 Jakarta EE 应用和 MySQL 数据库分开。在一次事务中核对最新行程、保存确认的变更并记录操作人。Agent 提出建议，成员必须预览确认，仅组织者可以发布。我们将产品中的 Agent 与开发过程中使用 AI 的实践分别记录。
 
 Codex 对照课程清单检查方案，推演了并发新增及预览过期两种情形。前者揭示了仅靠条目版本的不足。设计现要求同一次旅行的最终校验与写入串行执行。四项文档检查均通过，覆盖 13 项技术决策、15 项功能、5 项质量需求、亮点优先级及中英文引用。应用测试和服务联调尚未进行。后续设计将细化模块接口、数据结构及业务边界。
+
+小组评审九项架构决定，将首版范围收窄为电脑浏览器。每名成员在每次旅行中拥有独立私人会话，可主动分享固定快照，其他成员复制后各自调整。选择 Java 规则规划及距离分级估算，使外部服务失败时仍可基础规划。两条规划路径共用排期校验。
+
+Codex 推演方案应用与发布时的并发变化，将需求更新至 75 个场景，分别渲染中英文九类 PlantUML 视图。7 项设计检查和 19 项需求检查均通过，覆盖引用、示例计算和模型结构。并发操作与外部服务故障仍需在应用中实测。
 
 | 证据 | 仓库路径 |
 | --- | --- |
@@ -17,3 +21,5 @@ Codex 对照课程清单检查方案，推演了并发新增及预览过期两�
 | 演示计划 | [docs/design/engineering-highlights.zh-CN.md](../docs/design/engineering-highlights.zh-CN.md) |
 | 检查及结果 | [docs/design/check.py](../docs/design/check.py) · [docs/design/check-results.txt](../docs/design/check-results.txt) · [中文译本](../docs/design/check-results.zh-CN.txt) |
 | 选型工作提交 | [850bd5db78a6a56edb7c5305255036d3ffcd942e](commits/850bd5db78a6a56edb7c5305255036d3ffcd942e.txt) |
+| 架构与决策 | [总览](../docs/design/system-architecture.zh-CN.md) · [决策](../docs/design/architecture-decisions.zh-CN.md) · [模型与评审](../docs/design/architecture-review.zh-CN.md) |
+| 架构工作提交 | [963a27fe3e062578093b86fcf7dc4b29afea3571](commits/963a27fe3e062578093b86fcf7dc4b29afea3571.txt) |

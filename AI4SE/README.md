@@ -14,6 +14,8 @@ The [baseline](../docs/requirements/README.md) reflects 25 decisions. REQ-001 th
 
 PLAN-001 and PLAN-002 cover the [technology choices](../docs/design/technology-stack.md) and [4+1 plan](../docs/design/engineering-highlights.md). See the [section 6.2 draft](design-summary.md). Run `python docs/design/check.py` and `python tools/check_bilingual.py` to check references and language pairs. Append later architecture, data and interface decisions as the design develops.
 
+PLAN-003 to PLAN-006 record the [architecture review and PlantUML catalogue](../docs/design/architecture-review.md). Requirements v1.1 preserves the original case IDs and adds 20 cases. Rerun `python docs/requirements/check.py` when checking the revised baseline.
+
 ## Saving evidence
 
 1. Commit the work and verification results. Check which files the commit contains.
