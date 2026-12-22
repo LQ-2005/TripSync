@@ -4,6 +4,8 @@
 
 The team shares one [log](log.md) with a heading for each of the five stages. Append entries in chronological order. Use the template at the end for each task where AI materially influenced requirements, design, code, testing or delivery. Keep related follow-ups in one entry in their original order.
 
+Keep exchanges that explain a requirement, design choice or verification result. Omit routine questions, progress checks and repeated confirmations. Summarise group discussions as background and use direct quotations only for verifiable excerpts.
+
 ## Requirements archive
 
 The [requirements](../docs/requirements/README.md) and [report section 6.1](requirements-summary.md) are available. REQ-001 and REQ-002 cite the same work commit. The log records user choices and Codex's checks. After the team review, record the date, participants, conclusions and reasons for changes in the [review notes](../docs/requirements/review.md), then update both language versions of the log and summary.
@@ -39,3 +41,34 @@ Write a subsection for each of the five stages in section 6 of the English repor
 ## Bilingual maintenance
 
 The English submission draft and Chinese review copy share a folder. Use the link at the top to switch languages. Create or edit both together, run `python tools/check_bilingual.py` at the repository root and compare their meaning.
+
+## Reusable entry template
+
+### [Entry ID] | [Short task name]
+
+**Date / recorder / AI tool** — [...]
+**Goal** — [...]
+**Related requirement or issue** — [...]
+
+#### Key exchanges in order
+
+1. **User prompt** — [Redacted original excerpt]
+
+   **AI reply** — [Relevant original excerpt]
+
+2. **Follow-up instruction** — [...]
+
+   **AI reply** — [...]
+
+#### Team decision and rationale
+
+- Accepted / revised / rejected — [Which suggestion, why, and what changed?]
+
+#### Output and verification
+
+- Output — [Repository-relative file path or link]
+- Check — [Reviewer, steps or command, inputs and expected outcome]
+- Actual result — [Observed outcome, remaining issues and any retest]
+- Evidence — [Link to review notes, test output or other evidence]
+- Relevant work commit — [Actual Git commit ID]
+- Saved changes — [Link to exported changes]

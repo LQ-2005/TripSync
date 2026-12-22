@@ -2,9 +2,11 @@
 
 **English** · [简体中文](requirements-summary.zh-CN.md)
 
-Our goal was to define a trip-planning workflow that a small group could complete together. We asked AI to analyse the assignment, suggest project topics and narrow the scope of TripSync. We removed expense tracking and settlement to limit development complexity. We selected common-date matching, activity voting and time-conflict detection. We also changed the proposed editing permissions so that anyone in the group can edit the draft and only the organiser can publish.
+Our group wanted an original project with several user roles and enough business complexity to make collaboration meaningful. We explored the idea of a planning agent and asked AI to develop it further. In the group travel scenario, friends could choose places, schedule activities and share expenses. After reviewing the extra work involved in tracking purchases and settling balances, we narrowed TripSync to collaborative itinerary planning.
 
-The resulting specification contains nine functional requirements, five quality targets and 26 acceptance scenarios. We checked the proposed scope and editing rights through follow-up questions. Codex traced a three-person trip through the written rules and checked example calculations for date matching, voting and overlapping times. Thirteen document checks passed. The review also identified a risk when a participant edits the draft after the organiser previews it. AC-23 requires the organiser to review the updated draft before publishing. A full team walkthrough and application tests remain outstanding.
+In response to our feedback, AI recommended common-date matching, activity voting and schedule conflict detection. We adopted all three. The draft scope defers in-app AI integration. We also revised the initial organiser-only editing proposal. All members can edit the draft, while only the organiser can publish it.
+
+We confirmed the first-release features and permissions. Codex walked through a three-person trip using the written rules and checked selected date, vote and overlap calculations. All 13 document checks passed. The specification covers nine functional requirements, five quality targets and 26 acceptance scenarios. One of them, AC-23, requires the organiser to review the latest draft if a member changes it after preview. A full team walkthrough and application tests are pending.
 
 | Evidence | Repository path |
 | --- | --- |
