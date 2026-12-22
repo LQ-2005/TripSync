@@ -134,7 +134,37 @@ The team reviewed the options in conversation. Codex ran 16 document and example
 
 ## 2. Design and planning
 
-No entry yet. Capture a design choice, the alternatives considered and the check against a requirement.
+### PLAN-001 · Choosing the platform · 2026-12-22
+
+**Team** — “接下来我们进入第二阶段，先讨论技术栈的选型，结合老师的作业要求和我们目前确定的功能需求，看看采用什么技术栈比较合适”
+
+**AI proposal** — Codex compared a standard Jakarta EE application, Spring Boot and Jakarta EE with MicroProfile. It proposed a separate Vue client and a modular Java application, then grouped the choices into 13 decisions.
+
+**AI excerpt (option C, Jakarta EE with MicroProfile)** — “我目前倾向于**方案 C**”
+
+**Team follow-up** — “这部分你决定就行，主要让我确认一下工程亮点是不是符合要求”
+
+**Decision** · The team delegated the stack and asked to review the assessment fit. Codex compared the proposed highlights against the ten categories in Assignment B before finalising the design.
+
+### PLAN-002 · Prioritising demonstrable engineering work · 2026-12-22
+
+**AI** — “我的建议是选择 4 项核心工程亮点，加上 1 项进阶工程亮点。”
+
+**AI** — “如果最终只完成了自动构建和测试，我们会如实记录为 CI，不将其包装成完整的 CI/CD。”
+
+**Team decision** — “同意，采用4+1方案，其他技术栈由你决定，现在统一更新第二阶段的中英文技术选型文档和AI4SE记录”
+
+**Accepted** · EH-01 through EH-04 cover the product agent, testing, containerization and API documentation. Each supports an existing feature or delivery task. These four exceed the minimum of three. EH-05 adds CI/CD if time allows, with a test deployment and smoke test as completion evidence.
+
+**Delegated choices and revisions** · Codex chose Jakarta EE 10 with Open Liberty and MicroProfile for direct course alignment. A single backend keeps related changes in one transaction. It revised the initial JWT suggestion to server-side sessions for immediate logout in the same-origin client. MySQL, LangChain4j, OpenAI and Google Maps are design choices. The team approved the priorities and delegated selection without individually reviewing the providers.
+
+**Checks** · Codex traced simultaneous inserts in AC-22 and a stale agent preview in AC-44. Item versions alone cannot catch two new overlapping entries. The design adds a short transaction with a trip lock and fresh schedule check. Stale plans retain the instructions and require another preview. The bilingual checks cover document consistency. Runtime behaviour, costs, provider access and deployment remain unverified.
+
+### Technology selection evidence
+
+- PLAN-001–PLAN-002 · [Technology choices](../docs/design/technology-stack.md) · [Engineering highlights](../docs/design/engineering-highlights.md) · [Section 6.2 draft](design-summary.md)
+- [Design checks](../docs/design/check.py) · [Recorded results](../docs/design/check-results.txt) · [Requirements review](../docs/requirements/review.md)
+- [850bd5db78a6a56edb7c5305255036d3ffcd942e](commits/850bd5db78a6a56edb7c5305255036d3ffcd942e.txt)
 
 ## 3. Implementation
 

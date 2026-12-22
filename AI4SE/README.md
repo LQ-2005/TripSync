@@ -10,6 +10,10 @@ Keep exchanges that explain a requirement, design choice or verification result.
 
 The [baseline](../docs/requirements/README.md) reflects 25 decisions. REQ-001 through REQ-002 cover the initial draft. REQ-003 through REQ-009 cover this review. Both work commits have saved diffs. See the [review matrix](../docs/requirements/review.md) and [section 6.1](requirements-summary.md). Record actual participants, dates and outcomes when the group tests the application.
 
+## Design and planning in progress
+
+PLAN-001 and PLAN-002 cover the [technology choices](../docs/design/technology-stack.md) and [4+1 plan](../docs/design/engineering-highlights.md). See the [section 6.2 draft](design-summary.md). Run `python docs/design/check.py` and `python tools/check_bilingual.py` to check references and language pairs. Append later architecture, data and interface decisions as the design develops.
+
 ## Saving evidence
 
 1. Commit the work and verification results. Check which files the commit contains.

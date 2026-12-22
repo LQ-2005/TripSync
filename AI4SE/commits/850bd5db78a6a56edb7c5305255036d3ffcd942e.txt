@@ -1,0 +1,429 @@
+commit 850bd5db78a6a56edb7c5305255036d3ffcd942e
+docs: select the TripSync technology stack and define the 4+1 engineering highlights
+
+diff --git a/docs/design/check-results.txt b/docs/design/check-results.txt
+new file mode 100644
+index 0000000..2734c24
+--- /dev/null
++++ b/docs/design/check-results.txt
+@@ -0,0 +1,4 @@
++PASS TS-01 to TS-13 and mapping to 15 features and 5 quality requirements
++PASS EH-01 to EH-04 P0 and EH-05 P1 with technology and demo references
++PASS Core highlight examples reference existing acceptance cases
++PASS English and Chinese decision IDs, priorities, case IDs and source URLs agree
+diff --git a/docs/design/check-results.zh-CN.txt b/docs/design/check-results.zh-CN.txt
+new file mode 100644
+index 0000000..be0049c
+--- /dev/null
++++ b/docs/design/check-results.zh-CN.txt
+@@ -0,0 +1,5 @@
++中文译本 · 原始输出见 check-results.txt
++通过 TS-01 至 TS-13 及 15 项功能与 5 项质量需求的映射
++通过 EH-01 至 EH-04 为 P0、EH-05 为 P1，技术选型和演示引用齐全
++通过 核心亮点引用的验收场景均存在
++通过 中英文决策编号、优先级、验收编号和资料链接一致
+diff --git a/docs/design/check.py b/docs/design/check.py
+new file mode 100644
+index 0000000..98e129f
+--- /dev/null
++++ b/docs/design/check.py
+@@ -0,0 +1,51 @@
++"""Check the technology selection against the bilingual requirements baseline."""
++from pathlib import Path
++import re
++
++HERE = Path(__file__).resolve().parent
++REQ = HERE.parent / "requirements"
++
++
++def require(ok, problem):
++    if not ok:
++        raise SystemExit(problem)
++
++
++def verify(suffix):
++    def read(folder, name):
++        return (folder / (name + suffix)).read_text(encoding="utf-8")
++
++    stack = read(HERE, "technology-stack")
++    plan = read(HERE, "engineering-highlights")
++    reqs = set(re.findall(r"^\| (N?FR-\d+) \|", read(REQ, "SRS"), re.M))
++    cases = set(re.findall(r"^\| (AC-\d+) \|", read(REQ, "acceptance"), re.M))
++    choices = re.findall(r"^### (TS-\d+) ", stack, re.M)
++    require(choices == [f"TS-{i:02}" for i in range(1, 14)], "Technology headings")
++    matrix = stack.partition("## 3.")[2].partition("## 4.")[0]
++    mapped = []
++    for line in matrix.splitlines():
++        ids = re.findall(r"N?FR-\d+", line)
++        if ids:
++            require(re.search(r"TS-\d+", line), f"Missing decision for {ids}")
++            mapped.extend(ids)
++    require(sorted(mapped) == sorted(reqs) and len(reqs) == 20, "Requirement mapping")
++    require(set(re.findall(r"TS-\d+", stack + plan)) <= set(choices), "Unknown decision")
++
++    rows = re.findall(r"^\| (EH-\d+) \| (P\d+) \| [^|]+ \| ([^|]+) \|", plan, re.M)
++    expected = [(f"EH-{i:02}", "P0" if i <= 4 else "P1") for i in range(1, 6)]
++    require([(i, p) for i, p, _ in rows] == expected, "Highlight priorities")
++    require(all(re.search(r"TS-\d+", refs) for _, _, refs in rows), "Highlight mapping")
++    sections = re.split(r"^### (EH-\d+) ", plan, flags=re.M)
++    require(sections[1::2] == [i for i, _ in expected], "Demonstration headings")
++    for (item, priority, _), body in zip(rows, sections[2::2]):
++        refs = set(re.findall(r"AC-\d+", body))
++        require(refs <= cases and (refs or priority == "P1"), f"{item} case references")
++
++    return (rows, re.findall(r"(?:TS|EH|AC|N?FR)-\d+|https://[^)]+", stack + plan))
++
++
++require(verify(".md") == verify(".zh-CN.md"), "Language versions disagree")
++print("PASS TS-01 to TS-13 and mapping to 15 features and 5 quality requirements")
++print("PASS EH-01 to EH-04 P0 and EH-05 P1 with technology and demo references")
++print("PASS Core highlight examples reference existing acceptance cases")
++print("PASS English and Chinese decision IDs, priorities, case IDs and source URLs agree")
+diff --git a/docs/design/engineering-highlights.md b/docs/design/engineering-highlights.md
+new file mode 100644
+index 0000000..ba1325d
+--- /dev/null
++++ b/docs/design/engineering-highlights.md
+@@ -0,0 +1,53 @@
++# TripSync | Engineering highlights
++
++**English** · [简体中文](engineering-highlights.zh-CN.md)
++
++**Team decision · 2026-12-22 · 4+1**
++
++Assignment B requires at least three listed highlights, demonstration in the English presentation and coverage in report section 5. The category carries 15%. The team commits to four core items (P0) and prioritises a fifth (P1) if time permits. All five are planned. Replace plans with actual outcomes when preparing the report.
++
++[Technology choices](technology-stack.md) · [Acceptance scenarios](../requirements/acceptance.md) · [AI4SE decisions](../../AI4SE/log.md)
++
++## 1. What to demonstrate and retain
++
++| ID | Priority | Assignment category | Technology |
++| --- | --- | --- | --- |
++| EH-01 | P0 | SE4AI with an LLM or agent | TS-06, TS-07 |
++| EH-02 | P0 | Comprehensive software testing | TS-11 |
++| EH-03 | P0 | Containerization | TS-04, TS-09, TS-12 |
++| EH-04 | P0 | API documentation | TS-10 |
++| EH-05 | P1 | CI/CD pipeline implementation | TS-12 |
++
++### EH-01 · Show who controls the plan
++
++Ask the integrated agent for a three-day trip using existing proposals and member votes. Request a quieter second day. Compare the preview with the saved plan. Have another member edit an affected activity. The old preview must fail to apply. Regenerate, confirm and check that only the intended day changed. Only the organiser may publish.
++
++**Evidence** · Redacted model request and structured response, preview, stale rejection, final change history and a failure example. Identify any simulated providers. A mock alone cannot demonstrate live model integration. See AC-42, AC-43, AC-44 and AC-47.
++
++### EH-02 · Test a decision and a race
++
++Show four members with two votes worth 100 and 50. At 50% turnout, 75 merits a recommendation. Withdraw the second vote. A score of 100 at 25% turnout must still show waiting. In a database test race two overlapping inserts and allow at most one to succeed. Simulate a provider timeout and confirm manual edits still work.
++
++**Evidence** · Reproducible commands, test reports, coverage, browser results, a case-to-test mapping and any failure with its retest. See AC-13, AC-22, AC-25 and AC-44. Report skipped cases explicitly.
++
++### EH-03 · Restart without losing data
++
++Using documented configuration, run `docker compose up -d --build` on a clean installation. Inspect service health and migration completion. Add a cover, vote and publish a trip. Recreate the containers while retaining the volumes. Sign in again and compare the image, votes, itinerary, status and history.
++
++**Evidence** · Dockerfiles, Compose configuration, redacted example settings, startup output and before/after checks for AC-24. Include a fresh installation and a restart.
++
++### EH-04 · Verify the published contract
++
++Open /openapi/ui, inspect a vote operation and make a request using the documented session and CSRF flow. Repeat the same vote and check that it remains one vote. Attempt publication as an ordinary member. Compare the denial and unchanged trip with the documented response.
++
++**Evidence** · Versioned OpenAPI export and redacted success and denial examples for AC-12 and AC-21. Check that all implemented public operations have documented input, output and error cases.
++
++### EH-05 · Trace a release from commit to deployment
++
++Show a failed test blocking delivery. For a passing revision, link the Git commit to the built image digests, deploy those images to the test environment and verify a login and trip read. If the workflow stops at build and test, record CI only. Claim the full fifth highlight after deployment and smoke testing succeed.
++
++**Evidence** · Workflow file, failed and successful run records, image digests, deployment output and smoke-test results. Include sanitised copies in the submission so the assessor can review evidence without repository credentials.
++
++## 2. Keep the two AI assessments separate
++
++The product agent is one engineering highlight. Project-wide AI4SE carries a separate 15% and belongs in report section 6. Preserve instructions, decisions, checks and commit evidence through all five stages. Within the 20-minute presentation, reuse one trip across the demonstration and show delivery evidence for the same release.
+diff --git a/docs/design/engineering-highlights.zh-CN.md b/docs/design/engineering-highlights.zh-CN.md
+new file mode 100644
+index 0000000..11ae300
+--- /dev/null
++++ b/docs/design/engineering-highlights.zh-CN.md
+@@ -0,0 +1,53 @@
++# TripSync｜工程亮点
++
++[English](engineering-highlights.md) · **简体中文**
++
++**小组决定 · 2026-12-22 · 4+1**
++
++作业要求从清单中至少选择三项，在英文答辩展示，并在报告第 5 章说明。工程亮点共占 15%。小组确定四项核心任务（P0），时间允许时优先完成第五项（P1）。五项均处于计划阶段，撰写最终报告时按实际完成情况更新。
++
++[技术选型](technology-stack.zh-CN.md) · [验收场景](../requirements/acceptance.zh-CN.md) · [AI4SE 决策](../../AI4SE/log.zh-CN.md)
++
++## 1. 演示步骤与留存证据
++
++| 编号 | 优先级 | 作业类别 | 技术决策 |
++| --- | --- | --- | --- |
++| EH-01 | P0 | SE4AI · 集成大模型或 Agent | TS-06, TS-07 |
++| EH-02 | P0 | 综合软件测试 | TS-11 |
++| EH-03 | P0 | 容器化部署 | TS-04, TS-09, TS-12 |
++| EH-04 | P0 | API 接口文档 | TS-10 |
++| EH-05 | P1 | CI/CD 流水线 | TS-12 |
++
++### EH-01 · 展示行程决定权
++
++让接入系统的 Agent 根据已有提案和成员投票生成三日行程，再要求第二天轻松一些。对比预览和已保存的行程。请另一名成员修改相关活动，此时旧方案必须无法应用。重新生成并确认，核对只有目标日期发生变化。仅组织者可以发布。
++
++**证据** · 脱敏的模型请求与结构化响应、预览、过期拒绝记录、最终变更历史及一个故障示例。标明模拟服务，仅有模拟结果不足以证明已接入模型。对应 AC-42、AC-43、AC-44 和 AC-47。
++
++### EH-02 · 检验业务判断及并发写入
++
++展示四人中两人分别投 100 分与 50 分。参与率为 50% 时，75 分应显示推荐。撤回第二票后，虽然得分为 100，参与率仅 25%，应显示等待投票。在数据库测试中同时新增两个时间重叠的条目，至多一个成功。模拟外部服务超时，验证仍可手动编辑。
++
++**证据** · 可复现命令、测试报告、覆盖率、浏览器结果、场景与测试映射及缺陷复测记录。对应 AC-13、AC-22、AC-25 和 AC-44。明确记录跳过的场景。
++
++### EH-03 · 重启后保留数据
++
++在干净环境按说明配置并执行 `docker compose up -d --build`，查看服务健康状态和迁移结果。上传封面、投票并发布旅行。保留数据卷重建容器，重新登录并比较图片、选票、行程、状态和历史。
++
++**证据** · Dockerfile、Compose 配置、脱敏配置示例、启动输出及 AC-24 的重启前后对照。覆盖首次安装和重启。
++
++### EH-04 · 核对接口契约
++
++打开 /openapi/ui，查看投票接口，按文档使用会话及 CSRF 令牌发起请求。重复投票，确认仍只有一票。以普通成员身份尝试发布，核对拒绝响应与文档一致，旅行保持原状。
++
++**证据** · 带版本的 OpenAPI 导出文件，以及 AC-12、AC-21 的脱敏成功和拒绝示例。核对所有已实现的对外接口均有输入、输出及错误说明。
++
++### EH-05 · 从提交追溯到部署
++
++演示测试失败如何阻止交付。对通过检查的版本，把 Git 提交与镜像摘要关联，将对应镜像部署至测试环境，验证登录和读取旅行。若只完成构建与测试，仅记录 CI。部署和冒烟测试均成功后再将第五项列为完整亮点。
++
++**证据** · 工作流文件、失败与成功的运行记录、镜像摘要、部署输出及冒烟测试结果。提交时附脱敏副本，便于评阅者无须仓库凭据即可核查。
++
++## 2. 区分两项 AI 评分内容
++
++产品中的 Agent 属于工程亮点之一。项目全流程 AI4SE 单独占 15%，在报告第 6 章说明。五个阶段均需保留指令、决策、检查与提交证据。在 20 分钟答辩中，可用同一次旅行串联演示，并展示对应版本的交付证据。
+diff --git a/docs/design/technology-stack.md b/docs/design/technology-stack.md
+new file mode 100644
+index 0000000..194ad97
+--- /dev/null
++++ b/docs/design/technology-stack.md
+@@ -0,0 +1,109 @@
++# TripSync | Technology choices
++
++**English** · [简体中文](technology-stack.zh-CN.md)
++
++**Stage 2 · Design and planning · 2026-12-22**
++
++The team approved four core engineering highlights and one stretch goal. It delegated the supporting technology choices to Codex. This design covers the first release. The application, service integrations and deployment still need to be built and tested.
++
++[Requirements](../requirements/SRS.md) · [Business rules](../requirements/business-rules.md) · [Engineering highlights](engineering-highlights.md) · [AI4SE decisions](../../AI4SE/log.md)
++
++## 1. How a change reaches the itinerary
++
++A member opens the Vue client and asks for a quieter second day. Nginx forwards the request to the Jakarta EE application. Java reads the permitted trip data from MySQL and prepares a candidate through the planning agent. The client shows the differences. Only after the member confirms does Java recheck the latest schedule and save the change. Publication remains a separate organiser action.
++
++| Layer | Responsibility | Boundary |
++| --- | --- | --- |
++| Browser | Vue renders the calendar, map, votes, preview and review screens. | No database access or server credentials. |
++| Server | Nginx serves static files and forwards /api to one Open Liberty application. | Java owns identity, business rules and all shared writes. |
++| Storage | MySQL holds business data and history. A private volume holds uploaded images. | Only authorised application operations expose private resources. |
++
++## 2. Decisions and trade-offs
++
++### TS-01 · Java platform
++
++Use a maintained JDK 17 build and Maven Wrapper 3.9.x to package one WAR. Run it on Open Liberty with [Jakarta EE 10](https://openliberty.io/docs/latest/reference/feature/jakartaee-10.0.html) and selected [MicroProfile 6.1](https://openliberty.io/docs/latest/reference/feature/microProfile-6.1.html) features for configuration, REST clients and OpenAPI. Use Jakarta REST, CDI, Validation, Persistence, Transactions, Security, Servlet and Mail.
++
++The assignment explicitly names Jakarta EE. This choice lets the team demonstrate that platform directly. Spring Boot was considered for its tooling. Adding a second application framework would duplicate configuration and make ownership of transactions harder to explain.
++
++### TS-02 · Modular monolith
++
++Separate the client build from one deployable Java backend. Organise Java by account, trip membership, availability, proposals and votes, itinerary and publication, planning, notifications and administration. Each module exposes application services. Keep REST resources thin and put rules such as date ranking and conflict detection in independently testable Java classes.
++
++Removing a member can revoke access, withdraw votes and update participation in one transaction. Microservices would split this operation across services. Defer distributed messaging, Redis and WebSocket infrastructure for the first release.
++
++### TS-03 · Web client
++
++Use Node.js 24 and npm for builds, Vue 3, TypeScript, Vite, Vue Router, Pinia and Axios for the client. Use Element Plus for forms and dialogs, FullCalendar standard views for the schedule, and Apache ECharts for vote comparisons and administrative charts. Pair calendar views with a mobile list. Keep unsaved edits separate from the latest server response so a rejected edit can be compared and retried.
++
++### TS-04 · Database, migrations and concurrent writes
++
++Use MySQL 8.4 LTS with InnoDB, Connector/J, a Liberty-managed data source, Jakarta Persistence (JPA) and JTA. Membership and votes need relational constraints. Enforce uniqueness for each trip–member pair and proposal–voter pair. Run versioned SQL migrations with [Flyway and its MySQL module](https://documentation.red-gate.com/flyway/reference/database-driver-reference/mysql) before application startup. Disable schema recreation by JPA.
++
++Use item versions for edits. Two new overlapping items have no common item version. For schedule writes, first lock the trip row in a short transaction, then read the current schedule and check conflicts. Compare the aggregate version for full plans, date changes and publication. For local plans check affected items, neighbouring times and relevant inputs. Keep external calls outside the transaction. Save accepted changes, history and notifications atomically.
++
++### TS-05 · Identity and permissions
++
++Choose Jakarta Security and server-side HTTP sessions over the suggested JWT for the single same-origin browser client. Logout invalidates the session immediately. Rotate the session ID on login. Use Secure, HttpOnly and SameSite cookies over HTTPS and check a CSRF token on state-changing requests. Store salted password hashes with a maintained Argon2id library.
++
++Check account status, trip restrictions, current membership, role, resource ownership and lifecycle on every protected operation. Administrator privileges alone never grant access to private itineraries. Follow OWASP guidance on [sessions](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) and [CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
++
++### TS-06 · Planning agent
++
++Use [LangChain4j](https://docs.langchain4j.dev/get-started/) with its [OpenAI integration](https://docs.langchain4j.dev/integrations/language-models/open-ai/) and [GPT-5 mini](https://developers.openai.com/api/docs/models/gpt-5-mini) as the first integration target. Configure the model outside the code. Use a Java adapter so tests can supply deterministic responses without a paid call. Validate tool calls and structured output on the selected model before relying on them.
++
++1. Java computes availability, vote scores and schedule constraints. Send only the permitted planning inputs, using activity identifiers and aggregate preferences. Keep names, emails, credentials and raw provider responses out of model requests.
++2. Limit tools to authorised reads. Scope each conversation to its member and trip. Validate the proposed entries, scope and references. Resolve suggested places through the place provider and label missing facts. Show additions, moves, removals and retained items.
++3. Require explicit confirmation. If inputs changed, preserve the instructions and regenerate for another preview. Create accepted new proposals with zero votes in the same transaction as the schedule. A failed, discarded or stale preview leaves shared data intact. The agent cannot publish.
++
++### TS-07 · Places, maps and routes
++
++For a multi-city demonstration use Google Maps JavaScript API, Places API (New) and Routes API behind separate adapters. The browser uses a restricted map key. Server keys stay on the backend. Check network access, billing, quotas, attribution and permitted data reuse before the live demonstration. Use synthetic data for repeatable tests.
++
++Store user-entered content and provider place IDs separately. Fetch provider details when needed and respect the [Places](https://developers.google.com/maps/documentation/places/web-service/policies) and [Routes](https://developers.google.com/maps/documentation/routes/policies) restrictions on storage and display. Keep manual entry and the ordered list available during outages. Unknown hours stay unknown. If a route between distinct places is unavailable, show a labelled configurable buffer as advice.
++
++### TS-08 · Email and notifications
++
++Use Jakarta Mail over SMTP, Mailpit for local capture and a configurable SMTP relay for real delivery. Use Jakarta Concurrency for managed mail tasks. Bind single-use codes to address and purpose, enforce expiry and rate limits, and offer a retry on failure. Never activate an account on a delivery error. Store in-app notifications in MySQL and refresh by polling. Recheck access on opening a link.
++
++### TS-09 · Images
++
++Store user avatars and trip or proposal covers on a private Docker volume, with generated file IDs and ownership metadata in MySQL. Limit size, decode and validate image content, and serve it through permission checks. Hide storage behind a Java interface so object storage can replace the volume if more instances are needed.
++
++### TS-10 · API contract
++
++Use versioned REST/JSON under /api/v1. Document operations, authentication, roles, parameters, examples and error bodies using [MicroProfile OpenAPI 3.1](https://openliberty.io/docs/latest/reference/feature/mpOpenAPI-3.1.html). Use Liberty’s /openapi and interactive /openapi/ui in development and demonstrations. Document how to obtain a session and CSRF token. Distinguish permission denial, stale versions and validation errors in the contract.
++
++### TS-11 · Verification
++
++Use JUnit 5 and Mockito for Java logic and provider failures, Testcontainers with MySQL for transactions and concurrent writers, JaCoCo for Java coverage, Vitest for client logic and Playwright for browser journeys. Trace results to the [55 required scenarios](../requirements/acceptance.md). Keep manual checks for visual quality and real providers. PDF export remains conditional.
++
++### TS-12 · Build and deployment
++
++Use Dockerfiles for Nginx with the compiled client and Open Liberty with the WAR. [Docker Compose](https://docs.docker.com/compose/how-tos/startup-order/) starts MySQL, runs migrations after database readiness and starts the application after migration success. Persist MySQL and uploads in separate volumes. Keep credentials outside Git and images. Pin exact tool, dependency and image versions in the first reproducible build.
++
++GitHub Actions is the delivery target. Run checks on pull requests. For approved releases, publish versioned images to GitHub Container Registry, deploy the same images to an isolated test environment and record a smoke test. Registry and environment access remain unverified.
++
++### TS-13 · Engineering highlights
++
++Adopt EH-01 through EH-04 as core and EH-05 as the stretch goal. The [demonstration and evidence plan](engineering-highlights.md) defines what counts as completed. Using JTA for local transactions does not add a separate transaction coordination claim.
++
++## 3. Which choices support each requirement
++
++The [review index](../requirements/review.md) connects these requirements to business rules and acceptance cases. Shared runtime and delivery choices apply across features.
++
++| Capability | Requirements | Key decisions |
++| --- | --- | --- |
++| Account and profile | FR-01, FR-02 | TS-05, TS-08, TS-09 |
++| Trips, invitations and roles | FR-03, FR-04, NFR-01 | TS-02, TS-04, TS-05 |
++| Availability, proposals and voting | FR-05, FR-06, FR-07 | TS-02, TS-03, TS-04, TS-06, TS-07 |
++| Schedule, validation and publication | FR-08, FR-09, FR-12, NFR-02 | TS-04, TS-05, TS-07, TS-10, TS-11 |
++| Comments and notifications | FR-10, FR-11 | TS-02, TS-05, TS-08 |
++| Administration | FR-13 | TS-03, TS-05 |
++| Daily map and planning agent | FR-14, FR-15 | TS-03, TS-06, TS-07 |
++| Persistence and proposed usability and response targets | NFR-03, NFR-04, NFR-05 | TS-03, TS-04, TS-09, TS-11, TS-12 |
++
++## 4. What still needs a decision or a trial
++
++- **Technical trial.** Start Liberty with the selected features, migrate a clean MySQL database, authenticate a user and exercise a documented write. Then verify one real model request, one place and route lookup and one email using authorised test accounts. Check reachability and cost in the presentation environment before committing to live delivery.
++- **Detailed design.** Resolve cross-zone date boundaries, linked city removal, the default travel buffer, code expiry, local plan dependencies, concurrent review changes, active trip statistics and expiry without fixed dates. Revisit the proposed screen and response targets in the [review index](../requirements/review.md).
+diff --git a/docs/design/technology-stack.zh-CN.md b/docs/design/technology-stack.zh-CN.md
+new file mode 100644
+index 0000000..57559df
+--- /dev/null
++++ b/docs/design/technology-stack.zh-CN.md
+@@ -0,0 +1,109 @@
++# TripSync｜技术选型
++
++[English](technology-stack.md) · **简体中文**
++
++**第二阶段 · 设计与规划 · 2026-12-22**
++
++小组确认了四项核心工程亮点和一项进阶目标，委托 Codex 决定配套技术。本设计面向首版，应用、外部服务集成及部署均待实现和验证。
++
++[需求规格](../requirements/SRS.zh-CN.md) · [业务规则](../requirements/business-rules.zh-CN.md) · [工程亮点](engineering-highlights.zh-CN.md) · [AI4SE 决策](../../AI4SE/log.zh-CN.md)
++
++## 1. 一次行程修改如何生效
++
++成员打开 Vue 客户端，要求把第二天安排得轻松一些。Nginx 把请求转给 Jakarta EE 应用。Java 从 MySQL 读取该成员有权查看的旅行数据，通过规划 Agent 生成候选方案。客户端展示差异。成员确认后，Java 重新检查最新排期并保存变更。发布仍由组织者另行操作。
++
++| 层次 | 职责 | 边界 |
++| --- | --- | --- |
++| 浏览器 | Vue 展示日历、地图、投票、预览和审核界面。 | 不直接访问数据库，不持有服务端凭据。 |
++| 服务端 | Nginx 提供静态文件，将 /api 转发给一个 Open Liberty 应用。 | Java 负责身份校验、业务规则及所有共享数据写入。 |
++| 存储 | MySQL 保存业务数据和历史，私有数据卷保存上传图片。 | 私有资源只能通过应用授权操作获取。 |
++
++## 2. 选型与取舍
++
++### TS-01 · Java 平台
++
++使用持续获得补丁的 JDK 17 和 Maven Wrapper 3.9.x，构建单个 WAR。在 Open Liberty 上使用 [Jakarta EE 10](https://openliberty.io/docs/latest/reference/feature/jakartaee-10.0.html)，按需启用 [MicroProfile 6.1](https://openliberty.io/docs/latest/reference/feature/microProfile-6.1.html) 的配置、REST 客户端及 OpenAPI 功能。使用 Jakarta REST、CDI、Validation、Persistence、Transactions、Security、Servlet 和 Mail。
++
++作业明确指定 Jakarta EE 平台，这一组合便于直接展示课程要求。评估过工具生态成熟的 Spring Boot。再引入一套应用框架会重复配置，也会增加解释事务归属的难度。
++
++### TS-02 · 模块化单体
++
++前后端独立构建，Java 后端整体部署。按账户、旅行与成员、日期协商、提案与投票、行程与发布、辅助规划、通知、管理划分模块。各模块通过应用服务协作。REST 接口只处理请求和响应，日期排名与冲突检测等规则放入可独立测试的 Java 类。
++
++移除成员时，可在一次事务中撤销访问权、清除选票并更新参与率。微服务会把这次操作拆到多个服务。首版暂缓分布式消息、Redis 和 WebSocket 基础设施。
++
++### TS-03 · Web 客户端
++
++用 Node.js 24 和 npm 构建，前端采用 Vue 3、TypeScript、Vite、Vue Router、Pinia 和 Axios。Element Plus 负责表单及对话框，FullCalendar 标准视图展示排期，Apache ECharts 展示投票对比及后台统计。移动端提供日程列表。未保存输入与最新服务端数据分开保留，方便冲突后比较和重试。
++
++### TS-04 · 数据库、迁移与并发写入
++
++采用 MySQL 8.4 LTS、InnoDB、Connector/J、Liberty 托管数据源、Jakarta Persistence（JPA）及 JTA。成员关系和投票需要关系约束。旅行与成员、提案与投票人两组组合键分别唯一。应用启动前用 [Flyway 及其 MySQL 模块](https://documentation.red-gate.com/flyway/reference/database-driver-reference/mysql) 执行版本化 SQL 迁移，关闭 JPA 自动重建表结构。
++
++条目编辑使用乐观版本号。两个并发新增的重叠活动没有共同的条目版本可检查。排期写入在短事务中先锁定旅行行，再读取最新排期并检查冲突。完整方案、改期和发布比较整体版本。局部方案核对相关条目、相邻时间和依赖输入。外部调用放在事务之外。确认后的修改、历史和通知在同一事务内提交。
++
++### TS-05 · 身份认证与权限
++
++针对单一同源浏览器客户端，采用 Jakarta Security 和服务端 HTTP 会话，替代初步建议的 JWT。退出时立即使会话失效，登录时更新会话 ID。通过 HTTPS 使用带 Secure、HttpOnly 和 SameSite 属性的 Cookie，变更数据的请求校验 CSRF 令牌。用持续维护的 Argon2id 库保存加盐密码哈希。
++
++每次受保护操作均检查账户状态、旅行限制、当前成员身份、角色、资源归属及旅行状态。仅有管理员身份无权查看私人行程。参考 OWASP 的[会话](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)与 [CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) 指南。
++
++### TS-06 · 辅助规划 Agent
++
++采用 [LangChain4j](https://docs.langchain4j.dev/get-started/) 的 [OpenAI 集成](https://docs.langchain4j.dev/integrations/language-models/open-ai/)，首选 [GPT-5 mini](https://developers.openai.com/api/docs/models/gpt-5-mini) 联调。模型名通过外部配置指定。用 Java 适配器隔离调用，测试可注入固定响应，无须付费请求。接入后先验证工具调用和结构化输出。
++
++1. 由 Java 计算日期匹配、投票评分及排期约束。仅发送允许使用的规划输入，使用活动标识和汇总偏好。模型请求不含姓名、邮箱、凭据及外部服务原始响应。
++2. 工具仅开放授权读取。按成员和旅行隔离多轮对话。校验候选条目、调整范围及引用。通过地点服务核实推荐地点，标注未知信息。展示新增、移动、移除和保留项。
++3. 必须由成员明确确认。依赖输入过期时保留原指令，重新生成并预览。接纳的新地点在应用排期的同一事务中创建零票提案。失败、放弃或过期的预览不改变共享数据。Agent 无权发布。
++
++### TS-07 · 地点、地图与路线
++
++多城市演示选用 Google Maps JavaScript API、Places API (New) 和 Routes API，分别封装适配器。浏览器使用受限制的地图密钥，服务端密钥仅保存在后端。实地演示前核查网络、计费、配额、署名和允许的数据用途。可重复测试使用合成数据。
++
++用户自行填写的内容与外部地点 ID 分开保存。按需获取外部详情，遵守 [Places](https://developers.google.com/maps/documentation/places/web-service/policies) 和 [Routes](https://developers.google.com/maps/documentation/routes/policies) 的存储及展示限制。服务故障时保留手动填写和有序列表。未知营业时间保持未知。不同地点缺失路线时，用明确标注的可配置缓冲时间提供提醒。
++
++### TS-08 · 邮件和站内通知
++
++通过 Jakarta Mail 使用 SMTP，本地用 Mailpit 收信，实际发送使用可配置的 SMTP 中继。使用 Jakarta Concurrency 托管邮件任务。一次性验证码绑定邮箱和用途，设置过期时间及频率限制，失败允许重试。发送失败不能激活账户。站内通知存入 MySQL，通过轮询刷新，跳转时重新检查访问权。
++
++### TS-09 · 图片存储
++
++用户头像、旅行封面和提案封面存入私有 Docker 数据卷，生成的文件 ID 及归属信息保存在 MySQL。限制大小，解码校验图片内容，读取时检查权限。用 Java 接口封装存储，后续多实例部署时可以替换为对象存储。
++
++### TS-10 · 接口契约
++
++REST/JSON 接口统一使用 /api/v1。通过 [MicroProfile OpenAPI 3.1](https://openliberty.io/docs/latest/reference/feature/mpOpenAPI-3.1.html) 记录操作、认证、角色、参数、示例及错误响应。开发和演示使用 Liberty 的 /openapi 与交互页面 /openapi/ui。说明如何取得会话及 CSRF 令牌。接口契约区分权限拒绝、版本过期与校验失败。
++
++### TS-11 · 测试验证
++
++JUnit 5 与 Mockito 验证 Java 逻辑和外部服务故障，Testcontainers 搭配 MySQL 验证事务及并发写入，JaCoCo 统计 Java 覆盖率，Vitest 验证前端逻辑，Playwright 验证浏览器流程。结果关联 [55 个必验场景](../requirements/acceptance.zh-CN.md)。视觉效果和真实服务保留人工检查。PDF 导出仍为可选项。
++
++### TS-12 · 构建与部署
++
++用 Dockerfile 分别打包带前端产物的 Nginx 和带 WAR 的 Open Liberty。[Docker Compose](https://docs.docker.com/compose/how-tos/startup-order/) 启动 MySQL，数据库就绪后执行迁移，迁移成功后启动应用。数据库和上传文件使用独立的持久卷。凭据不进入 Git 或镜像。首次可复现构建时锁定工具、依赖和镜像的具体版本。
++
++交付选用 GitHub Actions。拉取请求触发检查，获准发布的版本将镜像按版本推送至 GitHub Container Registry，使用同一批镜像部署到隔离测试环境并记录冒烟测试。镜像仓库和环境权限尚未验证。
++
++### TS-13 · 工程亮点
++
++将 EH-01 至 EH-04 作为核心项，EH-05 作为进阶项。[演示与证据计划](engineering-highlights.zh-CN.md)规定各项完成依据。仅在本地事务中使用 JTA 不单列为事务协调亮点。
++
++## 3. 需求与技术决策对应关系
++
++[评审追溯表](../requirements/review.zh-CN.md)将下列需求关联到业务规则和验收场景。运行平台和交付方式适用于所有功能。
++
++| 能力 | 需求 | 主要决策 |
++| --- | --- | --- |
++| 账户及个人资料 | FR-01, FR-02 | TS-05, TS-08, TS-09 |
++| 旅行、邀请及角色 | FR-03, FR-04, NFR-01 | TS-02, TS-04, TS-05 |
++| 日期协商、提案及投票 | FR-05, FR-06, FR-07 | TS-02, TS-03, TS-04, TS-06, TS-07 |
++| 排期、校验及发布 | FR-08, FR-09, FR-12, NFR-02 | TS-04, TS-05, TS-07, TS-10, TS-11 |
++| 评论和通知 | FR-10, FR-11 | TS-02, TS-05, TS-08 |
++| 管理后台 | FR-13 | TS-03, TS-05 |
++| 每日地图及规划 Agent | FR-14, FR-15 | TS-03, TS-06, TS-07 |
++| 持久化及可用性、响应建议目标 | NFR-03, NFR-04, NFR-05 | TS-03, TS-04, TS-09, TS-11, TS-12 |
++
++## 4. 后续需要细化或试验的事项
++
++- **技术试验。** 用选定功能启动 Liberty，在空 MySQL 数据库执行迁移，登录并调用一个有文档的写接口。再用获授权的测试账户分别验证真实模型、地点与路线查询及邮件发送。确定现场演示方式前，核实演示环境的可用性和费用。
++- **详细设计。** 细化跨时区日期边界、关联城市移除、默认交通缓冲、验证码有效期、局部方案依赖、并发审核变更、活跃旅行统计及未定日期的过期规则。复核[评审记录](../requirements/review.zh-CN.md)中的屏幕和响应建议目标。
