@@ -19,7 +19,7 @@ def structure(text):
     return (
         re.findall(r"^(#+) ", text, re.M),
         [line.count("|") for line in text.splitlines() if line.startswith("|")],
-        re.findall(r"(?:N?FR|AC|REQ|PLAN|IMP|TEST|DEL)-\d+|D\d+|[a-f0-9]{40}", text),
+        re.findall(r"(?:N?FR|BR|OPT|AC|REQ|PLAN|IMP|TEST|DEL)-\d+|D\d+|[a-f0-9]{40}", text),
         re.findall(r"\d{2}:\d{2}", text),
     )
 
@@ -45,14 +45,14 @@ def review(en, zh):
     if en.name == "log.md":
         check(re.findall("“(.*?)”", a) == re.findall("“(.*?)”", b), zh, "original quotations differ")
     if en.name == "scope.md":
-        mapping = {"Include": "纳入", "Defer": "暂缓", "Exclude": "排除"}
-        states = re.findall(r"^\| FR-\d+ \| [^|]+ \| (Include|Defer|Exclude)", a, re.M)
+        mapping = {"Include": "纳入", "Optional": "可选", "Defer": "暂缓", "Exclude": "排除"}
+        states = re.findall(r"^\| FR-\d+ \| [^|]+ \| (Include|Optional|Defer|Exclude)", a, re.M)
         check([mapping[x] for x in states] == re.findall(
-            r"^\| FR-\d+ \| [^|]+ \| (纳入|暂缓|排除)", b, re.M), zh, "scope status differs")
+            r"^\| FR-\d+ \| [^|]+ \| (纳入|可选|暂缓|排除)", b, re.M), zh, "scope status differs")
     if en.name == "acceptance.md":
         for left, right in zip(rows(a), rows(b)):
             if left.startswith("| AC-"):
-                check(left.split("|")[1:3] == right.split("|")[1:3], zh,
+                check(left.split("|")[1:4] == right.split("|")[1:4], zh,
                       f"case mapping differs at {left[:10]}")
 
 

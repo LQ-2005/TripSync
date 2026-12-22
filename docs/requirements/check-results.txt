@@ -1,13 +1,16 @@
-PASS 18 scope entries classified once
-PASS 9 included features match SRS stories
-PASS 5 distinct quality targets
-PASS 26 distinct acceptance cases
-PASS Every included requirement has coverage and no case refers to a deferred feature
-PASS AC-07 two eligible windows
-PASS AC-08 pending vs no availability
-PASS AC-09 changed response
-PASS AC-10 gaps and exact fit
-PASS AC-12 vote replacement
-PASS AC-13 stable ranking
-PASS AC-16/17 overlap and boundary examples
+PASS 18 scope entries, 15 required, PDF optional, finance excluded
+PASS 15 features and 5 quality requirements
+PASS 25 unique business decisions
+PASS 55 distinct complete acceptance cases
+PASS Required cases cover exactly the required features and quality targets
+PASS Every decision has acceptance coverage
+PASS Both directions of the rule, feature and case index agree
+PASS Five ranked date windows agree with the published example
+PASS Missing responses have no weight
+PASS Whole-window availability and exclusions
+PASS Grade first, earliest start breaks ties
+PASS Zero ballots, withdrawal and 50% turnout
+PASS Ballot thresholds 80, 60 and 40
+PASS Overlap and touching endpoints
+PASS Overnight transport vs accommodation
 PASS Local document links resolve

@@ -1,5 +1,4 @@
-"""Check document coverage and examples only. Run with Python 3.9+."""
-from datetime import date, timedelta
+"""Check the requirements baseline and example arithmetic, not the application."""
 from pathlib import Path
 import re
 
@@ -10,57 +9,113 @@ def read(name):
     return (HERE / name).read_text(encoding="utf-8")
 
 
-def check(condition, label):
-    if not condition:
+def check(ok, label):
+    if not ok:
         raise ValueError(label)
     print("PASS", label)
 
 
-scope, srs, cases = map(read, ("scope.md", "SRS.md", "acceptance.md"))
-rows = re.findall(r"^\| (FR-\d+) \| [^|]+ \| (Include|Defer|Exclude)", scope, re.M)
-numbers = {f"FR-{i:02d}" for i in range(1, 19)}
-check(len(rows) == len(numbers) and set(dict(rows)) == numbers, "18 scope entries classified once")
-included = {item for item, status in rows if status == "Include"}
-features = re.findall(r"^### (FR-\d+) ", srs, re.M)
-quality = re.findall(r"^\| (NFR-\d+) ", srs, re.M)
-check(len(features) == len(included) == 9 and set(features) == included, "9 included features match SRS stories")
-check(len(quality) == len(set(quality)) == 5, "5 distinct quality targets")
-tests = re.findall(r"^\| (AC-\d+) \| (N?FR-\d+) \|", cases, re.M)
-check(len(tests) == 26 and len(dict(tests)) == 26, "26 distinct acceptance cases")
-check(set(dict(tests).values()) == included | set(quality), "Every included requirement has coverage and no case refers to a deferred feature")
+def table(text):
+    return [[cell.strip() for cell in line.split("|")[1:-1]]
+            for line in text.splitlines() if line.startswith("|")]
 
 
-def windows(responses, days):
-    if None in responses:
-        return None
-    common = set.intersection(*responses)
-    return [(d.day, (d + timedelta(days=days-1)).day) for d in sorted(common)
-            if all(d + timedelta(days=i) in common for i in range(days))]
+def ids(prefix, n):
+    return {f"{prefix}-{i:02d}" for i in range(1, n + 1)}
 
 
-def june(*days):
-    return {date(2027, 6, d) for d in days}
+scope, srs, cases, rules, review = map(read, (
+    "scope.md", "SRS.md", "acceptance.md", "business-rules.md", "review.md"))
+features = [r for r in table(scope) if r[0].startswith("FR-")]
+included = ids("FR", 15)
+quality = ids("NFR", 5)
+expected = {f: "Include" for f in included}
+expected.update({"FR-16": "Optional", "FR-17": "Exclude", "FR-18": "Exclude"})
+check(len(features) == 18 and {r[0]: r[2] for r in features} == expected,
+      "18 scope entries, 15 required, PDF optional, finance excluded")
+stories = [r[0] for r in table(srs) if re.fullmatch(r"N?FR-\d+", r[0])]
+check(len(stories) == 20 and set(stories) == included | quality, "15 features and 5 quality requirements")
+br = re.findall(r"^### (BR-\d+) ", rules, re.M)
+check(len(br) == 25 and set(br) == ids("BR", 25), "25 unique business decisions")
+tests = [r for r in table(cases) if r[0].startswith("AC-")]
+check(len(tests) == 55 and {r[0] for r in tests} == ids("AC", 55)
+      and all(len(r) == 5 and all(r) for r in tests), "55 distinct complete acceptance cases")
+check({r[1] for r in tests} == set(stories) and "OPT-01" in cases and "FR-16" in cases,
+      "Required cases cover exactly the required features and quality targets")
+matrix = [r for r in table(review) if r[0].startswith("BR-")]
+check(len(matrix) == 25 and {r[0] for r in matrix} == set(br)
+      and {b for t in tests for b in t[2].split(", ")} == set(br), "Every decision has acceptance coverage")
+for b, title, req, refs in matrix:
+    related = [r for r in tests if b in r[2].split(", ")]
+    links = {r[0] for r in related}
+    if b == "BR-25":
+        links.add("OPT-01")
+    by_scope = {r[0] for r in features if b in r[3].split(", ")}
+    if links != set(refs.split(", ")) or set(req.split(", ")) != by_scope | {r[1] for r in related}:
+        raise ValueError(f"Traceability mismatch for {b}")
+check(True, "Both directions of the rule, feature and case index agree")
 
 
-a, b, c = june(1, 2, 3, 4, 5), june(2, 3, 4, 5, 6), june(1, 2, 3, 4, 5, 6)
-check(windows([a, b, c], 3) == [(2, 4), (3, 5)], "AC-07 two eligible windows")
-check(windows([a, b, None], 3) is None and windows([a, b, set()], 3) == [], "AC-08 pending vs no availability")
-check(windows([a, june(3, 4, 5, 6), c], 3) == [(3, 5)], "AC-09 changed response")
-check(windows([june(1, 3, 5)] * 3, 3) == [] and windows([june(2, 3, 4)] * 3, 3) == [(2, 4)], "AC-10 gaps and exact fit")
-votes = {}
-for member, vote in [("Ada", "+"), ("Ben", "0"), ("Ben", "+"), ("Ben", "+")]:
-    votes[member] = vote
-check(list(votes.values()) == ["+", "+"], "AC-12 vote replacement")
-ranking = sorted([("A", 1, 1), ("B", 1, 0), ("C", 1, 0)], key=lambda x: (-x[1], x[2]))
-check([item[0] for item in ranking] == ["B", "C", "A"], "AC-13 stable ranking")
-# Times use minutes from midnight. Museum occupies [540, 660).
-intervals = [(630, 720), (570, 600), (480, 720), (660, 720), (675, 735), (645, 735)]
-check([start < 660 and 540 < end for start, end in intervals] ==
-      [True, True, True, False, False, True], "AC-16/17 overlap and boundary examples")
+def windows(calendars, duration):
+    replies = [c for c in calendars if c is not None]
+    if not replies:
+        return []
+    result = []
+    for start in range(len(replies[0]) - duration + 1):
+        chunks = [c[start:start + duration] for c in replies]
+        red = sum("R" in c for c in chunks)
+        yellow = sum("R" not in c and "Y" in c for c in chunks)
+        green = len(replies) - red - yellow
+        grade = ("Unavailable" if red == len(replies) else "Partial" if red else
+                 "Flexible" if yellow else "Perfect")
+        score = (100 * green + 50 * yellow) / len(replies)
+        result.append((start + 1, start + duration, green, yellow, red, score, grade))
+    order = ["Perfect", "Flexible", "Partial", "Unavailable"]
+    return sorted(result, key=lambda r: (order.index(r[-1]), -r[-2], r[0]))
 
-docs = [*HERE.glob("*.md"), *(HERE.parents[1] / "AI4SE").glob("*.md")]
-for doc in docs:
+
+calendars = re.findall(r"\x60\w+ ([GYR]{7})\x60", cases)
+sample = [[f"{a}–{b}", str(g), str(y), str(r), f"{score:g}", grade]
+          for a, b, g, y, r, score, grade in windows(calendars, 3)]
+check(len(calendars) == 5 and len(sample) == 5 and sample == [r for r in table(cases)
+      if re.fullmatch(r"\d+–\d+", r[0])], "Five ranked date windows agree with the published example")
+check(windows([None], 1) == [] and windows(["G", None], 1)[0][-2] == 100
+      and windows(["G", "R", None], 1)[0][-2] == 50, "Missing responses have no weight")
+check(windows(["YRG", "GGR"], 3)[0][-1] == "Unavailable"
+      and windows(["GGY", "GGG"], 3)[0][-1] == "Flexible", "Whole-window availability and exclusions")
+check(windows(["GG", "YG", "YG", "YR"], 1)[0][-1] == "Flexible"
+      and windows(["GGGG"], 3)[0][0] == 1, "Grade first, earliest start breaks ties")
+
+
+def ballot(yes, neutral, against, members):
+    cast = yes + neutral + against
+    score = (100 * yes + 50 * neutral) / cast if cast else None
+    grade = ("Waiting" if 2 * cast < members else "High" if score >= 80 else
+             "Recommended" if score >= 60 else "Discuss" if score >= 40 else "Low")
+    return score, grade
+
+
+check(ballot(0, 0, 0, 4) == (None, "Waiting")
+      and ballot(1, 0, 0, 4) == (100, "Waiting")
+      and ballot(1, 1, 0, 4) == (75, "Recommended"), "Zero ballots, withdrawal and 50% turnout")
+check([ballot(n, 0, 10-n, 10)[1] for n in (8, 6, 4, 3)] ==
+      ["High", "Recommended", "Discuss", "Low"], "Ballot thresholds 80, 60 and 40")
+
+
+def overlaps(first, second):
+    return (first[0] < second[1] and second[0] < first[1]
+            and "Accommodation" not in (first[2], second[2]))
+
+
+museum = (540, 660, "Sightseeing")
+check([overlaps(museum, (start, end, "Other")) for start, end in
+       [(630, 720), (570, 600), (480, 720), (660, 720), (675, 735), (645, 735)]]
+      == [True, True, True, False, False, True], "Overlap and touching endpoints")
+early = (1440 + 60, 1440 + 120, "Other")
+check(overlaps((1380, 1620, "Transportation"), early)
+      and not overlaps((1380, 1620, "Accommodation"), early), "Overnight transport vs accommodation")
+for doc in [*HERE.glob("*.md"), *(HERE.parents[1] / "AI4SE").glob("*.md")]:
     for link in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
-        if "://" not in link and not link.startswith("#") and not (doc.parent / link.split("#")[0]).is_file():
-            raise ValueError(f"Missing link in {doc.name}: {link}")
+        if "://" not in link and not (doc.parent / link.split("#")[0]).is_file():
+            raise ValueError(f"Broken link in {doc.name}: {link}")
 check(True, "Local document links resolve")

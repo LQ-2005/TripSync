@@ -1,53 +1,105 @@
-# TripSync | Acceptance criteria
+# TripSync | Acceptance scenarios
 
 **English** · [简体中文](acceptance.zh-CN.md)
 
-These are scenarios for future testing. They contain expected results only. Each scenario starts from the stated preconditions, independently of the previous row unless otherwise noted.
+**Release 1 · 55 required cases** · These are test specifications. Results from a running system belong in the testing stage. Reset each scenario independently. [Rulebook](business-rules.md) · [Review matrix](review.md)
 
-## Walkthrough fixture
+## Walkthrough and calculation fixtures
 
-Ada organises a Tokyo trip. Ben and Chen participate. Dee is a signed-in outsider who organises a different trip. Use 1–6 June 2027 inclusive, with a requested stay of three days. The numbers below are June calendar dates.
+Ada organises a trip. Ben and Chen join. Dee initially belongs to a different trip. Set Tokyo and Osaka, 1–7 June 2027, D = 3. Ada can choose early with confirmation if Chen has yet to reply. After the three agree on dates, Ben proposes Museum and Chen suggests Café. Members vote. Add Museum 09:00–11:00. A proposed Café visit at 10:30 overlaps. Move it to 11:15, check travel, preview a local AI change, then have Ada review and publish. No financial action is necessary.
 
-| Member | Available days | Preference on Museum |
-| --- | --- | --- |
-| Ada | 1, 2, 3, 4, 5 | Interested |
-| Ben | 2, 3, 4, 5, 6 | Neutral, later changed to Interested |
-| Chen | 1, 2, 3, 4, 5, 6 | No vote |
+For the separate five-person example use G = available, Y = maybe, R = unavailable. Read each string from 1 to 7 June. The columns below count people over each full three-day window.
 
-The intersection is 2–5 June, yielding 2–4 and 3–5 June. Ada selects 2–4 June. Ben schedules Museum on 2 June from 09:00 to 11:00. Chen tries Café at 10:30, then schedules it from 11:00 to 12:00. Ben moves Café to 11:15–12:15. Ada reviews and publishes. A reopened itinerary must include Ben's edit. No step requires a financial record.
+`Alice GGGGGRR` · `Bob RGGGYGG` · `Emma GGYGGGR` · `Jack YGGGGGG` · `David GRGGGYG`
 
-## Functional checks
+| June | G | Y | R | Score | Grade |
+| --- | --- | --- | --- | --- | --- |
+| 3–5 | 3 | 2 | 0 | 80 | Flexible |
+| 2–4 | 3 | 1 | 1 | 70 | Partial |
+| 4–6 | 2 | 2 | 1 | 60 | Partial |
+| 1–3 | 1 | 2 | 2 | 40 | Partial |
+| 5–7 | 1 | 2 | 2 | 40 | Partial |
 
-| Case | Requirement | Given / When | Then |
-| --- | --- | --- | --- |
-| AC-01 | FR-01 | Register Ada, sign in, sign out and request the trip list again. | Access ends at sign-out. Signing back in restores Ada's list. |
-| AC-02 | FR-01 | Submit a blank name, an email differing from Ada's only by case or outer spaces, or a wrong password at login. | Reject each attempt. No second account or unauthorised session exists. |
-| AC-03 | FR-03 | Ada creates the fixture trip, edits its name and opens her list. | One Collecting trip shows the revised name, Tokyo and organiser role. Ada counts once. |
-| AC-04 | FR-03 | Try a reversed range, zero, 1.5 or seven days in a six-day range, then try changing the saved range. | Reject each invalid change. No invalid record or changed range persists. |
-| AC-05 | FR-04 | Ben redeems the active code twice. Ada redeems it too. | Ben counts once. Ada stays organiser. Only Ada can replace the code. |
-| AC-06 | FR-04 | Dee tries a replaced code or an active code after date selection. | Joining fails, membership is unchanged and trip details remain private. |
-| AC-07 | FR-05 | All three submit the dates in the fixture. Ben tries to select dates. Ada then picks 2–4 June. | Show exactly two windows in order. Deny Ben. Accept Ada and switch to Scheduling. |
-| AC-08 | FR-05 | Ada and Ben respond. Chen joins but has yet to respond, then explicitly submits no days. | Initially show 2/3 and Chen pending. Then show 3/3 and no match. Selection stays disabled. |
-| AC-09 | FR-05 | Before Ada confirms 2–4 June, Ben replaces his dates with 3, 4, 5, 6. | Only 3–5 remains. Reject the stale choice. Refuse out-of-range availability without changing Ben's saved dates. |
-| AC-10 | FR-05 | All three list 1, 3, 5 only. Then each replaces that set with 2, 3, 4. | First show no match. Then show exactly 2–4. Gaps never count as consecutive days. |
-| AC-11 | FR-06 | Ben submits Museum, Ueno, 120 minutes. Repeat with a blank location or zero duration. | One valid proposal appears with Ben as proposer. No time slot is created. Invalid submissions are rejected. |
-| AC-12 | FR-07 | Apply the fixture votes. Ben changes Neutral to Interested and resubmits the same choice. | Final counts are 2 Interested, 0 Neutral, 0 Against, 2/3 cast. Chen remains uncounted. |
-| AC-13 | FR-07 | Proposals A, B, C in creation order each get one Interested. A also gets one Against. | Order is B, C, A. No item is scheduled automatically. |
-| AC-14 | FR-08 | Ben and Chen schedule the fixture items. Ben edits Chen's item. Chen removes Ben's, then adds it back. | Both can edit. Removal preserves proposal and votes. Museum sorts first. Empty days remain visible. |
-| AC-15 | FR-08 | Add Museum again on day two, or submit a proposal ID belonging to another trip. | Both are rejected. No extra entry appears. |
-| AC-16 | FR-09 | With Museum at 09:00–11:00, try Café at 10:30–12:00, 09:30–10:00 and 08:00–12:00. | Each overlaps. The message names Museum and its times. No partial change persists. |
-| AC-17 | FR-09 | Save Café at 11:00–12:00, edit it to 11:15–12:15, then try to move it to 10:45–12:15. | Adjacency and the valid edit succeed. The last edit fails and Café remains at 11:15. |
-| AC-18 | FR-09 | Attempt zero length, reversed times, an overnight slot or 5 June. Try Museum's time on 3 June with a different proposal. | Reject the first four. Allow the same time on a different selected day. |
-| AC-19 | FR-12 | Ben tries publishing a valid plan. Ada tries an empty plan, then confirms the updated fixture draft. | Refuse Ben and the empty plan. Accept Ada's current, populated plan. All three see the same ordered result. |
-| AC-20 | FR-12 | After publication try adding a proposal, changing a vote, editing an item or joining. | Reject every mutation. Members retain read access. Dee has none. |
+## Core workflow
 
-## Quality checks
+| Case | Requirement | Rule | Given / When | Expected result |
+| --- | --- | --- | --- | --- |
+| AC-01 | FR-01 | BR-02 | Register with a verified email, sign in and out, then request the trip list. | Reject access after logout. Signing back in restores only this person's trips. |
+| AC-02 | FR-01 | BR-02 | Try blank fields, mismatched passwords, an incorrect code and the same email with changed case or spaces. | No invalid activation, duplicate account or unauthorised session. |
+| AC-03 | FR-03 | BR-05 | Ada creates a flexible trip to Tokyo and Osaka for 3 of 7 days without a cover. Create another with fixed dates 2–4 June. | First shows Collecting and default cover. Second shows Scheduling and 3 days. Ada is organiser once in each. |
+| AC-04 | FR-03 | BR-05, BR-09 | Try reversed dates, no city, or D of 0, 1.5 or 8 within 7 days. Extend a valid candidate range during collection. | Reject invalid requests. Keep valid prior replies on shared dates and recalculate. |
+| AC-05 | FR-04 | BR-06 | Ben joins by code twice. Chen follows the link while signed out and signs in. | Ask both to confirm. Count each once and grant no organiser rights. |
+| AC-06 | FR-04 | BR-06, BR-13 | Replace the invitation, try the old link and code, then invite Dee after dates are set. | Old forms fail. Dee must accept the dates. Joining keeps the plan and votes, updates participation and never triggers a rematch. |
+| AC-07 | FR-05 | BR-10, BR-12 | Submit the five calendars below. A participant tries to select a window, then the organiser chooses 3–5 June. | Return the specified order. Only the organiser can select. State becomes Scheduling. |
+| AC-08 | FR-05 | BR-10, BR-11 | Start with no replies. One of three submits all available. A second submits all unavailable. | First no recommendation, then provisional 100, then partial 50. Show 2/3 and name the pending member. Require extra confirmation. |
+| AC-09 | FR-05 | BR-11, BR-12 | All respondents revise an offered window to include one unavailable day each before the organiser saves it. | Recalculate immediately. Reject this now unavailable window even on early confirmation. |
+| AC-10 | FR-05 | BR-10, BR-12 | Request 3 days where everybody shares only 2 consecutive days. Try nonconsecutive days and out-of-range input. | Suggest the 2-day alternative and a broader search. No forced change. Do not stitch gaps or accept invalid dates. |
+| AC-11 | FR-06 | BR-14 | Manually enter Museum, Sightseeing, Tokyo, Ueno, 120 minutes. Repeat with missing location or zero minutes. | Show a valid proposal, proposer and creation time. No automatic vote or slot. Reject invalid forms. |
+| AC-12 | FR-07 | BR-16, BR-18 | Of 3 people Ada votes Interested, Ben changes Neutral to Interested twice, Chen abstains. | Count 2 Interested, 0 Neutral, 0 Against and 1 unvoted. Members see names and 2/3 progress. |
+| AC-13 | FR-07 | BR-17, BR-18 | Two of four vote Interested and Neutral. Withdraw the Neutral vote and then the last vote. | 75 at 50% participation is Recommended. Then 100 at 25% is Waiting. Zero votes give no score. |
+| AC-14 | FR-08 | BR-20 | Ben adds Museum, Chen changes its time and Ben removes it from the draft. | All three operations succeed. Votes remain. Day view is sorted and includes empty days. |
+| AC-15 | FR-08 | BR-15, BR-20 | Use a proposal again tomorrow and twice today at different times. Delete one occurrence. Try a foreign trip's proposal. | Allow cross-day use. Confirm the same-day repeat. Times and notes are independent, votes shared. Other occurrences remain. Reject foreign IDs. |
+| AC-16 | FR-09 | BR-21 | Museum runs 09:00–11:00. Add a non-lodging item at 10:30–12:00, 09:30–10:00 or 08:00–12:00. | Block all three. Identify Museum and its time. Preserve the original schedule. |
+| AC-17 | FR-09 | BR-21 | At the same place add 11:00–12:00, edit to 11:15–12:15 and then try 10:45–12:15 against Museum. | Allow adjacency and self-edit. Reject the overlap and keep 11:15 as the start. |
+| AC-18 | FR-09 | BR-21 | Try zero length, reverse order, outside trip, overnight sightseeing and the same time on a different valid day. | Block the first four. Allow the last if free. |
+| AC-19 | FR-12 | BR-23 | Ben tries to publish. Ada tries an empty plan, then confirms a valid plan with one pending member and one change request. | Deny Ben and the empty plan. Warn Ada, permit publication and preserve private member access. |
+| AC-20 | FR-12 | BR-18, BR-24 | After publication, attempt a new proposal, vote change, edit and invitation redemption. Repeat after cancellation. | Reject mutations. Members retain read access. Outsiders cannot read the plan. |
 
-| Case | Requirement | Given / When | Then |
-| --- | --- | --- | --- |
-| AC-21 | NFR-01 | For each permission in the SRS, try allowed and forbidden actions directly against the server. Include Dee using this trip's IDs and Ben trying to change Chen's vote or availability. | Every denied operation returns no private data and changes nothing. Every permitted operation with valid inputs succeeds. |
-| AC-22 | NFR-02 | Ben and Chen load the same draft and save competing edits to Café. | One edit succeeds. The other is told to reload and sees the winning version. No silent overwrite. |
-| AC-23 | NFR-02 | Ada previews publication. Ben edits Café before she confirms. Repeat with publication winning the race. | In the first run Ada must refresh and reconfirm. In the second, Ben's late write fails. The released version stays intact. |
-| AC-24 | NFR-03 | Restart the application after the walkthrough with the same persistent store and sign in again. | All three memberships, 2–4 June, vote counts, Published status and the two ordered activity times match. |
-| AC-25 | NFR-04 | Run the vote, overlap correction and publication flows at both specified widths. | All controls are reachable without horizontal page scrolling. The error identifies Museum and its time. |
-| AC-26 | NFR-05 | Use the SRS fixture size, record machine details and make five warm-up requests, then 100 sequential timed reads. | At least 95 complete successfully in two seconds or less. Keep individual timings and response status. |
+## Quality targets
+
+| Case | Requirement | Rule | Given / When | Expected result |
+| --- | --- | --- | --- | --- |
+| AC-21 | NFR-01 | BR-01, BR-04 | Exercise the SRS role matrix directly on the server. Use a foreign organiser, an admin-only user and another member's ID. | No role leaks across trips. Denied operations return no private data or changes. Allowed inputs work. |
+| AC-22 | NFR-02 | BR-22 | Save competing edits from one item revision, then save independent compatible items. Race two overlapping inserts. | One same-item save wins. Retain the other's input. Independent saves succeed. At most one conflicting insert succeeds. |
+| AC-23 | NFR-02 | BR-22, BR-23 | Preview publication, save a participant edit, then confirm. Repeat with publication first. | Reject stale confirmation and reload for review. In reverse order reject the late edit. |
+| AC-24 | NFR-03 | BR-07, BR-22, BR-23 | Restart with persistent storage retained after publishing and sign in again. | Roster, blocks, dates, ballots, order, confirmations, publication and history match. |
+| AC-25 | NFR-04 | BR-21, BR-23 | Vote, correct a conflict and publish at 390 px and 1366 px. | No page-wide horizontal scroll. Errors identify the affected item. |
+| AC-26 | NFR-05 | BR-05 | Load a trip with 10 members, 30 proposals and 7 days. Record hardware, warm up 5 times and time 100 sequential reads. | At least 95 succeed within 2 seconds. Retain timings and statuses. |
+
+## Accounts, membership and date changes
+
+| Case | Requirement | Rule | Given / When | Expected result |
+| --- | --- | --- | --- | --- |
+| AC-27 | FR-01 | BR-02 | Reset by email code. Try the old password, new password and public admin registration. | Only the new password works. No admin self-registration. |
+| AC-28 | FR-02 | BR-03 | Change nickname, avatar and password. Inspect email, registration time and trip counts including an expired trip. | Changes persist. Counts distinguish created, joined and completed. Expired is not completed. |
+| AC-29 | FR-13 | BR-04 | As admin, search, disable and restore a user, suspend and restore a trip. Inspect totals, trends and recent actions. | Controls take effect and leave records. Show status distribution and popular destinations without exposing private plans. |
+| AC-30 | FR-04 | BR-07 | One member leaves and rejoins. Remove another, renew the invitation, then lift the restriction. | Voluntary leaver can rejoin. Removed member needs both clearance and a valid invitation. |
+| AC-31 | FR-04 | BR-07, BR-15 | Remove a member who submitted availability, voted and proposed a scheduled activity. | Revoke access and recalculate affected results. Keep proposal, scheduled items and history. Organiser can manage the proposal. |
+| AC-32 | FR-04 | BR-08 | Try sole-member transfer. With Ben present, cancel confirmation once and then confirm transfer to him. | No transfer without a target or confirmation. Ben immediately becomes sole organiser. Ada can leave. No loss of votes or plans. |
+| AC-33 | FR-03 | BR-09 | Delete a never-shared trip. Try deleting another after everyone else leaves. Confirm cancellation instead. | First disappears after confirmation. Second cannot be deleted. Cancellation preserves read-only history with no restore. |
+| AC-34 | FR-03 | BR-09, BR-13 | Change cover, name, description and cities during planning. Try as participant or after publication. | Only organiser can edit these in Collecting or Scheduling. Selected dates require a separate impact review. |
+| AC-35 | FR-03 | BR-13 | Shift a 3-day trip by 4 days. Extend to 4 days, then shrink to 2 after scheduling on day 3. | Show impact and conflicts or unknowns before confirmation. Preserve local times, append blank day and return excess activities with votes. No renegotiation. |
+
+## Proposals, planning and collaboration
+
+| Case | Requirement | Rule | Given / When | Expected result |
+| --- | --- | --- | --- | --- |
+| AC-36 | FR-05 | BR-10, BR-12 | Set a range to Maybe. Add one Unavailable day. Compare overlapping and tied windows. | Maybe throughout requires coordination. A single unavailable day overrides it. Tied ranks and scores sort earliest first. |
+| AC-37 | FR-15 | BR-14 | Look up a known place, then request several night views in natural language. Omit hours from the provider response. | Return editable candidates with available factual details and labelled estimates. Unknown hours stay blank. Nothing is saved before approval. |
+| AC-38 | FR-06 | BR-14, BR-15 | Disable the place service. Submit manually under each of the seven categories. Enter the same place in another language with a matching location ID. | Manual entry remains available. Link to the similar proposal and still allow creation. |
+| AC-39 | FR-06 | BR-15, BR-20 | Try editing another person's proposal. As owner change its cover, then try a city change or deletion with two scheduled occurrences. | Unauthorised edit fails. Cover keeps votes. Core change and deletion stay blocked until both occurrences are removed. Confirmed core change resets votes. |
+| AC-40 | FR-07 | BR-16, BR-17 | Use 10 voters. Try 8, 6, 4 or 3 Interested with everyone else Against. Inspect comparison charts. | Grades at 80, 60, 40 and 30 are respectively Highly recommended, Recommended, Discuss and Low priority. No forced scheduling. |
+| AC-41 | FR-07 | BR-17, BR-18 | Schedule a low-ranked activity. Change and withdraw votes repeatedly, including after scheduling. | Refresh counts, grade and warnings. Do not move or remove the item. No separate deadline. |
+| AC-42 | FR-15 | BR-17, BR-19 | Generate a multi-city plan using votes, pace, hours, daily limit, breaks and free text. Require existing proposals only. | Explain choices and omissions. Honour limits and preserve selected items. Show a diff, never silently add new proposals. |
+| AC-43 | FR-15 | BR-19, BR-22 | Ask for a quieter day 2, refine again, then discard. Repeat with an ordinary member accepting one sourced new suggestion. | Only day 2 changes on confirmation. Discard and previews write nothing. The new proposal starts without votes. |
+| AC-44 | FR-15 | BR-19, BR-21, BR-22 | Edit an affected item after AI preview. Try applying, then regenerate. Also simulate invalid AI output and service failure. | Block the stale write, retain instructions and preview again. Invalid or failed generation leaves shared data intact. Manual editing works. |
+| AC-45 | FR-09 | BR-21 | Schedule overnight accommodation and dinner within it. Test night transport and Other across midnight, with a conflicting next-day activity. | Lodging permits dinner. Transport and Other can cross dates but block collisions. All must stay inside trip dates. |
+| AC-46 | FR-09 | BR-21 | Leave 15 minutes for a 50-minute route, then simulate missing route data, closed hours and unknown hours. | Warn on short transfer and known closure, allow confirmation. Use a labelled fallback buffer. Never infer closure from missing data. |
+
+## Review, lifecycle and supporting features
+
+| Case | Requirement | Rule | Given / When | Expected result |
+| --- | --- | --- | --- | --- |
+| AC-47 | FR-08 | BR-22 | Save one manual change and one approved AI update. Inspect the history as a member. | Both show actor, time, object, change summary and origin. No rollback control. |
+| AC-48 | FR-12 | BR-23 | Confirm the plan. Change cover or votes, then move an item. Request changes on the new version. | Cosmetic changes and votes preserve approval. The move invalidates old approvals, retains history and allows a short reason. |
+| AC-49 | FR-12 | BR-18, BR-21, BR-23 | Inspect a draft with a no-vote, low-score and low-turnout activity, a short transfer and an empty day. Request AI optimisation. | One page distinguishes warnings and suggestions. Proceed after acknowledgement. Optimisation still requires consent. Hard errors always block. |
+| AC-50 | FR-12 | BR-23, BR-24 | Before departure, try reopening as Ben, then Ada with confirmation. Publish again. | Only Ada succeeds. Retain dates, plan and ballots. Reset approvals, reopen voting and require publication again. |
+| AC-51 | FR-12 | BR-24 | Advance a released trip to departure, then beyond its end. Try editing a started activity and adjusting a future one by AI preview. | Enter Ongoing automatically. Block started items. Save confirmed future edits with history and no republication. End as read-only Completed. |
+| AC-52 | FR-03 | BR-24 | Keep a selected trip unpublished on departure day. Publish one copy during travel. Leave another until after its end. | Warn without auto-publishing. First enters Ongoing. Second shows Expired, keeps history and never counts as completed. |
+| AC-53 | FR-14 | BR-25 | Choose a date and switch between map and list. Open a numbered stop. Remove a coordinate and a route estimate. | Order and details agree. Show available routes. Keep unlocated activities in the list without fake coordinates. |
+| AC-54 | FR-11 | BR-25 | Trigger each event in BR-25. Read one message then mark all read. Follow a notification after removal. | Only intended recipients receive updates. Counts change correctly. Old links cannot bypass membership. |
+| AC-55 | FR-10 | BR-25 | Post a short comment. Try deletion by an unrelated participant, then by its author or organiser. | Show author and time. Deny the unrelated member. Permit author deletion and organiser moderation. No nested chat. |
+
+## Optional exercise
+
+**OPT-01 · FR-16 · BR-25** — If export ships, print a published itinerary and compare the dates, order, places, transfers and notes with the member view. Otherwise mark this exercise out of scope.
