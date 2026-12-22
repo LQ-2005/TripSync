@@ -1,7 +1,7 @@
 PASS 18 scope entries, 15 required, PDF optional, finance excluded
 PASS 15 features and 5 quality requirements
 PASS 25 unique business decisions
-PASS 55 distinct complete acceptance cases
+PASS 75 distinct complete acceptance cases
 PASS Required cases cover exactly the required features and quality targets
 PASS Every decision has acceptance coverage
 PASS Both directions of the rule, feature and case index agree
@@ -13,4 +13,7 @@ PASS Zero ballots, withdrawal and 50% turnout
 PASS Ballot thresholds 80, 60 and 40
 PASS Overlap and touching endpoints
 PASS Overnight transport vs accommodation
+PASS Desktop acceptance sizes agree
+PASS Tokyo to Bangkok fixture spans seven elapsed hours
+PASS Fallback tiers agree at 1, 5, 15 and 16 km
 PASS Local document links resolve

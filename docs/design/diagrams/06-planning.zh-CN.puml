@@ -1,0 +1,59 @@
+@startuml
+' TripSync | D06 | English: 06-planning.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam defaultFontColor #173552
+skinparam titleFontSize 20
+skinparam titleFontColor #163550
+skinparam ArrowColor #36688C
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #254969
+skinparam roundCorner 12
+skinparam componentStyle rectangle
+skinparam rectangleBackgroundColor #ECF4FF
+skinparam rectangleBorderColor #48799C
+skinparam packageBorderColor #87A5BF
+skinparam databaseBackgroundColor #E1F5ED
+skinparam databaseBorderColor #23796C
+skinparam participantBackgroundColor #EAF1FC
+skinparam participantBorderColor #48799C
+skinparam sequenceLifeLineBorderColor #95AFC5
+skinparam sequenceGroupBackgroundColor #F0F6FC
+skinparam noteBackgroundColor #FFF4DC
+skinparam noteBorderColor #BC9147
+hide footbox
+title TripSync  /  D06     规划、预览与提交
+
+actor "成员" as User
+participant "侧边助手" as UI
+participant "规划服务" as Job
+participant "Agent / Java" as Planner
+participant "行程服务" as Core
+database "MySQL" as DB
+User -> UI : 请求规划
+UI -> Job : 旅行、范围、要求
+Job -> DB : 鉴权并按成员和旅行占用任务名额
+Job --> UI : 任务编号
+Job -> Planner : 在写事务外执行
+Planner --> Job : 候选方案与来源
+alt 已取消或已失去权限
+  Job -> Job : 丢弃迟到结果
+else 仍有权限
+  Job -> DB : 保存私人结果和完成通知
+  UI -> Job : 轮询并获取
+  Job --> UI : 差异与提醒
+  UI --> User : 预览
+  User -> UI : 确认
+  UI -> Core : 应用指定版本
+  Core -> DB : 锁定旅行并重读最新数据
+  alt 过期、无权限或不合法
+    Core -> DB : 回退
+    Core --> UI : 拒绝并说明原因
+  else 有效且已确认提醒
+    Core -> DB : 提交排期、历史和通知
+    Core --> UI : 新行程版本
+  end
+end
+@enduml

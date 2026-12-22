@@ -1,0 +1,62 @@
+@startuml
+' TripSync | D04 | English: 04-modules.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam defaultFontColor #173552
+skinparam titleFontSize 20
+skinparam titleFontColor #163550
+skinparam ArrowColor #36688C
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #254969
+skinparam roundCorner 12
+skinparam componentStyle rectangle
+skinparam rectangleBackgroundColor #ECF4FF
+skinparam rectangleBorderColor #48799C
+skinparam packageBorderColor #87A5BF
+skinparam databaseBackgroundColor #E1F5ED
+skinparam databaseBorderColor #23796C
+skinparam participantBackgroundColor #EAF1FC
+skinparam participantBorderColor #48799C
+skinparam sequenceLifeLineBorderColor #95AFC5
+skinparam sequenceGroupBackgroundColor #F0F6FC
+skinparam noteBackgroundColor #FFF4DC
+skinparam noteBorderColor #BC9147
+title TripSync  /  D04     业务模块依赖
+
+skinparam nodesep 26
+skinparam ranksep 44
+rectangle "M12  平台管理" as Admin
+rectangle "M01  用户账户" as Account
+rectangle "M02  旅行管理" as Trip
+rectangle "M03  成员管理" as Members
+rectangle "M04  日期协商" as Dates
+rectangle "M05  活动提案" as Ideas
+rectangle "M06  活动投票" as Vote
+rectangle "M07  行程管理" as Plan #D6F2E9
+rectangle "M08  智能规划" as AI
+rectangle "M09  审核与发布" as Review
+rectangle "M10  评论与通知" as Notify
+rectangle "M11  地点与路线" as Geo
+Admin --> Account
+Admin --> Trip
+Members --> Account
+Members --> Trip
+Dates --> Members
+Review --> Plan
+Review --> Vote
+AI --> Plan
+AI --> Vote
+Plan --> Ideas
+Plan --> Geo
+Plan --> Trip
+Vote --> Ideas
+Ideas --> Geo
+Notify --> Members
+Notify --> Ideas
+legend bottom
+  A → B   A 调用 B 提供的服务。
+  省略通用鉴权及通知写入调用。
+endlegend
+@enduml

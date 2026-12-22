@@ -1,0 +1,47 @@
+@startuml
+' TripSync | D03 | English: 03-layers.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam defaultFontColor #173552
+skinparam titleFontSize 20
+skinparam titleFontColor #163550
+skinparam ArrowColor #36688C
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #254969
+skinparam roundCorner 12
+skinparam componentStyle rectangle
+skinparam rectangleBackgroundColor #ECF4FF
+skinparam rectangleBorderColor #48799C
+skinparam packageBorderColor #87A5BF
+skinparam databaseBackgroundColor #E1F5ED
+skinparam databaseBorderColor #23796C
+skinparam participantBackgroundColor #EAF1FC
+skinparam participantBorderColor #48799C
+skinparam sequenceLifeLineBorderColor #95AFC5
+skinparam sequenceGroupBackgroundColor #F0F6FC
+skinparam noteBackgroundColor #FFF4DC
+skinparam noteBorderColor #BC9147
+title TripSync  /  D03     后端分层
+
+rectangle "REST 接口与会话检查" as Rest
+rectangle "托管任务与定时器" as Job
+rectangle "应用服务\n鉴权、流程编排与提交" as Service #D6F2E9
+rectangle "领域规则\n排名、校验与冲突检测" as Rules
+rectangle "数据访问接口" as Repo
+rectangle "外部服务接口" as Tool
+rectangle "持久化\nJPA 与本地文件" as Persist
+rectangle "外部适配器\n模型、地图与邮件" as Adapter
+Rest --> Service
+Job --> Service
+Service --> Rules : 各路径共用规则
+Service --> Repo
+Service --> Tool
+Repo <|.. Persist
+Tool <|.. Adapter
+note bottom of Rules
+  人工、AI 与 Java 基础规划
+  使用相同的行程校验器。
+end note
+@enduml

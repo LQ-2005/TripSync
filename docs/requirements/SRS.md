@@ -2,7 +2,7 @@
 
 **English** · [简体中文](SRS.zh-CN.md)
 
-**Version 1.0 · Stage 1** · A Jakarta EE multi-tier web application with a client interface, server-side services and persistent data. One group shares an itinerary. The AI assistant proposes options, members choose what to apply and the organiser controls publication.
+**Version 1.1 · Stage 1** · A Jakarta EE multi-tier web application with a client interface, server-side services and persistent data. One group shares an itinerary. The AI assistant proposes options, members choose what to apply and the organiser controls publication.
 
 The [business rules](business-rules.md) define the required behaviours. Use the [scope](scope.md) for exclusions, the [review matrix](review.md) for traceability and the [cases](acceptance.md) to derive tests.
 
@@ -24,7 +24,7 @@ The [business rules](business-rules.md) define the required behaviours. Use the 
 | FR-12 | Review and release | Give feedback, check the latest plan, publish and reopen before travel. |
 | FR-13 | Administration | Manage users and trips, see trends and audit management actions. |
 | FR-14 | Daily map | See each day's stops, details and available routes in order. |
-| FR-15 | Planning agent | Find places and preview explainable full or local plans before applying. |
+| FR-15 | Planning assistant | Use the trip sidebar, cancel tasks, compare private or shared plans, copy, refine and confirm changes. Choose rule-based planning if the model fails. |
 
 ## 2. Roles and access
 
@@ -41,6 +41,9 @@ Guests register or sign in. An authenticated outsider may review a valid invitat
 | Edit any itinerary item, preview and apply AI changes | Yes | Yes | No |
 | Publish or reopen | No | Yes | No |
 | Platform dashboard, account restrictions and trip suspension | No | No | Yes |
+| Read or clear a private planning conversation and manage tasks | Own only | Own only | No |
+| Share a snapshot or revoke its sharing | Own only | Own only | No |
+| View, copy and apply a valid shared plan after preview | Yes | Yes | No |
 
 ## 3. Lifecycle and allowed operations
 
@@ -55,12 +58,15 @@ Guests register or sign in. An authenticated outsider may review a valid invitat
 
 Membership changes close at publication. Reopening returns the trip to Scheduling. Expiry, suspension and soft deletion are separate flags. An unpublished trip with selected dates past its end keeps its history and is marked Expired. It never becomes Completed automatically.
 
+The first destination supplies the initial trip time zone. It controls lifecycle dates. Each activity uses local time at its location. Transport can span zones. If a flexible trip remains Collecting beyond its candidate end, mark it Expired, stop responses and let the organiser replace the range. Keep all six states.
+
 ## 4. Data and safeguards
 
 - Associate memberships and restrictions with the trip and account. Keep invitation validity distinct from re-entry restrictions. Separate platform restrictions from the business lifecycle.
 - Store each member’s daily availability and current ballot separately from calculated scores. A proposal owns its location details and votes. Its scheduled occurrences have independent times and notes.
 - Tie comments to proposals and confirmations to plan versions. Distinguish saved edits from candidate changes. Preserve change history and the person authorising an AI update. Check permissions again when opening a notification.
 - External dependencies include email, language models, place data, routes and maps. Do not invent missing provider data. Keep manual planning usable when AI or maps fail. Never bypass verification because an email failed.
+- Keep task status, private conversation, candidate revision, sharing and applied history separate. A preview may persist privately. Only confirmation can change the shared itinerary. Poll for changes, preserve drafts and check server versions on save.
 
 ## 5. Quality and evaluation
 
@@ -69,7 +75,7 @@ Membership changes close at publication. Reopening returns the trip to Schedulin
 | NFR-01 | Access control | Enforce the permission matrix on the server. A denied operation must return no private data and change nothing. |
 | NFR-02 | Concurrency | Reject competing saves of the same item revision. Permit compatible independent changes. Protect the aggregate on batch application and publication. |
 | NFR-03 | Persistence | Keep members, restrictions, dates, votes, itinerary, confirmations and history across application restarts with storage retained. |
-| NFR-04 | Proposed usability target | At 390 px and 1366 px, complete voting, conflict correction and publication without page-wide horizontal scroll. Explain errors at the affected field or item. |
+| NFR-04 | Desktop usability | Check 1366 × 768 and 1920 × 1080 as proposed desktop sizes. Vote, correct conflicts and publish without page-wide horizontal scroll. Locate errors at the affected field or item. |
 | NFR-05 | Proposed local response target | For 10 members, 30 proposals and 7 days, at least 95 of 100 sequential trip reads succeed within 2 seconds after 5 warm-ups. Record machine details and timings. External generation is outside this measure. |
 
-For CST3492, demonstrate the client, server and data store. Select at least three engineering highlights. Consider SE4AI, comprehensive testing, containerisation and API documentation during design. The development team's AI4SE evidence spans five stages, separate from the product's AI features.
+See the [system architecture](../design/system-architecture.md) for the client, business components and storage. The [4+1 plan](../design/engineering-highlights.md) covers four core engineering highlights and a CI/CD stretch goal. AI4SE records the development process separately.

@@ -1,0 +1,49 @@
+@startuml
+' TripSync | D09 | English: 09-trip-states.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam defaultFontColor #173552
+skinparam titleFontSize 20
+skinparam titleFontColor #163550
+skinparam ArrowColor #36688C
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #254969
+skinparam roundCorner 12
+skinparam componentStyle rectangle
+skinparam rectangleBackgroundColor #ECF4FF
+skinparam rectangleBorderColor #48799C
+skinparam packageBorderColor #87A5BF
+skinparam databaseBackgroundColor #E1F5ED
+skinparam databaseBorderColor #23796C
+skinparam participantBackgroundColor #EAF1FC
+skinparam participantBorderColor #48799C
+skinparam sequenceLifeLineBorderColor #95AFC5
+skinparam sequenceGroupBackgroundColor #F0F6FC
+skinparam noteBackgroundColor #FFF4DC
+skinparam noteBorderColor #BC9147
+title TripSync  /  D09     旅行生命周期
+
+state "征集中" as C
+state "排期中" as S
+state "已发布" as P
+state "旅行中" as O
+state "已完成" as F
+state "已取消" as X
+[*] --> C : 协商日期
+[*] --> S : 固定日期
+C --> S : 选定日期
+S --> P : 发布
+P --> S : 出发前重开
+P --> O : 出发日
+S --> O : 途中补发
+O --> F : 结束日之后
+C --> X : 取消
+S --> X : 取消
+P --> X : 取消
+legend bottom
+  按旅行主要时区判断，过期是征集中或排期中的标签。
+  仅未定日期时可更新候选范围继续征集。
+endlegend
+@enduml

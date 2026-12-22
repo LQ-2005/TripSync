@@ -1,0 +1,47 @@
+@startuml
+' TripSync | D01 | English: 01-context.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam defaultFontColor #173552
+skinparam titleFontSize 20
+skinparam titleFontColor #163550
+skinparam ArrowColor #36688C
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #254969
+skinparam roundCorner 12
+skinparam componentStyle rectangle
+skinparam rectangleBackgroundColor #ECF4FF
+skinparam rectangleBorderColor #48799C
+skinparam packageBorderColor #87A5BF
+skinparam databaseBackgroundColor #E1F5ED
+skinparam databaseBorderColor #23796C
+skinparam participantBackgroundColor #EAF1FC
+skinparam participantBorderColor #48799C
+skinparam sequenceLifeLineBorderColor #95AFC5
+skinparam sequenceGroupBackgroundColor #F0F6FC
+skinparam noteBackgroundColor #FFF4DC
+skinparam noteBorderColor #BC9147
+title TripSync  /  D01     系统上下文
+
+left to right direction
+actor "旅行成员" as Member
+actor "组织者" as Owner
+actor "平台管理员" as Admin
+rectangle "TripSync\n多人旅行规划" as TS #D6F2E9
+rectangle "模型服务\nOpenAI" as Model
+rectangle "地点、地图和路线\nGoogle Maps Platform" as Geo
+rectangle "验证码邮件\nSMTP" as Mail
+Owner -up-|> Member
+Member --> TS : 投票、编辑和确认
+Owner --> TS : 定日期和发布
+Admin --> TS : 管理与统计
+TS --> Model : 必要规划输入
+TS --> Geo : 查询及估算
+TS --> Mail : 发送验证码
+note bottom of TS
+  仅成员可见私人行程。
+  私人对话仅作者可读。
+end note
+@enduml

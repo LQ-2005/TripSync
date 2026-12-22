@@ -34,7 +34,7 @@
 
 ### TS-03 · Web 客户端
 
-用 Node.js 24 和 npm 构建，前端采用 Vue 3、TypeScript、Vite、Vue Router、Pinia 和 Axios。Element Plus 负责表单及对话框，FullCalendar 标准视图展示排期，Apache ECharts 展示投票对比及后台统计。移动端提供日程列表。未保存输入与最新服务端数据分开保留，方便冲突后比较和重试。
+用 Node.js 24 和 npm 构建，前端采用 Vue 3、TypeScript、Vite、Vue Router、Pinia 和 Axios。Element Plus 负责表单及对话框，FullCalendar 标准视图展示排期，Apache ECharts 展示投票对比及后台统计。同一个电脑端应用分别提供用户和管理员布局，日历配套列表视图。未保存输入与最新服务端数据分开保留，方便冲突后比较和重试。
 
 ### TS-04 · 数据库、迁移与并发写入
 
@@ -54,13 +54,13 @@
 
 1. 由 Java 计算日期匹配、投票评分及排期约束。仅发送允许使用的规划输入，使用活动标识和汇总偏好。模型请求不含姓名、邮箱、凭据及外部服务原始响应。
 2. 工具仅开放授权读取。按成员和旅行隔离多轮对话。校验候选条目、调整范围及引用。通过地点服务核实推荐地点，标注未知信息。展示新增、移动、移除和保留项。
-3. 必须由成员明确确认。依赖输入过期时保留原指令，重新生成并预览。接纳的新地点在应用排期的同一事务中创建零票提案。失败、放弃或过期的预览不改变共享数据。Agent 无权发布。
+3. 必须由成员明确确认。关键依赖过期时保留要求并重新生成预览。仅偏好变化则提示复核。接纳的新地点在应用排期的同一事务中创建零票提案。失败、放弃或过期的预览不改变共享数据。Agent 无权发布。
 
 ### TS-07 · 地点、地图与路线
 
 多城市演示选用 Google Maps JavaScript API、Places API (New) 和 Routes API，分别封装适配器。浏览器使用受限制的地图密钥，服务端密钥仅保存在后端。实地演示前核查网络、计费、配额、署名和允许的数据用途。可重复测试使用合成数据。
 
-用户自行填写的内容与外部地点 ID 分开保存。按需获取外部详情，遵守 [Places](https://developers.google.com/maps/documentation/places/web-service/policies) 和 [Routes](https://developers.google.com/maps/documentation/routes/policies) 的存储及展示限制。服务故障时保留手动填写和有序列表。未知营业时间保持未知。不同地点缺失路线时，用明确标注的可配置缓冲时间提供提醒。
+用户自行填写的内容与外部地点 ID 分开保存。按需获取外部详情，遵守 [Places](https://developers.google.com/maps/documentation/places/web-service/policies) 和 [Routes](https://developers.google.com/maps/documentation/routes/policies) 的存储及展示限制。服务故障时保留手动填写和有序列表。未知营业时间保持未知。不同地点缺失路线时，按距离和城市分级提示，无法判断时请用户人工核实。
 
 ### TS-08 · 邮件和站内通知
 
@@ -76,7 +76,7 @@ REST/JSON 接口统一使用 /api/v1。通过 [MicroProfile OpenAPI 3.1](https:/
 
 ### TS-11 · 测试验证
 
-JUnit 5 与 Mockito 验证 Java 逻辑和外部服务故障，Testcontainers 搭配 MySQL 验证事务及并发写入，JaCoCo 统计 Java 覆盖率，Vitest 验证前端逻辑，Playwright 验证浏览器流程。结果关联 [55 个必验场景](../requirements/acceptance.zh-CN.md)。视觉效果和真实服务保留人工检查。PDF 导出仍为可选项。
+JUnit 5 与 Mockito 验证 Java 逻辑和外部服务故障，Testcontainers 搭配 MySQL 验证事务及并发写入，JaCoCo 统计 Java 覆盖率，Vitest 验证前端逻辑，Playwright 验证浏览器流程。结果关联 [75 个必验场景](../requirements/acceptance.zh-CN.md)。视觉效果和真实服务保留人工检查。PDF 导出仍为可选项。
 
 ### TS-12 · 构建与部署
 
@@ -106,4 +106,4 @@ JUnit 5 与 Mockito 验证 Java 逻辑和外部服务故障，Testcontainers 搭
 ## 4. 后续需要细化或试验的事项
 
 - **技术试验。** 用选定功能启动 Liberty，在空 MySQL 数据库执行迁移，登录并调用一个有文档的写接口。再用获授权的测试账户分别验证真实模型、地点与路线查询及邮件发送。确定现场演示方式前，核实演示环境的可用性和费用。
-- **详细设计。** 细化跨时区日期边界、关联城市移除、默认交通缓冲、验证码有效期、局部方案依赖、并发审核变更、活跃旅行统计及未定日期的过期规则。复核[评审记录](../requirements/review.zh-CN.md)中的屏幕和响应建议目标。
+- **详细设计。** [架构决策](architecture-decisions.zh-CN.md)明确时区、备用估算、任务归属和并发变更。[评审记录](../requirements/review.zh-CN.md)列出剩余事项。

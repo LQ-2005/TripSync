@@ -1,0 +1,51 @@
+@startuml
+' TripSync | D07 | English: 07-publication.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam defaultFontColor #173552
+skinparam titleFontSize 20
+skinparam titleFontColor #163550
+skinparam ArrowColor #36688C
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #254969
+skinparam roundCorner 12
+skinparam componentStyle rectangle
+skinparam rectangleBackgroundColor #ECF4FF
+skinparam rectangleBorderColor #48799C
+skinparam packageBorderColor #87A5BF
+skinparam databaseBackgroundColor #E1F5ED
+skinparam databaseBorderColor #23796C
+skinparam participantBackgroundColor #EAF1FC
+skinparam participantBorderColor #48799C
+skinparam sequenceLifeLineBorderColor #95AFC5
+skinparam sequenceGroupBackgroundColor #F0F6FC
+skinparam noteBackgroundColor #FFF4DC
+skinparam noteBorderColor #BC9147
+hide footbox
+title TripSync  /  D07     并发变更下的发布审核
+
+actor "组织者" as Owner
+participant "审核服务" as Review
+database "旅行数据" as DB
+actor "成员" as Member
+Owner -> Review : 打开审核
+Review -> DB : 读取排期、反馈和提醒
+Review --> Owner : 当前版本和审核详情
+note over Owner, Member : 审核期间不占用写锁
+Member -> Review : 提交审核意见
+Review -> DB : 提交并释放锁
+Owner -> Review : 确认发布
+Review -> DB : 加锁重读并核对权限、状态和版本
+alt 排期变化或强制错误
+  Review -> DB : 终止本次发布
+  Review --> Owner : 重新审核或修正
+else 新风险或新建议
+  Review -> DB : 释放锁
+  Review --> Owner : 查看确认后重新提交
+else 校验通过且提醒已确认
+  Review -> DB : 提交状态、历史与通知
+  Review --> Owner : 已发布或旅行中
+end
+@enduml

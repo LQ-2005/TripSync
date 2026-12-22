@@ -1,0 +1,48 @@
+@startuml
+' TripSync | D08 | English: 08-planning-states.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam defaultFontColor #173552
+skinparam titleFontSize 20
+skinparam titleFontColor #163550
+skinparam ArrowColor #36688C
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #254969
+skinparam roundCorner 12
+skinparam componentStyle rectangle
+skinparam rectangleBackgroundColor #ECF4FF
+skinparam rectangleBorderColor #48799C
+skinparam packageBorderColor #87A5BF
+skinparam databaseBackgroundColor #E1F5ED
+skinparam databaseBorderColor #23796C
+skinparam participantBackgroundColor #EAF1FC
+skinparam participantBorderColor #48799C
+skinparam sequenceLifeLineBorderColor #95AFC5
+skinparam sequenceGroupBackgroundColor #F0F6FC
+skinparam noteBackgroundColor #FFF4DC
+skinparam noteBorderColor #BC9147
+title TripSync  /  D08     任务与候选方案生命周期
+
+state "规划任务" as Task {
+  [*] --> PENDING
+  PENDING --> RUNNING
+  RUNNING --> COMPLETED
+  RUNNING --> FAILED
+  PENDING --> CANCELLED
+  RUNNING --> CANCELLED
+}
+state "候选方案版本" as Draft {
+  [*] --> READY
+  READY --> APPLIED : 确认并通过校验
+  READY --> OUTDATED : 依赖已变
+  READY --> DISCARDED
+  OUTDATED --> DISCARDED
+}
+Task -[hidden]down-> Draft
+legend bottom
+  任务成功后保存候选，重新生成时创建新版本。
+  可见性单独记录，分享仅限方案快照。
+endlegend
+@enduml

@@ -2,7 +2,7 @@
 
 **English** · [简体中文](acceptance.zh-CN.md)
 
-**Release 1 · 55 required cases** · These are test specifications. Results from a running system belong in the testing stage. Reset each scenario independently. [Rulebook](business-rules.md) · [Review matrix](review.md)
+**Release 1 · 75 required cases** · These are test specifications. Results from a running system belong in the testing stage. Reset each scenario independently. [Rulebook](business-rules.md) · [Review matrix](review.md)
 
 ## Walkthrough and calculation fixtures
 
@@ -53,7 +53,7 @@ For the separate five-person example use G = available, Y = maybe, R = unavailab
 | AC-22 | NFR-02 | BR-22 | Save competing edits from one item revision, then save independent compatible items. Race two overlapping inserts. | One same-item save wins. Retain the other's input. Independent saves succeed. At most one conflicting insert succeeds. |
 | AC-23 | NFR-02 | BR-22, BR-23 | Preview publication, save a participant edit, then confirm. Repeat with publication first. | Reject stale confirmation and reload for review. In reverse order reject the late edit. |
 | AC-24 | NFR-03 | BR-07, BR-22, BR-23 | Restart with persistent storage retained after publishing and sign in again. | Roster, blocks, dates, ballots, order, confirmations, publication and history match. |
-| AC-25 | NFR-04 | BR-21, BR-23 | Vote, correct a conflict and publish at 390 px and 1366 px. | No page-wide horizontal scroll. Errors identify the affected item. |
+| AC-25 | NFR-04 | BR-21, BR-23 | Vote, correct a conflict and publish at 1366 × 768 and 1920 × 1080. | No page-wide horizontal scroll. Errors identify the affected item. |
 | AC-26 | NFR-05 | BR-05 | Load a trip with 10 members, 30 proposals and 7 days. Record hardware, warm up 5 times and time 100 sequential reads. | At least 95 succeed within 2 seconds. Retain timings and statuses. |
 
 ## Accounts, membership and date changes
@@ -75,16 +75,16 @@ For the separate five-person example use G = available, Y = maybe, R = unavailab
 | Case | Requirement | Rule | Given / When | Expected result |
 | --- | --- | --- | --- | --- |
 | AC-36 | FR-05 | BR-10, BR-12 | Set a range to Maybe. Add one Unavailable day. Compare overlapping and tied windows. | Maybe throughout requires coordination. A single unavailable day overrides it. Tied ranks and scores sort earliest first. |
-| AC-37 | FR-15 | BR-14 | Look up a known place, then request several night views in natural language. Omit hours from the provider response. | Return editable candidates with available factual details and labelled estimates. Unknown hours stay blank. Nothing is saved before approval. |
+| AC-37 | FR-15 | BR-14 | Look up a known place, then request several night views in natural language. Omit hours from the provider response. | Return editable candidates with available factual details and labelled estimates. Unknown hours stay blank. No proposal is saved before approval. |
 | AC-38 | FR-06 | BR-14, BR-15 | Disable the place service. Submit manually under each of the seven categories. Enter the same place in another language with a matching location ID. | Manual entry remains available. Link to the similar proposal and still allow creation. |
 | AC-39 | FR-06 | BR-15, BR-20 | Try editing another person's proposal. As owner change its cover, then try a city change or deletion with two scheduled occurrences. | Unauthorised edit fails. Cover keeps votes. Core change and deletion stay blocked until both occurrences are removed. Confirmed core change resets votes. |
 | AC-40 | FR-07 | BR-16, BR-17 | Use 10 voters. Try 8, 6, 4 or 3 Interested with everyone else Against. Inspect comparison charts. | Grades at 80, 60, 40 and 30 are respectively Highly recommended, Recommended, Discuss and Low priority. No forced scheduling. |
 | AC-41 | FR-07 | BR-17, BR-18 | Schedule a low-ranked activity. Change and withdraw votes repeatedly, including after scheduling. | Refresh counts, grade and warnings. Do not move or remove the item. No separate deadline. |
 | AC-42 | FR-15 | BR-17, BR-19 | Generate a multi-city plan using votes, pace, hours, daily limit, breaks and free text. Require existing proposals only. | Explain choices and omissions. Honour limits and preserve selected items. Show a diff, never silently add new proposals. |
-| AC-43 | FR-15 | BR-19, BR-22 | Ask for a quieter day 2, refine again, then discard. Repeat with an ordinary member accepting one sourced new suggestion. | Only day 2 changes on confirmation. Discard and previews write nothing. The new proposal starts without votes. |
+| AC-43 | FR-15 | BR-19, BR-22 | Ask for a quieter day 2, refine again, then discard. Repeat with an ordinary member accepting one sourced new suggestion. | Only day 2 changes on confirmation. Discard and preview leave the shared plan unchanged. The new proposal starts without votes. |
 | AC-44 | FR-15 | BR-19, BR-21, BR-22 | Edit an affected item after AI preview. Try applying, then regenerate. Also simulate invalid AI output and service failure. | Block the stale write, retain instructions and preview again. Invalid or failed generation leaves shared data intact. Manual editing works. |
 | AC-45 | FR-09 | BR-21 | Schedule overnight accommodation and dinner within it. Test night transport and Other across midnight, with a conflicting next-day activity. | Lodging permits dinner. Transport and Other can cross dates but block collisions. All must stay inside trip dates. |
-| AC-46 | FR-09 | BR-21 | Leave 15 minutes for a 50-minute route, then simulate missing route data, closed hours and unknown hours. | Warn on short transfer and known closure, allow confirmation. Use a labelled fallback buffer. Never infer closure from missing data. |
+| AC-46 | FR-09 | BR-21 | Leave 15 minutes for a 50-minute route, then simulate missing route data, closed hours and unknown hours. | Warn on short transfer and known closure, allow confirmation. Use a labelled tiered estimate. Never infer closure from missing data. |
 
 ## Review, lifecycle and supporting features
 
@@ -99,6 +99,31 @@ For the separate five-person example use G = available, Y = maybe, R = unavailab
 | AC-53 | FR-14 | BR-25 | Choose a date and switch between map and list. Open a numbered stop. Remove a coordinate and a route estimate. | Order and details agree. Show available routes. Keep unlocated activities in the list without fake coordinates. |
 | AC-54 | FR-11 | BR-25 | Trigger each event in BR-25. Read one message then mark all read. Follow a notification after removal. | Only intended recipients receive updates. Counts change correctly. Old links cannot bypass membership. |
 | AC-55 | FR-10 | BR-25 | Post a short comment. Try deletion by an unrelated participant, then by its author or organiser. | Show author and time. Deny the unrelated member. Permit author deletion and organiser moderation. No nested chat. |
+
+## Desktop architecture and planning safeguards
+
+| Case | Requirement | Rule | Given / When | Expected result |
+| --- | --- | --- | --- | --- |
+| AC-56 | NFR-01 | BR-01, BR-04 | Open a member and an admin route, then call an admin API as a traveller. | Separate layouts. Deny direct access and keep the trip private from admin-only accounts. |
+| AC-57 | NFR-02 | BR-22 | Two tabs view a trip. Edit in one, return to the hidden tab and refresh during an unsaved edit. | Update browsing views, preserve local input, show differences and recheck the new edit. |
+| AC-58 | FR-15 | BR-19 | Open a day shortcut, select a stop, clear it and switch trips. | One sidebar shows current scope and action cards. No context leaks across trips. |
+| AC-59 | FR-15 | BR-19 | Race two complex requests by one member on one trip. Try a second member, another trip and a simple lookup. | Admit only one active job for the pair. Others remain independent. A lookup waits only in its component. |
+| AC-60 | FR-11 | BR-19, BR-25 | Close the page while generation runs. Reopen after success. | Only the requester gets a completion notice. Sidebar history and result are available. No automatic application. |
+| AC-61 | FR-15 | BR-19 | Cancel a running job before the reply. Deliver a late result. Simulate a failed retry. | CANCELLED cannot become COMPLETED. FAILED retains retry inputs. Neither changes the itinerary. |
+| AC-62 | NFR-03 | BR-19 | Sign out and restore the thread. Request it as another member, organiser or admin. Clear it as owner. | Restore only for the owner and trip. Deny other readers. Clearing starts an empty context. |
+| AC-63 | FR-15 | BR-19, BR-22 | Share a plan, refine the original, then copy and edit as another member. | Fixed snapshot excludes prompt and chat. Neither edit changes it. A current member can preview and confirm a valid snapshot. |
+| AC-64 | NFR-01 | BR-07, BR-19, BR-25 | Revoke a share. Remove a member and follow older task and share links. | No access via revoked share or lost membership. Applied itinerary history survives. |
+| AC-65 | FR-15 | BR-17, BR-19, BR-21 | Disable the model. Request Java planning with a fixed item and more proposals than fit. | Label the source. Keep fixed items, apply limits, explain omissions and require preview and confirmation. Manual editing works. |
+| AC-66 | FR-09 | BR-21 | Remove routes. Test distinct same-city places at 1, 5, 15 and 16 km, missing coordinates, same place, another city and unknown relation. | Label 15, 30, 60, 90, 30 and 0 min respectively. Cross-city checks use at least 120 min with manual review. Unknown stays unknown. No hard block. |
+| AC-67 | FR-06 | BR-14, BR-15, BR-25 | Disable places and maps. Enter a location manually. Restore lookup and change the core location of a voted proposal. | List and manual entry remain. Enrichment requires approval and respects vote reset and scheduled-item protection. |
+| AC-68 | FR-01 | BR-02, BR-25 | Fail email during signup and reset. Retry rapidly and sign in as an existing user. | Enforce rate limits and verification. No unverified activation or reset. Existing sign-in works. |
+| AC-69 | FR-09 | BR-21 | Fly Tokyo 10:00 to Bangkok 15:00 on the same date. Add a Bangkok visit at 14:30. | Duration is 7 hours. Block the overlap. Use the arrival point for the next transfer. |
+| AC-70 | FR-03 | BR-05, BR-24 | Create a Tokyo-first trip. Reach departure midnight in Tokyo before the next timer tick. Try reopening from a different device zone. | Server reconciles on request and refuses reopening. Repeated ticks are harmless. Complete only after the inclusive end. |
+| AC-71 | FR-03 | BR-09, BR-24 | Leave dates undecided past the candidate end. Try responding and then extend to a valid range as organiser. | Expired stays Collecting, inactive and closed for replies. Preserve applicable data and resume matching after adjustment. |
+| AC-72 | FR-15 | BR-19, BR-22 | Optimise day 2. Separately edit unrelated day 5, add a day 2 stop and change a transfer spanning midnight into day 2. | Only the first remains valid. The other results become OUTDATED. Jobs remain COMPLETED. Regeneration creates new versions. |
+| AC-73 | FR-15 | BR-17, BR-22 | After preview independently change a vote, add a proposal, edit a cover, delete a cited proposal or lose membership. | First two warn with optional regeneration. Cover has no effect. Deletion invalidates. Access loss denies even a valid plan. |
+| AC-74 | FR-12 | BR-18, BR-23 | During review add advice or a new warning. Separately confirm, withdraw feedback and change the schedule. | Require acknowledgement of new concerns, refresh counts, alert on withdrawal and require fresh review of schedule changes. |
+| AC-75 | NFR-02 | BR-19, BR-22, BR-23 | Race two full plans on the same revision. Inject a failure before commit in a separate run. | At most one applies. Reject stale changes. Roll back new proposals, items, history and notices together on failure. |
 
 ## Optional exercise
 

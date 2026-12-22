@@ -1,6 +1,7 @@
-"""Check the technology selection against the bilingual requirements baseline."""
+"""Check the technology selection and architecture against the bilingual requirements baseline."""
 from pathlib import Path
 import re
+from xml.etree import ElementTree
 
 HERE = Path(__file__).resolve().parent
 REQ = HERE.parent / "requirements"
@@ -49,3 +50,52 @@ print("PASS TS-01 to TS-13 and mapping to 15 features and 5 quality requirements
 print("PASS EH-01 to EH-04 P0 and EH-05 P1 with technology and demo references")
 print("PASS Core highlight examples reference existing acceptance cases")
 print("PASS English and Chinese decision IDs, priorities, case IDs and source URLs agree")
+
+
+def architecture(suffix):
+    def read(folder, name):
+        return (folder / (name + suffix)).read_text(encoding="utf-8")
+
+    review = read(HERE, "architecture-review")
+    decisions = read(HERE, "architecture-decisions")
+    arch = read(HERE, "system-architecture")
+    refs = [line.split("|")[3:-1] for line in review.splitlines() if line.startswith("| AR-")]
+    expected = [f"AR-{i:02}" for i in range(1, 10)]
+    require(re.findall(r"^## (AR-\d+) ", decisions, re.M) == expected
+            and re.findall(r"^\| (AR-\d+) ", review, re.M) == expected, "Architecture decisions")
+    module_rows = re.findall(r"^\| (M\d+) .*", arch, re.M)
+    require(module_rows == [f"M{i:02}" for i in range(1, 13)]
+            and set(re.findall(r"\bFR-\d+", arch)) == {f"FR-{i:02}" for i in range(1, 16)},
+            "Module coverage")
+    cases = {r[1].strip(): r[3].strip() for r in (line.split("|") for line in
+             read(REQ, "acceptance").splitlines() if line.startswith("| AC-"))}
+    requirements = set(re.findall(r"^\| (N?FR-\d+) \|", read(REQ, "SRS"), re.M))
+    rules = set(re.findall(r"^### (BR-\d+) ", read(REQ, "business-rules"), re.M))
+    models = {f"D{i:02}" for i in range(1, 10)}
+    for row in refs:
+        br, fr, ac, diagrams = [set(x.strip().split(", ")) for x in row]
+        require(br <= rules and fr <= requirements and diagrams <= models
+                and all(c in cases and br.intersection(cases[c].split(", ")) for c in ac),
+                f"Architecture mapping {row}")
+    require(set(re.findall(r"AC-\d+", review)) >= {f"AC-{i}" for i in range(56, 76)},
+            "New acceptance coverage")
+    files = re.findall(r"\]\(diagrams/([^)]+\.puml)\)", review)
+    require(len(files) == 9 and {f"D{n[:2]}" for n in files} == models, "Model list")
+    edges = []
+    for name in files:
+        path = HERE / "diagrams" / name
+        require(name.endswith(".zh-CN.puml") == suffix.startswith(".zh-CN"), name)
+        src = path.read_text(encoding="utf-8")
+        require(src.startswith("@startuml") and src.strip().endswith("@enduml"), name)
+        preview = ElementTree.parse(path.with_suffix(".svg")).getroot()
+        require(preview.tag.endswith("svg") and "Syntax Error" not in "".join(preview.itertext())
+                and f"D{name[:2]}" in "".join(preview.itertext()), name)
+        edges.append([line.split(" : ")[0] for line in src.splitlines()
+                      if "->" in line or "<|" in line])
+    return refs, edges
+
+
+require(architecture(".md") == architecture(".zh-CN.md"), "Architecture pairs disagree")
+print("PASS AR-01 to AR-09, valid references and AC-56 to AC-75 coverage")
+print("PASS M01 to M12 cover all 15 required features")
+print("PASS 9 PlantUML pairs with matching edges and 18 readable SVG previews")

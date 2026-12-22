@@ -1,6 +1,7 @@
 """Check the requirements baseline and example arithmetic, not the application."""
 from pathlib import Path
 import re
+from datetime import datetime
 
 HERE = Path(__file__).resolve().parent
 
@@ -38,8 +39,8 @@ check(len(stories) == 20 and set(stories) == included | quality, "15 features an
 br = re.findall(r"^### (BR-\d+) ", rules, re.M)
 check(len(br) == 25 and set(br) == ids("BR", 25), "25 unique business decisions")
 tests = [r for r in table(cases) if r[0].startswith("AC-")]
-check(len(tests) == 55 and {r[0] for r in tests} == ids("AC", 55)
-      and all(len(r) == 5 and all(r) for r in tests), "55 distinct complete acceptance cases")
+check(len(tests) == 75 and {r[0] for r in tests} == ids("AC", 75)
+      and all(len(r) == 5 and all(r) for r in tests), "75 distinct complete acceptance cases")
 check({r[1] for r in tests} == set(stories) and "OPT-01" in cases and "FR-16" in cases,
       "Required cases cover exactly the required features and quality targets")
 matrix = [r for r in table(review) if r[0].startswith("BR-")]
@@ -114,6 +115,16 @@ check([overlaps(museum, (start, end, "Other")) for start, end in
 early = (1440 + 60, 1440 + 120, "Other")
 check(overlaps((1380, 1620, "Transportation"), early)
       and not overlaps((1380, 1620, "Accommodation"), early), "Overnight transport vs accommodation")
+check("390 px" not in srs + cases and all(size in srs and size in cases
+      for size in ("1366 × 768", "1920 × 1080")), "Desktop acceptance sizes agree")
+flight = (datetime.fromisoformat("2027-07-10T15:00+07:00")
+          - datetime.fromisoformat("2027-07-10T10:00+09:00"))
+check(flight.total_seconds() == 7 * 3600 and "7 hours" in rules
+      and "7 hours" in cases, "Tokyo to Bangkok fixture spans seven elapsed hours")
+tiers = [next(m for km, m in [(1, 15), (5, 30), (15, 60), (float("inf"), 90)]
+              if distance <= km) for distance in (1, 5, 15, 16)]
+sequence = ", ".join(map(str, tiers))
+check(sequence in rules and sequence in cases, "Fallback tiers agree at 1, 5, 15 and 16 km")
 for doc in [*HERE.glob("*.md"), *(HERE.parents[1] / "AI4SE").glob("*.md")]:
     for link in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
         if "://" not in link and not (doc.parent / link.split("#")[0]).is_file():

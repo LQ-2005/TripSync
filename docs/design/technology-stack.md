@@ -34,7 +34,7 @@ Removing a member can revoke access, withdraw votes and update participation in 
 
 ### TS-03 · Web client
 
-Use Node.js 24 and npm for builds, Vue 3, TypeScript, Vite, Vue Router, Pinia and Axios for the client. Use Element Plus for forms and dialogs, FullCalendar standard views for the schedule, and Apache ECharts for vote comparisons and administrative charts. Pair calendar views with a mobile list. Keep unsaved edits separate from the latest server response so a rejected edit can be compared and retried.
+Use Node.js 24 and npm for builds, Vue 3, TypeScript, Vite, Vue Router, Pinia and Axios for the client. Use Element Plus for forms and dialogs, FullCalendar standard views for the schedule, and Apache ECharts for vote comparisons and administrative charts. Use separate traveller and admin layouts in one desktop application. Pair the calendar with a list. Keep unsaved edits separate from the latest server response so a rejected edit can be compared and retried.
 
 ### TS-04 · Database, migrations and concurrent writes
 
@@ -54,13 +54,13 @@ Use [LangChain4j](https://docs.langchain4j.dev/get-started/) with its [OpenAI in
 
 1. Java computes availability, vote scores and schedule constraints. Send only the permitted planning inputs, using activity identifiers and aggregate preferences. Keep names, emails, credentials and raw provider responses out of model requests.
 2. Limit tools to authorised reads. Scope each conversation to its member and trip. Validate the proposed entries, scope and references. Resolve suggested places through the place provider and label missing facts. Show additions, moves, removals and retained items.
-3. Require explicit confirmation. If inputs changed, preserve the instructions and regenerate for another preview. Create accepted new proposals with zero votes in the same transaction as the schedule. A failed, discarded or stale preview leaves shared data intact. The agent cannot publish.
+3. Require explicit confirmation. Regenerate after a critical dependency changes. A preference change alone prompts a review. Create accepted new proposals with zero votes in the same transaction as the schedule. A failed, discarded or stale preview leaves shared data intact. The agent cannot publish.
 
 ### TS-07 · Places, maps and routes
 
 For a multi-city demonstration use Google Maps JavaScript API, Places API (New) and Routes API behind separate adapters. The browser uses a restricted map key. Server keys stay on the backend. Check network access, billing, quotas, attribution and permitted data reuse before the live demonstration. Use synthetic data for repeatable tests.
 
-Store user-entered content and provider place IDs separately. Fetch provider details when needed and respect the [Places](https://developers.google.com/maps/documentation/places/web-service/policies) and [Routes](https://developers.google.com/maps/documentation/routes/policies) restrictions on storage and display. Keep manual entry and the ordered list available during outages. Unknown hours stay unknown. If a route between distinct places is unavailable, show a labelled configurable buffer as advice.
+Store user-entered content and provider place IDs separately. Fetch provider details when needed and respect the [Places](https://developers.google.com/maps/documentation/places/web-service/policies) and [Routes](https://developers.google.com/maps/documentation/routes/policies) restrictions on storage and display. Keep manual entry and the ordered list available during outages. Unknown hours stay unknown. If a route between distinct places is unavailable, show labelled distance and city tiers when possible, and request manual review for unknown routes.
 
 ### TS-08 · Email and notifications
 
@@ -76,7 +76,7 @@ Use versioned REST/JSON under /api/v1. Document operations, authentication, role
 
 ### TS-11 · Verification
 
-Use JUnit 5 and Mockito for Java logic and provider failures, Testcontainers with MySQL for transactions and concurrent writers, JaCoCo for Java coverage, Vitest for client logic and Playwright for browser journeys. Trace results to the [55 required scenarios](../requirements/acceptance.md). Keep manual checks for visual quality and real providers. PDF export remains conditional.
+Use JUnit 5 and Mockito for Java logic and provider failures, Testcontainers with MySQL for transactions and concurrent writers, JaCoCo for Java coverage, Vitest for client logic and Playwright for browser journeys. Trace results to the [75 required scenarios](../requirements/acceptance.md). Keep manual checks for visual quality and real providers. PDF export remains conditional.
 
 ### TS-12 · Build and deployment
 
@@ -106,4 +106,4 @@ The [review index](../requirements/review.md) connects these requirements to bus
 ## 4. What still needs a decision or a trial
 
 - **Technical trial.** Start Liberty with the selected features, migrate a clean MySQL database, authenticate a user and exercise a documented write. Then verify one real model request, one place and route lookup and one email using authorised test accounts. Check reachability and cost in the presentation environment before committing to live delivery.
-- **Detailed design.** Resolve cross-zone date boundaries, linked city removal, the default travel buffer, code expiry, local plan dependencies, concurrent review changes, active trip statistics and expiry without fixed dates. Revisit the proposed screen and response targets in the [review index](../requirements/review.md).
+- **Detailed design.** The [architecture decisions](architecture-decisions.md) define clocks, fallback estimates, job ownership and concurrent changes. The [review index](../requirements/review.md) tracks remaining details.

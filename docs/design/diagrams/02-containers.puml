@@ -1,0 +1,49 @@
+@startuml
+' TripSync | D02 | 简体中文: 02-containers.zh-CN.puml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam defaultFontColor #173552
+skinparam titleFontSize 20
+skinparam titleFontColor #163550
+skinparam ArrowColor #36688C
+skinparam ArrowFontSize 13
+skinparam ArrowFontColor #254969
+skinparam roundCorner 12
+skinparam componentStyle rectangle
+skinparam rectangleBackgroundColor #ECF4FF
+skinparam rectangleBorderColor #48799C
+skinparam packageBorderColor #87A5BF
+skinparam databaseBackgroundColor #E1F5ED
+skinparam databaseBorderColor #23796C
+skinparam participantBackgroundColor #EAF1FC
+skinparam participantBorderColor #48799C
+skinparam sequenceLifeLineBorderColor #95AFC5
+skinparam sequenceGroupBackgroundColor #F0F6FC
+skinparam noteBackgroundColor #FFF4DC
+skinparam noteBorderColor #BC9147
+title TripSync  /  D02     Application containers
+
+rectangle "Desktop browser\nVue 3  /  Pinia" as App
+rectangle "TripSync" {
+  rectangle "Nginx\nStatic files + reverse proxy" as Web
+  rectangle "Open Liberty   /   Jakarta EE 10" {
+    rectangle "REST resources\nSession and access checks" as API
+    rectangle "Application services\nRules and transactions" as Core #D6F2E9
+    rectangle "Managed jobs\nPlanner and trip clock" as Jobs
+  }
+  database "MySQL 8.4" as SQL
+  folder "Private uploads" as Files
+}
+rectangle "Maps JS" as Maps #FFF4DC
+rectangle "Model  /  Places  /  Routes  /  SMTP" as Ext #FFF4DC
+App --> Web : HTTPS
+App -right-> Maps : Map display
+Web --> API : /api/v1
+API --> Core
+Jobs -left-> Core : Invoke services
+Core --> SQL : JPA + JTA
+Core --> Files : Authorised access
+Core --> Ext : Adapters outside locks
+@enduml
