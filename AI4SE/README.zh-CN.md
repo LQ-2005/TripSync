@@ -16,6 +16,8 @@ PLAN-001 和 PLAN-002 记录[技术选型](../docs/design/technology-stack.zh-CN
 
 PLAN-003 至 PLAN-006 记录[架构评审及 PlantUML 模型目录](../docs/design/architecture-review.zh-CN.md)。需求 v1.1 保留原有场景编号并增加 20 项。复核新版需求时还需执行 `python docs/requirements/check.py`。
 
+PLAN-007 关联 [2.3–2.9 草案](../docs/design/detailed-design.zh-CN.md)。收到团队回复后记录 Q1–Q6 的实际取舍。区分离线原型演示与应用验收。
+
 ## 以后如何保存证据
 
 1. 将相关工作和验证结果提交到 Git，核对本次提交包含的文件。

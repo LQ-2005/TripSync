@@ -2,7 +2,7 @@
 
 **English** · [简体中文](design-summary.zh-CN.md)
 
-**Interim report · Technology selection and architecture**
+**Interim report · 2.1–2.9**
 
 We asked Codex to compare technologies with the Jakarta EE assignment and our approved collaboration rules. We retained the decision on engineering priorities and delegated the detailed stack. We chose four core highlights and one stretch goal after reviewing how each could be demonstrated. The four cover an integrated planning agent, comprehensive testing, containerization and API documentation. We will count CI/CD as complete once we have deployed a traceable build to a test environment and verified it there.
 
@@ -14,6 +14,8 @@ We reviewed nine architecture decisions and narrowed the first release to deskto
 
 Codex traced concurrent changes through application and publication, updated the requirements to 75 cases and rendered nine PlantUML views in both languages. All 7 design checks and 19 requirements checks passed. These cover references, example arithmetic and model structure. We still need to exercise concurrent operations and provider failures in the application.
 
+We asked Codex to draft the detailed designs together for a single team review. It documented the module contracts, relational schema, REST operations, algorithms, planning tools, desktop flows and repository conventions. The design checks linked 75 cases to 12 modules and compared the SQL, API and model references. The local prototype demonstrated a stale plan, sharing and publication with synthetic data. Six proposed choices still await our review.
+
 | Evidence | Repository path |
 | --- | --- |
 | Exchanges and decisions | [AI4SE/log.md](log.md) |
@@ -23,3 +25,4 @@ Codex traced concurrent changes through application and publication, updated the
 | Technology selection commit | [850bd5db78a6a56edb7c5305255036d3ffcd942e](commits/850bd5db78a6a56edb7c5305255036d3ffcd942e.txt) |
 | Architecture and decisions | [Overview](../docs/design/system-architecture.md) · [Decisions](../docs/design/architecture-decisions.md) · [Models and review](../docs/design/architecture-review.md) |
 | Architecture commit | [963a27fe3e062578093b86fcf7dc4b29afea3571](commits/963a27fe3e062578093b86fcf7dc4b29afea3571.txt) |
+| Detailed design | [Review](../docs/design/detailed-design.md) · [Results](../docs/design/detail-results.txt) · [be3c5a7b4df2b831c4901cd7c160926ffc74a660](commits/be3c5a7b4df2b831c4901cd7c160926ffc74a660.txt) |

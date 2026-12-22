@@ -230,6 +230,23 @@ The team reviewed the options in conversation. Codex ran 16 document and example
 
 Codex ran the design, requirements and bilingual checks. The 75 cases specify expected behaviour. Application and provider tests are pending.
 
+### PLAN-007 · Detailed design for review · 2.3–2.9
+
+**Team** — “2.3到2.9你可以直接完成然后再让我确认吗”
+
+**AI** — “我会直接完成 2.3–2.9 的双语设计、PlantUML 模型和 AI4SE 记录，最后集中列出需要你们确认的决定。”
+
+**Team follow-up** — “完成后不用过多重复检查”
+
+**AI** — “最后只做一轮必要检查，覆盖双语一致性、模型渲染、接口与数据表对应关系，以及原型的主要操作。”
+
+**Decision status** · The team delegated drafting ahead of review. Q1–Q6 are proposals pending confirmation. The existing v1.1 requirements and the nine architecture decisions remain the baseline. No group approval of these drafts is claimed.
+
+**Outputs and checks** · Codex mapped the 75 cases to 12 modules, checked table names, foreign key targets and API references, and rendered 7 paired models. In the offline prototype Codex exercised cancellation, stale rejection, regeneration, sharing, copying, application and organiser publication. The model response was simulated. MySQL execution, deployed endpoints, live providers and application acceptance remain outstanding.
+
+- [Design review and open questions](../docs/design/detailed-design.md) · [Desktop demo](../docs/design/prototype.html) · [Checks](../docs/design/check_detail.py) · [Results](../docs/design/detail-results.txt)
+- [be3c5a7b4df2b831c4901cd7c160926ffc74a660](commits/be3c5a7b4df2b831c4901cd7c160926ffc74a660.txt)
+
 ## 3. Implementation
 
 No entry yet. Link the actual code changes and the check used to verify them.

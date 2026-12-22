@@ -16,6 +16,8 @@ PLAN-001 and PLAN-002 cover the [technology choices](../docs/design/technology-s
 
 PLAN-003 to PLAN-006 record the [architecture review and PlantUML catalogue](../docs/design/architecture-review.md). Requirements v1.1 preserves the original case IDs and adds 20 cases. Rerun `python docs/requirements/check.py` when checking the revised baseline.
 
+PLAN-007 links the [2.3–2.9 drafts](../docs/design/detailed-design.md). Record the team’s response to Q1–Q6 when received. Preserve the distinction between the offline demo and application acceptance.
+
 ## Saving evidence
 
 1. Commit the work and verification results. Check which files the commit contains.

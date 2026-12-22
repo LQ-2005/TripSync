@@ -2,7 +2,7 @@
 
 [English](design-summary.md) · **简体中文**
 
-**阶段性报告 · 技术选型及总体架构**
+**阶段性报告 · 2.1–2.9**
 
 我们请 Codex 对照 Jakarta EE 作业要求和已确认的协作规则比较技术方案。小组决定工程优先级，具体选型委托 Codex。评估各项的演示方式后，我们选定四项核心亮点和一项进阶目标。核心项包括规划 Agent 集成、综合测试、容器化和 API 文档。CI/CD 需要将可追溯的构建版本部署至测试环境并完成验证后才算完成。
 
@@ -14,6 +14,8 @@ Codex 对照课程清单检查方案，推演了并发新增及预览过期两�
 
 Codex 推演方案应用与发布时的并发变化，将需求更新至 75 个场景，分别渲染中英文九类 PlantUML 视图。7 项设计检查和 19 项需求检查均通过，覆盖引用、示例计算和模型结构。并发操作与外部服务故障仍需在应用中实测。
 
+我们委托 Codex 集中起草模块契约、关系数据库、REST 接口、算法、规划工具、电脑端流程及仓库规范。设计检查将 75 个场景对应至 12 个模块，核对 SQL、接口和模型引用。离线原型用示例数据演示了方案过期、分享及发布。六项建议仍待小组审核。
+
 | 证据 | 仓库路径 |
 | --- | --- |
 | 对话及决定 | [AI4SE/log.zh-CN.md](log.zh-CN.md) |
@@ -23,3 +25,4 @@ Codex 推演方案应用与发布时的并发变化，将需求更新至 75 个�
 | 选型工作提交 | [850bd5db78a6a56edb7c5305255036d3ffcd942e](commits/850bd5db78a6a56edb7c5305255036d3ffcd942e.txt) |
 | 架构与决策 | [总览](../docs/design/system-architecture.zh-CN.md) · [决策](../docs/design/architecture-decisions.zh-CN.md) · [模型与评审](../docs/design/architecture-review.zh-CN.md) |
 | 架构工作提交 | [963a27fe3e062578093b86fcf7dc4b29afea3571](commits/963a27fe3e062578093b86fcf7dc4b29afea3571.txt) |
+| 详细设计 | [评审](../docs/design/detailed-design.zh-CN.md) · [检查结果](../docs/design/detail-results.zh-CN.txt) · [be3c5a7b4df2b831c4901cd7c160926ffc74a660](commits/be3c5a7b4df2b831c4901cd7c160926ffc74a660.txt) |
