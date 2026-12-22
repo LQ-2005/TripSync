@@ -1,0 +1,4 @@
+PASS TS-01 to TS-13 and mapping to 15 features and 5 quality requirements
+PASS EH-01 to EH-04 P0 and EH-05 P1 with technology and demo references
+PASS Core highlight examples reference existing acceptance cases
+PASS English and Chinese decision IDs, priorities, case IDs and source URLs agree
