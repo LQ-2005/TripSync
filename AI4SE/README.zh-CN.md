@@ -8,7 +8,7 @@
 
 ## 第一阶段归档
 
-[需求文档](../docs/requirements/README.zh-CN.md)和[第 6.1 节摘要](requirements-summary.zh-CN.md)已建立。REQ-001、REQ-002 共用同一次需求提交。日志已记录用户确认的选项和 Codex 的检查结果。小组实际评审完成后，请在[评审记录](../docs/requirements/review.zh-CN.md)补充日期、参与者、结论和修改依据，再同步更新中英文日志与摘要。
+[需求文档](../docs/requirements/README.zh-CN.md)已同步 25 项决定。REQ-001 至 REQ-002 对应初稿，REQ-003 至 REQ-009 对应本次评审。两次工作提交均已导出。查阅[评审追溯表](../docs/requirements/review.zh-CN.md)和[报告第 6.1 节](requirements-summary.zh-CN.md)。后续小组实测需另记实际参与者、日期和结果。
 
 ## 以后如何保存证据
 

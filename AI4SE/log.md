@@ -18,7 +18,7 @@
 >
 > **Revised AI suggestion** — “建议把共同时间匹配、民主投票决策、行程冲突检测作为三个核心特色。”
 
-**Outcome and check** — The first release addresses three questions. When is everyone free? Which activities do people want? Will they fit the schedule? The original agent idea informed the concept. The proposed [scope register](../docs/requirements/scope.md) defers in-app AI (FR-15) and excludes accounting and settlement (FR-17, FR-18). Codex traced the [three-person trip](../docs/requirements/acceptance.md) from date selection to publication without any expense data.
+**Scope history** — The first draft deferred in-app AI (FR-15). Reviews BR-14 and BR-19 brought suggestions and the planning agent into release 1. Accounting and settlement (FR-17, FR-18) remain excluded. See the [scope register](../docs/requirements/scope.md).
 
 ### REQ-002 | First-release features and collaboration rights
 
@@ -36,13 +36,101 @@
 
 **Outcome and check** — The [specification](../docs/requirements/SRS.md) assigns date matching, voting and conflict detection to FR-05, FR-07 and FR-09 respectively. Members can edit one another’s items (FR-08). Only the organiser can publish (FR-12).
 
-The [acceptance scenarios](../docs/requirements/acceptance.md) cover editing rights in AC-14 and publication rights in AC-19. AC-22 and AC-23 cover concurrent saves and changes made after the organiser previews the draft. The [desk review](../docs/requirements/review.md) checked the permission rules and all 13 [document and example checks](../docs/requirements/check-results.txt) passed. A full team walkthrough and application testing are pending.
+[Cases](../docs/requirements/acceptance.md) AC-14 and AC-19 distinguish editing from publication. AC-22 and AC-23 cover conflicting saves and stale publication. The following excerpts are grouped in review order.
 
-### Requirements stage evidence for REQ-001 and REQ-002
+### REQ-003 · Accounts and platform boundaries · BR-01–BR-04
 
-- Work commit — `d373375ff746b89e9747f4bf845438c6e558be59`
-- [Saved changes for all seven requirements files](commits/d373375ff746b89e9747f4bf845438c6e558be59.txt)
-- [English summary for report section 6.1](requirements-summary.md)
+**Team instruction** — “先把需要我们确认的业务规则列出来，我们逐条讨论”
+
+**AI** — “你们最初希望系统具有多种用户角色，而系统管理员属于平台级角色，旅行组织者和普通成员属于旅行级角色。”
+
+**Team** — “采取方案b，感觉没有必要多出旅行协同组织者这样的角色” · “使用邮箱注册和邮箱验证码的方式会更完整并且相对简洁” · “就常规个人中心就行”
+
+**Decision and check.** Keep one organiser per trip, email verification and a standard profile. Add management charts but defer complaints and appeals to avoid enlarging the admin module. AC-21 separates administrative powers from private trip access. AC-27 through AC-29 cover recovery, profile and platform controls.
+
+### REQ-004 · Membership and trip ownership · BR-05–BR-09
+
+**AI** — “两种模式同时支持”
+
+**Team decisions in order** — “日期支持固定和协商两种模式，目的地采取方案B，支持多个城市就行” · “邀请码和邀请链接就够了，邮箱邀请可以作为后续拓展功能”
+
+**AI** — “否则组织者刚刚移除某个成员，该成员仍然可以通过之前的邀请码重新加入，移除功能就失去了实际意义。”
+
+**Team** — “被移除的成员需要组织者解除限制后才能重新加入” · “直接转让加二次确认就行了，没必要增加双方确认的复杂度”
+
+**AI** — “建议以**是否曾经有其他成员加入**作为允许删除的判断条件。”
+
+**Team** — “区分删除和取消旅行，当前版本暂不支持恢复，可以作为后续拓展方向”
+
+**Decision and check.** Fixed trips need invitations even after dates are set. AC-06 tests that dependency. AC-30 to AC-33 distinguish leaving from removal, verify a single owner after transfer and prevent deletion by removing all other members.
+
+### REQ-005 · Recommendations with incomplete replies · BR-10–BR-13
+
+**Team** — “增加一个可以协调的状态更符合实际情况，也能让日期匹配这个功能更有特色”
+
+**AI** — “未提交的成员不参与当前匹配计算，也不会被系统默认视为有空或没空。”
+
+**Team** — “实时生成推荐结果，最终由组织者决定是否提前确定日期，这样更加灵活，也不会因为个别成员迟迟未提交而影响整个旅行规划的进度”
+
+**AI** — “优先按照推荐等级排序，同一等级内按照匹配度排序，匹配度相同时优先选择开始日期较早的区间。”
+
+**Team** — “智能调整建议也加上，这样更能体现辅助规划的特色，最终还是由组织者决定，部分成员无法参加时需要二次确认” · “新增成员和修改日期都采用方案B，重新开启日期协商功能当前版本暂不需要”
+
+**Decision and check.** Replaced the all-members gate with provisional recommendations. The five-person fixture ranks 3–5 June first with 80 points. AC-08 separates pending from unavailable. AC-35 checks that a date shift preserves relative days and returns excess items when shortening a trip.
+
+### REQ-006 · Place discovery and member preferences · BR-14–BR-18
+
+**Team correction** — “我觉得需要智能获取景点信息，毕竟辅助规划是我们的创新性之一”
+
+**AI** — “用户可以修改自动填充的内容，确认后再发布活动提案。”
+
+**Team** — “采用方案C2，保留七种活动分类和详细提案字段，同时支持手动创建和智能创建两种方式，自然语言推荐更能体现我们辅助规划Agent的创新性”
+
+**AI** — “如果继续保留原来的五票，就无法准确反映成员的真实意见。”
+
+**Team** — “修改核心信息需要重置投票，已经加入行程的提案需要先移出行程才能删除或修改核心信息” · “实名公开投票就行，方便成员之间沟通协调” · “投票发生变化时只需要更新评分和提示，不要自动修改已有行程” · “允许成员随时修改和撤销投票，不限制次数”
+
+**Decision and check.** The team promoted FR-15 to core scope. Manual entry remains available. AC-37 through AC-41 cover grounded lookup, duplicate warnings, vote protection and thresholds. A single positive ballot out of four gives a provisional 100 but no recommendation.
+
+### REQ-007 · AI planning and concurrent edits · BR-19–BR-22
+
+**AI** — “AI 生成一份独立的候选行程，让用户先查看修改内容。”
+
+**Team** — “所有成员都可以生成和应用AI方案，但是必须经过用户预览和确认，不能直接修改已有行程” · “一个活动提案可以对应多个独立的行程条目，共享活动信息和投票结果” · “住宿不参与普通时间冲突检测”
+
+**AI** — “如果直接应用旧方案，Bob 刚刚添加的景点可能会被覆盖。”
+
+**Team** — “采用乐观锁和B3混合版本控制，过期的AI方案不能直接应用，保留原有规划要求重新生成，增加轻量级操作历史”
+
+**Decision and check.** Preserve the human decision point for both full and partial plans. AC-42 to AC-47 cover scope, preview, stale versions, overnight transport, fallback travel buffers and attribution. The example calculation distinguishes an overnight train from accommodation. No model or routing service was called during this review.
+
+### REQ-008 · Publication and changes during travel · BR-23–BR-24
+
+**AI** — “成员在排期阶段随时可以确认当前版本。”
+
+**Team** — “不强制全员确认，行程发生实质性修改后需要重新确认，增加统一的发布前检查页面，支持主动调用AI进行整体优化”
+
+**AI** — “系统不自动发布未经组织者确认的行程。”
+
+**Team** — “采用六种正式状态，允许组织者在出发前重新开启编辑，旅行中只能调整尚未开始的活动，支持AI局部优化，不需要重新发布，根据旅行日期自动转换状态，未发布且超过结束日期的旅行增加已过期标签，保留历史数据”
+
+**Decision and check.** Separating feedback from publication avoids an approval bottleneck. AC-48 to AC-52 distinguish reopening before departure from direct future-only changes during travel and separate expiry from successful completion.
+
+### REQ-009 · Release boundary · BR-25
+
+**AI** — “天气服务存在预报时间范围、外部接口可用性以及数据准确性等问题。”
+
+**Team** — “地图可视化、站内通知和轻量级活动评论纳入首版，PDF导出时间充足再实现，天气辅助规划作为后续拓展方向。”
+
+**Decision and check.** The three features support existing places, collaboration and discussion. AC-53 to AC-55 cover them. OPT-01 is conditional so the PDF enhancement cannot block acceptance.
+
+### Stage evidence
+
+- REQ-001–REQ-002 · Initial requirements · [d373375ff746b89e9747f4bf845438c6e558be59](commits/d373375ff746b89e9747f4bf845438c6e558be59.txt)
+- REQ-003–REQ-009 · Reviewed baseline · [2a9830b739281c5b4f50bed418a19ae7951ce7ee](commits/2a9830b739281c5b4f50bed418a19ae7951ce7ee.txt)
+- [Rules](../docs/requirements/business-rules.md) · [Review index](../docs/requirements/review.md) · [Recorded checks](../docs/requirements/check-results.txt) · [Report section 6.1](requirements-summary.md)
+
+The team reviewed the options in conversation. Codex ran 16 document and example checks and compared the language pairs. The 55 required cases describe future application checks. No completed application test or separate group rehearsal is claimed.
 
 ## 2. Design and planning
 

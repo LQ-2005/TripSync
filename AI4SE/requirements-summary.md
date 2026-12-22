@@ -2,18 +2,22 @@
 
 **English** · [简体中文](requirements-summary.zh-CN.md)
 
-Our group wanted an original project with several user roles and enough business complexity to make collaboration meaningful. We explored the idea of a planning agent and asked AI to develop it further. In the group travel scenario, friends could choose places, schedule activities and share expenses. After reviewing the extra work involved in tracking purchases and settling balances, we narrowed TripSync to collaborative itinerary planning.
+Our group explored a planning assistant for friends who need to agree on a trip. We asked AI to develop the idea, compare alternatives and turn our decisions into rules and acceptance scenarios. We removed expenses and settlement to concentrate on coordination. We also separated shared editing from the organiser’s authority to publish.
 
-In response to our feedback, AI recommended common-date matching, activity voting and schedule conflict detection. We adopted all three. The draft scope defers in-app AI integration. We also revised the initial organiser-only editing proposal. All members can edit the draft, while only the organiser can publish it.
+We reviewed 25 business decisions. We rejected the initial requirement to wait for every response. Members can mark a day as negotiable and the organiser can confirm a provisional date after reviewing outstanding replies. A member who has yet to respond carries no weight. Someone who explicitly cannot attend counts in the result.
 
-We confirmed the first-release features and permissions. Codex walked through a three-person trip using the written rules and checked selected date, vote and overlap calculations. All 13 document checks passed. The specification covers nine functional requirements, five quality targets and 26 acceptance scenarios. One of them, AC-23, requires the organiser to review the latest draft if a member changes it after preview. A full team walkthrough and application tests are pending.
+We promoted the planning agent into the first release. Members can request places in natural language, use group votes to guide an itinerary and refine a day without replacing the rest. Each change requires preview and human confirmation. We asked for stale proposals to be regenerated using the original instructions so that a member’s edit cannot be silently lost. The daily map, notifications and comments are included. PDF export is conditional and weather integration is deferred.
+
+We checked the proposed rules through follow-up decisions on missing replies, vote withdrawals and edits made during AI preview. Codex mapped the outcomes to 15 required features, 5 quality requirements and 55 required acceptance scenarios. All 16 document and example checks passed, including a five-person date calculation, the 50% participation boundary and overnight conflict examples. These results concern the specification. Application tests will follow implementation.
 
 | Evidence | Repository path |
 | --- | --- |
-| Decisions and exchanges | [AI4SE/log.md](log.md), REQ-001 and REQ-002 |
+| Exchanges and decisions | [AI4SE/log.md](log.md) |
 | Scope | [docs/requirements/scope.md](../docs/requirements/scope.md) |
 | Specification | [docs/requirements/SRS.md](../docs/requirements/SRS.md) |
-| Acceptance criteria | [docs/requirements/acceptance.md](../docs/requirements/acceptance.md) |
+| Rules | [docs/requirements/business-rules.md](../docs/requirements/business-rules.md) |
+| Criteria | [docs/requirements/acceptance.md](../docs/requirements/acceptance.md) |
 | Review | [docs/requirements/review.md](../docs/requirements/review.md) |
-| Check output | [docs/requirements/check-results.txt](../docs/requirements/check-results.txt) |
-| Work commit | [d373375ff746b89e9747f4bf845438c6e558be59](commits/d373375ff746b89e9747f4bf845438c6e558be59.txt) |
+| Check and results | [docs/requirements/check.py](../docs/requirements/check.py) · [docs/requirements/check-results.txt](../docs/requirements/check-results.txt) |
+| Initial draft commit | [d373375ff746b89e9747f4bf845438c6e558be59](commits/d373375ff746b89e9747f4bf845438c6e558be59.txt) |
+| Reviewed baseline commit | [2a9830b739281c5b4f50bed418a19ae7951ce7ee](commits/2a9830b739281c5b4f50bed418a19ae7951ce7ee.txt) |

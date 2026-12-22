@@ -8,7 +8,7 @@ Keep exchanges that explain a requirement, design choice or verification result.
 
 ## Requirements archive
 
-The [requirements](../docs/requirements/README.md) and [report section 6.1](requirements-summary.md) are available. REQ-001 and REQ-002 cite the same work commit. The log records user choices and Codex's checks. After the team review, record the date, participants, conclusions and reasons for changes in the [review notes](../docs/requirements/review.md), then update both language versions of the log and summary.
+The [baseline](../docs/requirements/README.md) reflects 25 decisions. REQ-001 through REQ-002 cover the initial draft. REQ-003 through REQ-009 cover this review. Both work commits have saved diffs. See the [review matrix](../docs/requirements/review.md) and [section 6.1](requirements-summary.md). Record actual participants, dates and outcomes when the group tests the application.
 
 ## Saving evidence
 
