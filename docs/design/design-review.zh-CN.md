@@ -14,7 +14,7 @@
 | 2.2 | [架构](system-architecture.zh-CN.md) · [追溯矩阵](architecture-review.zh-CN.md) | AR-01 至 AR-09 涵盖权限、规划、可用性、时间与并发变更。 |
 | 2.3 | [组件](components.zh-CN.md) | 12 个模块覆盖 75 个场景，每个场景归属一个主模块。 |
 | 2.4 | [数据模型](database.zh-CN.md) · [建表设计](schema.sql) | 25 张表。目的地停用保留历史引用，验证码签发及作废字段支持重发限制。 |
-| 2.5 | [REST 目录](api.zh-CN.md) · [OpenAPI](openapi.json) | 82 个操作、67 个数据结构，由服务端执行请求校验。 |
+| 2.5 | [REST 目录](api.zh-CN.md) · [OpenAPI](openapi.json) | 新增直接邀请后为 84 个操作、69 个数据结构，由服务端执行请求校验。 |
 | 2.6 | [核心算法](algorithms.zh-CN.md) | 五项算法，手动、AI 和 Java 规划共用校验标准。 |
 | 2.7 | [Agent](agent.zh-CN.md) | 工具只读，生成有上限，预览后由成员确认。 |
 | 2.8 | [页面](interface.zh-CN.md) · [原型](prototype.html) | 此前离线走查使用模拟数据，真实联调尚未执行。 |

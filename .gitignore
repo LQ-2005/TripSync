@@ -1,0 +1,23 @@
+# Build output
+backend/target/
+frontend/node_modules/
+frontend/dist/
+*.class
+
+# Local configuration and secrets (never commit real credentials)
+.env
+.env.*
+!.env.example
+deploy/.env
+frontend/.env
+
+# Runtime data
+.runtime-media/
+*.log
+
+# Personal workspace and editor files
+.workbuddy/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

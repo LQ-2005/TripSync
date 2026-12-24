@@ -31,7 +31,7 @@ actor "组织者" as Owner
 actor "平台管理员" as Admin
 rectangle "TripSync\n多人旅行规划" as TS #D6F2E9
 rectangle "模型服务\nOpenAI" as Model
-rectangle "地点、地图和路线\nGoogle Maps Platform" as Geo
+rectangle "地点、地图和路线\nAMap (AutoNavi)" as Geo
 rectangle "验证码邮件\nSMTP" as Mail
 Owner -up-|> Member
 Member --> TS : 投票、编辑和确认

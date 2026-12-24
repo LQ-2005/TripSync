@@ -25,7 +25,7 @@
 | --- | --- | --- |
 | 2.3 | [模块与组件](components.zh-CN.md) | 12 个服务边界及 75 个场景归属 |
 | 2.4 | [数据设计](database.zh-CN.md) | [25 张表的建表设计](schema.sql)及四张 ER 图 |
-| 2.5 | [接口设计](api.zh-CN.md) | [82 个操作与 67 个数据结构](openapi.json) |
+| 2.5 | [接口设计](api.zh-CN.md) | [84 个操作与 69 个数据结构](openapi.json) |
 | 2.6 | [核心算法](algorithms.zh-CN.md) | 五项算法的输入、边界与样例 |
 | 2.7 | [Agent 设计](agent.zh-CN.md) | 工具、编排、限制和评估 |
 | 2.8 | [页面清单及交互](interface.zh-CN.md) | [双语浏览器原型](prototype.html) |

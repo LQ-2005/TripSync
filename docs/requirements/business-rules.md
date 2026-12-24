@@ -38,7 +38,7 @@ Default the trip clock to the first destination’s regional time zone. Show the
 
 ### BR-06 · Invitations
 
-Only the organiser generates or resets the reusable code and link. Reset invalidates both older forms. A recipient signs in or registers, returns to the invitation and confirms joining. No separate approval. Show only the information needed for a valid invitation. Invalid invitations reveal no private details. Reuse cannot duplicate or change a role. No email invitations in release 1.
+Only the organiser generates or resets the reusable code and link. Reset invalidates both older forms. A recipient signs in or registers, returns to the invitation and confirms joining. No separate approval. During Collecting and Scheduling the organiser can also search existing active accounts by display name or email (with the email masked in results) and add one directly as a member without a link; the added account receives an in-app notice, restricted accounts stay excluded until the restriction is lifted, and an existing member cannot be added twice. Show only the information needed for a valid invitation. Invalid invitations reveal no private details. Reuse cannot duplicate or change a role. No email invitations in release 1.
 
 ### BR-07 · Leaving and removal
 
@@ -79,7 +79,7 @@ Score = (100 × available + 50 × maybe + 0 × unavailable) / respondents. Sort 
 
 ### BR-13 · Late joins and date changes
 
-Both modes accept new members during Scheduling after they explicitly accept the selected dates. Preserve dates, items and votes, update participation and skip rematching. To change selected dates, the organiser reviews the impact and confirms twice. Use saved availability to flag conflicts or unknown dates. Shift items by relative day with local times intact. Append empty days when longer. Return items outside a shortened range to the unscheduled list with their proposals and votes intact. Do not reopen availability collection.
+Both modes accept new members during Scheduling after they explicitly accept the selected dates; a direct invitation added by the organiser admits the account immediately and its notice points to the selected dates. Preserve dates, items and votes, update participation and skip rematching. To change selected dates, the organiser reviews the impact and confirms twice. Use saved availability to flag conflicts or unknown dates. Shift items by relative day with local times intact. Append empty days when longer. Return items outside a shortened range to the unscheduled list with their proposals and votes intact. Do not reopen availability collection.
 
 ## 4. Proposals and voting
 

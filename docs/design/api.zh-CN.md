@@ -4,7 +4,7 @@
 
 **已通过 · 2026-12-23 · [详细设计总览](detailed-design.zh-CN.md)**
 
-[OpenAPI 3.0.3 JSON](openapi.json)描述 /api/v1 下 82 个操作、67 个数据结构和会话 Cookie。此文件是后续 MicroProfile 导出的设计依据，发布前核对差异。下表为相对路径，@ 表示 /trips/{trip}。
+[OpenAPI 3.0.3 JSON](openapi.json)描述 /api/v1 下 84 个操作、69 个数据结构和会话 Cookie。此文件是后续 MicroProfile 导出的设计依据，发布前核对差异。下表为相对路径，@ 表示 /trips/{trip}。
 
 ## 1. 调用约定
 
@@ -73,6 +73,8 @@
 | M02 | `PUT @/dates` | shiftDates | O VK | DateDecision | Trip |
 | M02 | `POST @/cancel` | cancelTrip | O VK | Confirm | Trip |
 | M03 | `POST @/invitation` | rotateInvite | O K | - | Invite |
+| M03 | `GET @/invite-suggestions` | suggestAccounts | O | - | AccountSuggestion[] |
+| M03 | `POST @/invitations/direct` | inviteDirect | O K | DirectInvite | Member |
 | M03 | `POST /invitations/resolve` | resolveInvite | U | Resolve | Invitation |
 | M03 | `POST /invitations/join` | join | U K | Join | Trip |
 | M03 | `GET @/members` | roster | M | - | Member[] |

@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripSync · 规划主线原型（探索版）</title>
+<style>
+:root{
+  --teal:#006c65; --teal-d:#09564e; --teal-soft:#e0f4ed; --teal-ink:#106452;
+  --navy:#122f45; --navy-2:#25536a; --navy-ink:#e0edf6;
+  --amber:#e9a23b; --amber-soft:#fff4dd; --amber-ink:#754b12;
+  --bg:#f4f6f5; --card:#ffffff; --ink:#172e40; --muted:#52697c; --line:#dce4ea;
+  --err:#b3261e; --err-soft:#fbe9e7; --warn:#b26a00; --warn-soft:#fdf3e0; --info:#2f5fd0; --info-soft:#e8eefc;
+  --ok:#1e7d46; --ok-soft:#d9efe4; --maybe:#fdf0d8; --no:#f6dede;
+  --r:13px; --shadow:0 6px 24px rgba(18,47,69,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy);padding:8px 13px}
+button:hover{border-color:var(--teal);background:var(--teal-soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,a:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.go{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
+.go:hover{background:var(--teal-d)}
+.ghost{background:none;border-color:transparent;color:var(--muted)}
+.ghost:hover{background:#eef2f1;color:var(--ink)}
+small,.sub{font-size:13px;color:var(--muted)}
+b{font-weight:600}
+h1{font-size:24px;margin:2px 0 6px;letter-spacing:-.4px}
+h2{font-size:17px;margin:0 0 8px}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:6px 0 12px}
+.badge{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--teal-soft);color:var(--teal-ink)}
+.badge.navy{background:#e3ebf2;color:var(--navy)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.err{background:var(--err-soft);color:var(--err)}
+.badge.info{background:var(--info-soft);color:var(--info)}
+.badge.mute{background:#eceff1;color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.push{margin-left:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin:12px 0;box-shadow:var(--shadow)}
+.bar{background:#e7edeb;border-radius:7px;height:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:7px}
+
+/* top bar */
+#topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 22px;background:var(--navy);color:#fff}
+#topbar .brand{font-size:21px;font-weight:700;letter-spacing:-.6px}
+#topbar .brand i{color:#5fd0c4;font-style:normal}
+#topbar .trip{font-size:14px;color:var(--navy-ink)}
+#topbar button{background:var(--navy-2);border-color:#3a6a82;color:#fff}
+#topbar button:hover{background:#2f627c}
+#topbar select{background:var(--navy-2);border:1px solid #3a6a82;color:#fff;border-radius:9px;padding:7px 10px}
+#topbar .badge{background:#0d3b36;color:#8fe6da}
+
+/* prototype ribbon */
+#ribbon{background:var(--amber-soft);color:var(--amber-ink);font-size:13px;padding:7px 22px;border-bottom:1px solid #f0e2c4}
+
+/* stage axis */
+#axiswrap{background:#fff;border-bottom:1px solid var(--line);padding:16px 22px 12px}
+#axis{display:flex;gap:6px;align-items:stretch;max-width:1180px;margin:0 auto}
+.stage{flex:1;min-width:150px;display:flex;gap:11px;align-items:flex-start;text-align:left;background:none;border:1px solid transparent;border-radius:12px;padding:10px 12px;position:relative}
+.stage:hover{background:#f3f7f6}
+.stage .dot{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;border:2px solid #c3ced6;color:#9aa8b2;background:#fff;margin-top:2px}
+.stage.done .dot{background:var(--teal);border-color:var(--teal);color:#fff}
+.stage.current .dot{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 0 0 4px var(--teal-soft)}
+.stage.blocked .dot{background:var(--err);border-color:var(--err);color:#fff;box-shadow:0 0 0 4px var(--err-soft)}
+.stage .tt{font-weight:600;font-size:14.5px;line-height:1.3}
+.stage .ss{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+.stage.current{border:1.5px dashed var(--teal);background:#f4fbf9}
+.stage.blocked{border:1.5px dashed var(--err);background:#fdf6f5}
+.stage.pending .tt{color:var(--muted)}
+.stage.grey{opacity:.55}
+.stage .num{position:absolute;top:6px;right:9px;font-size:11px;color:#b3bec6}
+#axisbar{max-width:1180px;margin:10px auto 0;display:flex;align-items:center;gap:12px}
+#axisbar .bar{flex:1}
+#axisbar small{white-space:nowrap}
+
+/* shell */
+#shell{display:flex;gap:18px;max-width:1180px;margin:0 auto;padding:20px 22px 120px;align-items:flex-start}
+#work{flex:1;min-width:0}
+#assist{flex:0 0 300px;position:sticky;top:16px}
+#assist .card{margin:0}
+#assist textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:9px;padding:9px;resize:vertical;background:#f7f9f8}
+.taskhead{display:flex;gap:12px;align-items:flex-start}
+.taskhead .why{font-size:13.5px;color:var(--muted);margin-top:3px}
+.gap{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #e6ecea}
+.gap:last-child{border-bottom:0}
+.gap .ic{flex:0 0 22px;text-align:center}
+.gap button{padding:4px 10px;font-size:13px}
+.more{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+
+/* heat grid */
+.grid{display:grid;gap:4px;margin:10px 0}
+.grid .cell{border-radius:6px;text-align:center;font-size:12.5px;padding:6px 0;font-weight:600}
+.grid .h{font-size:12px;color:var(--muted);text-align:center;padding:4px 0}
+.grid .name{font-size:13px;display:flex;align-items:center}
+.gG{background:var(--ok-soft);color:var(--ok)} .gY{background:var(--maybe);color:var(--warn)} .gR{background:var(--no);color:var(--err)} .gN{background:#eef1f0;color:#9aa8b2}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:13px;height:13px;border-radius:4px;display:inline-block}
+.win{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #eef2f1}
+.win:last-child{border:0}
+.win .bar{flex:1;max-width:220px}
+
+/* proposals */
+.prop{border:1px solid var(--line);border-radius:11px;padding:13px 15px;margin:10px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12px;padding:3px 9px;border-radius:14px;background:#eef2f1;color:var(--muted)}
+.chip.int{background:var(--ok-soft);color:var(--ok)} .chip.neu{background:var(--maybe);color:var(--warn)} .chip.ag{background:var(--no);color:var(--err)}
+.votebtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.votebtns button{padding:5px 11px;font-size:13px}
+.votebtns .sel{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+/* itinerary */
+.daytabs{display:flex;gap:6px;margin:6px 0 12px}
+.event{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #eef2f1}
+.event:last-child{border:0}
+.event time{font-weight:600;font-variant-numeric:tabular-nums}
+.event .body{border-left:4px solid var(--teal);padding-left:14px}
+.event.hl{background:var(--err-soft);border-radius:9px}
+.event.hl .body{border-left-color:var(--err)}
+.transfer{font-size:12.5px;color:var(--muted);padding:3px 0 3px 130px}
+.warnitem{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed #e6ecea}
+.warnitem:last-child{border:0}
+
+/* review */
+.checks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0}
+.check{border:1px solid var(--line);border-radius:11px;padding:13px;text-align:center}
+.check .n{font-size:26px;font-weight:700}
+.fb{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #eef2f1}
+.fb:last-child{border:0}
+
+/* floating action */
+#fab{position:fixed;right:26px;bottom:26px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#fab .label{font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);padding:2px 10px;border-radius:14px}
+#fab button{font-size:16px;padding:13px 22px;border-radius:14px;box-shadow:0 8px 26px rgba(0,108,101,.32)}
+#fab button.block{background:var(--err);border-color:var(--err);box-shadow:0 8px 26px rgba(179,38,30,.3)}
+#fab button.block:hover{background:#96201a}
+#fab .reason{font-size:12px;color:var(--err);max-width:240px;text-align:right}
+
+/* drawer */
+#overlay{position:fixed;inset:0;background:rgba(18,47,69,.35);z-index:50;display:none}
+#drawer{position:fixed;top:0;right:0;height:100%;width:430px;max-width:92vw;background:#fff;z-index:60;box-shadow:-8px 0 30px rgba(18,47,69,.2);transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
+#drawer.open{transform:none}
+#drawer .dhead{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line)}
+#drawer .dtabs{display:flex;gap:4px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#drawer .dtabs button{padding:6px 11px;font-size:13px}
+#drawer .dtabs .sel{background:var(--teal);color:#fff;border-color:var(--teal)}
+#drawer .dbody{padding:16px 18px;overflow:auto}
+.member{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eef2f1}
+.member:last-child{border:0}
+.invite{background:#f4f8f7;border:1px dashed var(--teal);border-radius:9px;padding:10px;font-size:13px;word-break:break-all}
+.hist{padding:8px 0;border-bottom:1px solid #eef2f1;font-size:13.5px}
+.hist:last-child{border:0}
+
+/* toast */
+#toast{position:fixed;left:22px;bottom:22px;z-index:70;background:var(--navy);color:#fff;padding:11px 16px;border-radius:11px;font-size:14px;box-shadow:var(--shadow);opacity:0;transition:opacity .2s;pointer-events:none;max-width:340px}
+#toast.show{opacity:1}
+
+footer{max-width:1180px;margin:0 auto;padding:0 22px 30px;font-size:12.5px;color:var(--muted)}
+
+@media (max-width:900px){
+  #shell{flex-direction:column;padding-bottom:150px}
+  #assist{flex:auto;width:100%;position:static}
+  #axis{overflow-x:auto}
+  .stage{min-width:158px}
+  #fab{left:14px;right:14px;bottom:14px;align-items:stretch}
+  #fab button{width:100%}
+  #fab .label,#fab .reason{text-align:center;max-width:none}
+  .checks{grid-template-columns:1fr}
+}
+</style>
+
+<div id="topbar"></div>
+<div id="ribbon"></div>
+<div id="axiswrap"><div id="axis" role="tablist" aria-label="规划阶段"></div><div id="axisbar"></div></div>
+<div id="shell"><section id="work"></section><aside id="assist"></aside></div>
+<div id="fab"></div>
+<div id="overlay" onclick="closeDrawer()"></div>
+<div id="drawer" role="dialog" aria-modal="true" aria-label="成员与设置"></div>
+<div id="toast" role="status"></div>
+<footer id="foot"></footer>
+
+<script>
+"use strict";
+let zh=true, role=0, assist=true, drawer=false, dtab=0, scenario="collecting", view=null, hlItem=-1, toastTimer=null;
+const T=(a,b)=>zh?a:b;
+const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const M=4;
+const NAMES=["Ada","Ben","Chen","Dee"];
+
+function members(o){return NAMES.map((n,i)=>Object.assign({name:n,organiser:i===0,replied:false,voted:false,confirmed:false,feedback:null},o[i]||{}));}
+function base(){return {title:T("京都春日 2027","Kyoto Spring 2027"),mode:"FLEXIBLE",state:"COLLECTING",
+  window:["06/01","06/07"],days:3,selected:null,zone:"Asia/Tokyo",
+  members:members({}),proposals:[],items:[],warnings:[],
+  history:[{t:"06/01 09:12",x:T("Ada 创建了旅行","Ada created the trip")}],cancelReason:null};}
+
+function make(key){
+  const t=base();
+  if(key==="collecting"){
+    t.members=members({0:{replied:true},1:{replied:true}});
+    t.windows=[{r:"06/03–06/05",s:90,g:"PERFECT"},{r:"06/02–06/04",s:75,g:"FLEXIBLE"},{r:"06/04–06/06",s:60,g:"PARTIAL"}];
+    t.grid=[["G","G","G","G","G","Y","R"],["G","Y","G","G","G","G","Y"],["N","N","N","N","N","N","N"],["N","N","N","N","N","N","N"]];
+  }
+  if(key==="voting"){
+    t.state="SCHEDULING";t.selected=["06/03","06/05"];
+    t.members=members({0:{replied:true,voted:true},1:{replied:true}});
+    t.proposals=[
+      {name:T("伏见稻荷大社","Fushimi Inari"),cat:T("文化","Culture"),int:1,neu:0,ag:0,votes:{Ada:"int"}},
+      {name:T("岚山竹林","Arashiyama Bamboo"),cat:T("自然","Nature"),int:1,neu:0,ag:0,votes:{Ada:"int"}},
+      {name:T("锦市场午餐","Nishiki Market lunch"),cat:T("美食","Food"),int:0,neu:1,ag:0,votes:{Ada:"neu"}}];
+  }
+  if(key==="conflict"){
+    t.state="SCHEDULING";t.selected=["06/03","06/05"];
+    t.members=members({0:{replied:true,voted:true},1:{replied:true,voted:true},2:{replied:true,voted:true},3:{replied:true,voted:true}});
+    t.proposals=[{name:T("伏见稻荷大社","Fushimi Inari"),cat:T("文化","Culture"),int:3,neu:1,ag:0,votes:{Ada:"int",Ben:"int",Chen:"int",Dee:"neu"}},
+      {name:T("岚山竹林","Arashiyama Bamboo"),cat:T("自然","Nature"),int:2,neu:2,ag:0,votes:{Ada:"int",Ben:"int",Chen:"neu",Dee:"neu"}}];
+    t.items=[{d:1,s:"09:00",e:"11:00",n:T("伏见稻荷大社","Fushimi Inari"),c:T("文化","Culture"),p:T("京都市伏见区","Fushimi, Kyoto")},
+      {d:1,s:"12:30",e:"13:30",n:T("午餐 · 锦市场","Lunch · Nishiki"),c:T("美食","Food"),p:T("中京区","Nakagyo")},
+      {d:2,s:"09:30",e:"11:30",n:T("岚山竹林","Arashiyama Bamboo"),c:T("自然","Nature"),p:T("右京区","Ukyo")},
+      {d:3,s:"10:00",e:"11:30",n:T("清水寺","Kiyomizu-dera"),c:T("文化","Culture"),p:T("东山区","Higashiyama")},
+      {d:3,s:"11:00",e:"12:00",n:T("午餐 · 二年坂","Lunch · Ninenzaka"),c:T("美食","Food"),p:T("东山区","Higashiyama")}];
+    t.warnings=[{lv:"ERROR",x:T("第 3 天 10:00–11:30 与 11:00–12:00 时间重叠","Day 3: 10:00–11:30 overlaps 11:00–12:00"),item:4},
+      {lv:"WARNING",x:T("第 2 天岚山 → 市区交通耗时未知，请人工确认","Day 2: Arashiyama → city transfer unknown, verify"),item:2},
+      {lv:"SUGGESTION",x:T("第 1 天下午较空，可加入休息或备选","Day 1 afternoon is light; consider a break"),item:1}];
+  }
+  if(key==="review"){
+    t.state="SCHEDULING";t.selected=["06/03","06/05"];t.reviewReady=true;
+    t.members=members({0:{replied:true,voted:true,confirmed:true},1:{replied:true,voted:true,confirmed:true},2:{replied:true,voted:true,feedback:"RESERVED"},3:{replied:true,voted:true}});
+    t.proposals=[{name:T("伏见稻荷大社","Fushimi Inari"),cat:T("文化","Culture"),int:3,neu:1,ag:0,votes:{Ada:"int",Ben:"int",Chen:"int",Dee:"neu"}}];
+    t.items=[{d:1,s:"09:00",e:"11:00",n:T("伏见稻荷大社","Fushimi Inari"),c:T("文化","Culture"),p:T("伏见区","Fushimi")},
+      {d:1,s:"12:30",e:"13:30",n:T("午餐 · 锦市场","Lunch · Nishiki"),c:T("美食","Food"),p:T("中京区","Nakagyo")},
+      {d:2,s:"09:30",e:"11:30",n:T("岚山竹林","Arashiyama Bamboo"),c:T("自然","Nature"),p:T("右京区","Ukyo")},
+      {d:3,s:"10:00",e:"11:30",n:T("清水寺","Kiyomizu-dera"),c:T("文化","Culture"),p:T("东山区","Higashiyama")},
+      {d:3,s:"12:30",e:"13:30",n:T("午餐 · 二年坂","Lunch · Ninenzaka"),c:T("美食","Food"),p:T("东山区","Higashiyama")}];
+    t.warnings=[{lv:"WARNING",x:T("第 2 天交通耗时未知，出发前请确认","Day 2 transfer unknown; verify before departure"),item:2}];
+    t.fb=[{who:"Chen",dec:"RESERVED",why:T("第二天希望留出自由活动时间","Would like free time on day 2")}];
+  }
+  if(key==="published"){
+    t.state="ONGOING";t.selected=["06/03","06/05"];t.today=2;
+    t.members=members({0:{replied:true,voted:true,confirmed:true},1:{replied:true,voted:true,confirmed:true},2:{replied:true,voted:true,confirmed:true},3:{replied:true,voted:true,confirmed:true}});
+    t.items=[{d:1,s:"09:00",e:"11:00",n:T("伏见稻荷大社","Fushimi Inari"),c:T("文化","Culture"),p:T("伏见区","Fushimi")},
+      {d:2,s:"09:30",e:"11:30",n:T("岚山竹林","Arashiyama Bamboo"),c:T("自然","Nature"),p:T("右京区","Ukyo")},
+      {d:2,s:"13:00",e:"14:30",n:T("天龙寺庭园","Tenryu-ji garden"),c:T("文化","Culture"),p:T("右京区","Ukyo")},
+      {d:3,s:"10:00",e:"11:30",n:T("清水寺","Kiyomizu-dera"),c:T("文化","Culture"),p:T("东山区","Higashiyama")}];
+    t.warnings=[];
+  }
+  if(key==="fixed"){
+    t.mode="FIXED";t.state="SCHEDULING";t.selected=["06/03","06/05"];
+    t.members=members({0:{replied:true},1:{replied:true},2:{replied:true},3:{replied:true}});
+  }
+  if(key==="cancelled"){
+    t.state="CANCELLED";t.selected=["06/03","06/05"];
+    t.cancelReason=T("组织者因天气原因取消了旅行","Organiser cancelled due to weather");
+    t.members=members({0:{replied:true},1:{replied:true}});
+  }
+  return t;
+}
+let trip=make(scenario);
+
+function errors(t){return t.warnings.filter(w=>w.lv==="ERROR").length;}
+function voters(t){return t.members.filter(m=>m.voted).length;}
+function confirmed(t){return t.members.filter(m=>m.confirmed).length;}
+function published(t){return ["PUBLISHED","ONGOING","COMPLETED"].includes(t.state);}
+
+function derive(t){
+  const datesSet=!!t.selected||t.mode==="FIXED";
+  const V=voters(t), turn=V/M, err=errors(t), pub=published(t), cancelled=t.state==="CANCELLED";
+  const hasItems=t.items.length>0;
+  const s=[];
+  // 1 dates
+  if(cancelled)s.push({k:"dates",st:"grey",sub:T("已取消","Cancelled")});
+  else if(t.mode==="FIXED")s.push({k:"dates",st:"done",sub:T("创建时已确定","Fixed at creation")});
+  else if(datesSet)s.push({k:"dates",st:"done",sub:t.selected.join("–")});
+  else s.push({k:"dates",st:"current",sub:T((M-t.members.filter(m=>m.replied).length)+" 人未回复",(M-t.members.filter(m=>m.replied).length)+" awaiting reply")});
+  // 2 ideas
+  if(cancelled)s.push({k:"ideas",st:"grey",sub:"—"});
+  else if(!datesSet)s.push({k:"ideas",st:"pending",sub:T("等待日期","After dates")});
+  else if(pub)s.push({k:"ideas",st:"done",sub:T("已完成","Done")});
+  else if(hasItems&&turn>=0.5)s.push({k:"ideas",st:"done",sub:T("投票率 "+Math.round(turn*100)+"%","Turnout "+Math.round(turn*100)+"%")});
+  else s.push({k:"ideas",st:"current",sub:t.proposals.length===0?T("尚无提案","No ideas yet"):T((M-V)+" 人未投票",(M-V)+" not voted")});
+  // 3 schedule
+  if(cancelled)s.push({k:"schedule",st:"grey",sub:"—"});
+  else if(pub)s.push({k:"schedule",st:"done",sub:T("已排定","Scheduled")});
+  else if(!datesSet||(!hasItems&&turn<0.5))s.push({k:"schedule",st:"pending",sub:T("等待活动","After ideas")});
+  else if(err>0)s.push({k:"schedule",st:"blocked",sub:T(err+" 处强制冲突",err+" blocker(s)")});
+  else if(hasItems)s.push({k:"schedule",st:t.reviewReady?"done":"current",sub:t.reviewReady?T("无冲突","No conflicts"):T("可提交审核","Ready for review")});
+  else s.push({k:"schedule",st:"current",sub:T("尚无行程项","No items yet")});
+  // 4 review
+  if(cancelled)s.push({k:"review",st:"grey",sub:"—"});
+  else if(pub)s.push({k:"review",st:"done",sub:T("已发布","Published")});
+  else if(hasItems&&err===0&&t.reviewReady)s.push({k:"review",st:"current",sub:T(confirmed(t)+"/"+M+" 已确认",confirmed(t)+"/"+M+" confirmed")});
+  else s.push({k:"review",st:"pending",sub:T("等待行程","After schedule")});
+  // 5 trip
+  if(cancelled)s.push({k:"trip",st:"grey",sub:"—"});
+  else if(t.state==="COMPLETED")s.push({k:"trip",st:"done",sub:T("旅程结束","Trip ended")});
+  else if(t.state==="ONGOING")s.push({k:"trip",st:"current",sub:T("第 "+(t.today||1)+" 天进行中","Day "+(t.today||1)+" in progress")});
+  else if(t.state==="PUBLISHED")s.push({k:"trip",st:"current",sub:T("即将出发","Departing soon")});
+  else s.push({k:"trip",st:"pending",sub:T("发布后","After publish")});
+  return s;
+}
+const STAGE_NAMES={dates:T("定日期","Dates"),ideas:T("挑活动","Ideas"),schedule:T("排行程","Schedule"),review:T("定稿发布","Review"),trip:T("旅途中","On trip")};
+function stageName(k){return {dates:T("定日期","Dates"),ideas:T("挑活动","Ideas"),schedule:T("排行程","Schedule"),review:T("定稿发布","Review"),trip:T("旅途中","On trip")}[k];}
+function currentKey(stages){const c=stages.find(s=>s.st==="current"||s.st==="blocked");return c?c.k:(stages.find(s=>s.st!=="done"&&s.st!=="grey")||{}).k||"trip";}
+
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);}
+function setScenario(k){scenario=k;trip=make(k);view=null;hlItem=-1;render();}
+function switchRole(){role=1-role;render();}
+function openDrawer(tab){drawer=true;dtab=tab||0;render();document.getElementById("drawer").querySelector("button").focus();}
+function closeDrawer(){drawer=false;render();}
+function goto(k){view=k;hlItem=-1;render();window.scrollTo({top:0,behavior:"smooth"});}
+
+/* ---------- actions (simulated) ---------- */
+function act(a){
+  if(a==="reply"){trip.members[role?1:0].replied=true;trip.members[1].replied=true;toast(T("已提交可用日期（演示）","Availability submitted (demo)"));}
+  if(a==="choose"){trip.selected=["06/03","06/05"];trip.state="SCHEDULING";trip.history.unshift({t:T("刚刚","now"),x:T("选定了 06/03–06/05","Selected 06/03–06/05")});toast(T("已选定 06/03–06/05","Selected 06/03–06/05"));view="ideas";}
+  if(a==="vote"){const m=trip.members[role?1:0];m.voted=true;trip.proposals.forEach(p=>{p.votes[m.name]="int";p.int++;});toast(T("已投票（演示）","Vote cast (demo)"));}
+  if(a==="propose"){trip.proposals.push({name:T("哲学之道","Philosopher's Path"),cat:T("自然","Nature"),int:0,neu:0,ag:0,votes:{}});toast(T("已发起提案（演示）","Idea added (demo)"));}
+  if(a==="toSchedule"){trip.items=[{d:1,s:"09:00",e:"11:00",n:T("伏见稻荷大社","Fushimi Inari"),c:T("文化","Culture"),p:T("伏见区","Fushimi")}];trip.warnings=[];view="schedule";toast(T("已进入排行程","Now scheduling"));}
+  if(a==="fix"){trip.items[4].s="12:30";trip.items[4].e="13:30";trip.warnings=trip.warnings.filter(w=>w.lv!=="ERROR");hlItem=-1;toast(T("已把午餐移到 12:30，冲突解除","Lunch moved to 12:30; conflict cleared"));}
+  if(a==="submitReview"){trip.reviewReady=true;view="review";toast(T("已提交审核","Submitted for review"));}
+  if(a==="confirm"){trip.members[role?1:0].confirmed=true;toast(T("已确认当前版本","Confirmed current revision"));}
+  if(a==="publish"){trip.state="PUBLISHED";trip.history.unshift({t:T("刚刚","now"),x:T("发布了行程","Itinerary published")});view="trip";toast(T("行程已发布","Itinerary published"));}
+  if(a==="today"){toast(T("已定位到今日安排","Jumped to today"));}
+  if(a==="remind")toast(T("已提醒未回复成员（演示）","Reminder sent (demo)"));
+  if(a==="invite")toast(T("已生成一次性邀请链接（演示）","One-time invite generated (demo)"));
+  if(a==="cancel"){trip.state="CANCELLED";trip.cancelReason=T("组织者取消了旅行","Organiser cancelled the trip");view=null;toast(T("旅行已取消","Trip cancelled"));}
+  if(a==="reopen"){setScenario("review");toast(T("已重新打开（演示）","Reopened (demo)"));}
+  render();
+}
+function locate(i){view="schedule";hlItem=i;render();const el=document.getElementById("item-"+i);if(el)el.scrollIntoView({behavior:"smooth",block:"center"});}
+
+/* ---------- render pieces ---------- */
+function renderTop(){
+  const stateBadge={COLLECTING:T("收集日期","Collecting"),SCHEDULING:T("规划中","Planning"),PUBLISHED:T("已发布","Published"),ONGOING:T("旅途中","On trip"),COMPLETED:T("已完成","Completed"),CANCELLED:T("已取消","Cancelled")}[trip.state];
+  document.getElementById("topbar").innerHTML=
+    '<span class="brand">Trip<i>Sync</i></span>'+
+    '<span class="trip">'+esc(trip.title)+' · '+trip.window.join("–")+' · '+trip.zone+'</span>'+
+    '<span class="badge">'+stateBadge+'</span><span class="push"></span>'+
+    '<label class="sub" style="color:#b9d7e9">'+T("场景","Scenario")+'</label>'+
+    '<select aria-label="scenario" onchange="setScenario(this.value)">'+
+      [["collecting",T("收集日期中","Collecting dates")],["voting",T("投票中","Voting")],["conflict",T("排期有冲突","Schedule conflict")],["review",T("待发布","Ready to publish")],["published",T("已发布·旅途中","Published · on trip")],["fixed",T("FIXED 模式","Fixed dates")],["cancelled",T("已取消","Cancelled")]]
+      .map(o=>'<option value="'+o[0]+'"'+(scenario===o[0]?" selected":"")+'>'+o[1]+'</option>').join("")+'</select>'+
+    '<button onclick="switchRole()">'+(role?T("切换为组织者","View as organiser"):T("切换为成员","View as member"))+'</button>'+
+    '<button onclick="openDrawer(0)">'+T("成员与设置","Members & settings")+'</button>'+
+    '<button onclick="zh=!zh;render()">'+(zh?"English":"中文")+'</button>';
+  document.getElementById("ribbon").textContent=T("探索性原型 · 阶段主线交互 · 未修改已批准的 2.8 设计 · 离线模拟数据，刷新重置","Exploratory prototype · stage-mainline interaction · approved 2.8 design untouched · offline sample data, reload to reset");
+}
+function renderAxis(stages){
+  const cur=currentKey(stages);
+  document.getElementById("axis").innerHTML=stages.map((s,i)=>{
+    const active=(view||cur)===s.k;
+    const dot=s.st==="done"?"✓":s.st==="blocked"?"!":(i+1);
+    return '<button class="stage '+s.st+(active?" current":"")+'" role="tab" aria-selected="'+active+'" aria-current="'+(s.st==="current"||s.st==="blocked"?"step":"false")+'" onclick="goto(\''+s.k+'\')">'+
+      '<span class="dot">'+dot+'</span><span><span class="tt">'+stageName(s.k)+'</span><span class="ss">'+esc(s.sub)+'</span></span><span class="num">0'+(i+1)+'</span></button>';
+  }).join("");
+  const applicable=stages.filter(s=>s.st!=="grey");
+  const done=applicable.filter(s=>s.st==="done").length;
+  const pct=applicable.length?Math.round(done/applicable.length*100):0;
+  document.getElementById("axisbar").innerHTML='<div class="bar"><i style="width:'+pct+'%"></i></div><small>'+T("完成 ","Done ")+done+"/"+applicable.length+' · '+T("由真实数据推导","derived from data")+'</small>';
+}
+function gap(ic,text,btnHtml){return '<div class="gap"><span class="ic">'+ic+'</span><span style="flex:1">'+text+'</span>'+(btnHtml||"")+'</div>';}
+function more(btns){return '<div class="more row"><small>'+T("更多操作","More")+'</small>'+btns+'</div>';}
+
+function workDates(st){
+  const replied=trip.members.filter(m=>m.replied).length;
+  let h='<div class="card"><div class="taskhead"><div><h1>'+T("现在：选定旅行日期","Now: choose the trip dates")+'</h1><div class="why">'+T("这是弹性日期旅行。先收集大家的可用日期，系统按连续窗口算出推荐，再由组织者选定。","Flexible-date trip. Collect availability, the system scores continuous windows, then the organiser picks.")+'</div></div></div>';
+  h+='<h3 style="margin-top:14px">'+T("还差什么","What's missing")+'</h3>';
+  trip.members.filter(m=>!m.replied).forEach(m=>h+=gap("⏳",T(m.name+" 还没回复可用日期",m.name+" hasn't replied"),'<button onclick="openDrawer(0)">'+T("去提醒","Remind")+'</button>'));
+  if(replied<M)h+=gap("📊",T("已回复 "+replied+"/"+M+"，回复越多匹配越准",replied+"/"+M+" replied; more replies, better match"));
+  h+='</div>';
+  // heat grid
+  const days=["06/01","06/02","06/03","06/04","06/05","06/06","06/07"];
+  const gl={G:T("可","Yes"),Y:T("或","Maybe"),R:T("否","No"),N:"–"};
+  let grid='<div class="card"><h2>'+T("成员 × 日期 可用性","Member × date availability")+'</h2><div class="grid" style="grid-template-columns:90px repeat(7,1fr)">';
+  grid+='<div class="h"></div>'+days.map(d=>'<div class="h">'+d+'</div>').join("");
+  trip.members.forEach((m,i)=>{grid+='<div class="name">'+m.name+(m.organiser?" ★":"")+'</div>'+trip.grid[i].map(c=>'<div class="cell g'+c+'">'+gl[c]+'</div>').join("");});
+  grid+='</div><div class="legend"><span><i class="sw gG"></i>'+T("可用","Available")+'</span><span><i class="sw gY"></i>'+T("可能","Maybe")+'</span><span><i class="sw gR"></i>'+T("不可用","Unavailable")+'</span><span><i class="sw gN"></i>'+T("未回复","No reply")+'</span></div></div>';
+  h+=grid;
+  let wins='<div class="card"><h2>'+T("推荐窗口（连续 "+trip.days+" 天）","Suggested windows ("+trip.days+" continuous days)")+'</h2>';
+  trip.windows.forEach(w=>{const gb={PERFECT:"badge",FLEXIBLE:"badge",PARTIAL:"badge warn"}[w.g];
+    wins+='<div class="win"><b style="min-width:110px">'+w.r+'</b><div class="bar"><i style="width:'+w.s+'%"></i></div><span>'+w.s+'/100</span><span class="'+gb+'">'+w.g+'</span></div>';});
+  wins+='<p class="sub">'+T("得分 = (100×可用 + 50×可能) / 已回复人数","Score = (100×available + 50×maybe) / respondents")+'</p></div>';
+  h+=wins;
+  h+=more('<button onclick="act(\'remind\')">'+T("提醒未回复","Remind")+'</button><button onclick="openDrawer(3)">'+T("查看完整匹配","Full matches")+'</button>');
+  return h;
+}
+function workIdeas(){
+  const V=voters(trip),turn=V/M;
+  let h='<div class="card"><div class="taskhead"><div><h1>'+T("现在：挑选活动并投票","Now: propose ideas & vote")+'</h1><div class="why">'+T("日期已定（"+trip.selected.join("–")+"）。大家提案并实名投票，票数过半即可进入排行程。","Dates set ("+trip.selected.join("–")+"). Propose and vote openly; majority turnout unlocks scheduling.")+'</div></div></div>';
+  h+='<h3 style="margin-top:14px">'+T("还差什么","What's missing")+'</h3>';
+  if(trip.proposals.length===0)h+=gap("💡",T("还没有提案，先发起一个","No ideas yet — add the first one"));
+  trip.members.filter(m=>!m.voted).forEach(m=>h+=gap("🗳️",T(m.name+" 还没投票",m.name+" hasn't voted"),'<button onclick="openDrawer(0)">'+T("查看成员","Members")+'</button>'));
+  h+=gap("📈",T("投票率 "+V+"/"+M+(2*V<M?"（等待中 WAITING）":"（已过半）"),"Turnout "+V+"/"+M+(2*V<M?" (WAITING)":" (majority)")));
+  h+='</div>';
+  trip.proposals.forEach((p,idx)=>{
+    const Vp=p.int+p.neu+p.ag, score=Vp?Math.round((100*p.int+50*p.neu)/Vp):0;
+    const grade=2*Vp<M?T("等待投票","WAITING"):score>=80?T("强烈推荐","HIGH"):score>=60?T("推荐","RECOMMENDED"):score>=40?T("可选","OPTIONAL"):T("待讨论","DISCUSS");
+    const gc=2*Vp<M?"badge mute":score>=80?"badge":score>=60?"badge":"badge warn";
+    h+='<div class="prop"><div class="row"><b>'+esc(p.name)+'</b><span class="badge navy">'+p.cat+'</span><span class="push"></span><span class="'+gc+'">'+grade+'</span></div>'+
+      '<div class="row" style="margin-top:8px"><div class="bar" style="flex:1;max-width:260px"><i style="width:'+score+'%"></i></div><small>'+T("兴趣分 ","Score ")+score+' · '+Vp+'/'+M+'</small></div>'+
+      '<div class="chips">'+Object.entries(p.votes).map(([n,c])=>'<span class="chip '+c+'">'+n+' · '+({int:T("想去","Interested"),neu:T("无所谓","Neutral"),ag:T("不想去","Against")}[c])+'</span>').join("")+'</div>';
+    if(!published(trip))h+='<div class="votebtns">'+["int","neu","ag"].map(c=>'<button class="'+(p.votes[trip.members[role?1:0].name]===c?"sel":"")+'" onclick="voteFor('+idx+',\''+c+'\')">'+({int:T("想去","Interested"),neu:T("无所谓","Neutral"),ag:T("不想去","Against")}[c])+'</button>').join("")+'<button class="ghost" onclick="voteFor('+idx+',null)">'+T("撤票","Withdraw")+'</button></div>';
+    h+='</div>';
+  });
+  h+=more('<button class="go" onclick="act(\'propose\')">'+T("发起提案","New idea")+'</button><button onclick="openDrawer(3)">'+T("完整投票明细","All votes")+'</button>');
+  return h;
+}
+function voteFor(idx,c){
+  const me=trip.members[role?1:0].name,p=trip.proposals[idx],old=p.votes[me];
+  if(old){p[old==="int"?"int":old==="neu"?"neu":"ag"]--;delete p.votes[me];}
+  if(c){p.votes[me]=c;p[c==="int"?"int":c==="neu"?"neu":"ag"]++;trip.members[role?1:0].voted=true;}
+  else trip.members[role?1:0].voted=Object.values(p.votes).length>0&&trip.proposals.some(q=>q.votes[me]);
+  render();
+}
+function workSchedule(){
+  const err=errors(trip);
+  let h='<div class="card"><div class="taskhead"><div><h1>'+(err?T("现在：先修复强制冲突","Now: resolve blockers first"):T("现在：排定每日行程","Now: build the daily schedule"))+'</h1><div class="why">'+(err?T("有 ERROR 级冲突时不能提交审核或发布。先处理重叠，再完善交通与节奏。","ERROR-level conflicts block review and publish. Fix overlaps first, then refine transfers and pacing."):T("把高票活动排进每天，系统按三级校验提示冲突、风险与建议。","Place top-voted ideas into each day; three-level checks flag conflicts, risks and suggestions."))+'</div></div></div>';
+  h+='<h3 style="margin-top:14px">'+T("还差什么","What's missing")+'</h3>';
+  trip.warnings.forEach(w=>{const ic={ERROR:"⛔",WARNING:"⚠️",SUGGESTION:"💡"}[w.lv];
+    h+=gap(ic,'<span class="badge '+({ERROR:"err",WARNING:"warn",SUGGESTION:"info"}[w.lv])+'">'+w.lv+'</span> '+esc(w.x),w.item!=null?'<button onclick="locate('+w.item+')">'+T("定位","Locate")+'</button>':"");});
+  if(!trip.warnings.length)h+=gap("✅",T("暂无冲突，可提交审核","No conflicts; ready for review"));
+  h+='</div>';
+  // day timeline
+  const days=[1,2,3];
+  h+='<div class="card"><div class="daytabs">'+days.map(d=>'<button class="'+(d===1?"go":"")+'" onclick="toast(T(\'演示：切换第 '+d+' 天\',\'Demo: day '+d+'\'))">'+T("第 "+d+" 天","Day "+d)+'</button>').join("")+'<span class="push"></span><small>'+T("列表视图 · 地图即将上线","List view · map coming soon")+'</small></div>';
+  trip.items.filter(it=>it.d===1).forEach((it,i)=>{
+    h+='<div class="event'+(hlItem===trip.items.indexOf(it)?" hl":"")+'" id="item-'+trip.items.indexOf(it)+'"><time>'+it.s+'–'+it.e+'</time><div class="body"><b>'+esc(it.n)+'</b><br><small>'+it.c+' · '+it.p+'</small></div></div>';
+    if(i===0)h+='<div class="transfer">↳ '+T("交通估算：同城约 30 分钟","Transfer: ~30 min within city")+'</div>';
+  });
+  h+='</div>';
+  if(err)h+=more('<button class="go" onclick="act(\'fix\')">'+T("把午餐移到 12:30（演示修复）","Move lunch to 12:30 (demo fix)")+'</button><button onclick="openDrawer(3)">'+T("全部行程项","All items")+'</button>');
+  else h+=more('<button onclick="toast(T(\'演示：添加行程项\',\'Demo: add item\'))">'+T("添加行程项","Add item")+'</button><button onclick="openDrawer(3)">'+T("全部行程项","All items")+'</button>');
+  return h;
+}
+function workReview(){
+  const c=confirmed(trip),err=errors(trip),warn=trip.warnings.filter(w=>w.lv==="WARNING").length;
+  let h='<div class="card"><div class="taskhead"><div><h1>'+T("现在：确认并发布","Now: confirm & publish")+'</h1><div class="why">'+T("无强制冲突即可发布。成员确认当前版本，组织者发布；不要求全员一致，但新意见需重新确认。","No blockers means publishable. Members confirm the revision, the organiser publishes; unanimity isn't required, new opinions need re-confirmation.")+'</div></div></div>';
+  h+='<div class="checks"><div class="check"><div class="n" style="color:'+(err?"var(--err)":"var(--ok)")+'">'+err+'</div><small>'+T("强制冲突","Blockers")+'</small></div><div class="check"><div class="n" style="color:var(--warn)">'+warn+'</div><small>'+T("风险提醒","Warnings")+'</small></div><div class="check"><div class="n" style="color:var(--teal)">'+c+'/'+M+'</div><small>'+T("已确认","Confirmed")+'</small></div></div>';
+  h+='<h3>'+T("还差什么","What's missing")+'</h3>';
+  trip.members.filter(m=>!m.confirmed).forEach(m=>h+=gap("✍️",T(m.name+" 尚未确认当前版本",m.name+" hasn't confirmed")));
+  if(warn)h+=gap("⚠️",T("有 "+warn+" 条风险提醒，发布前请知悉",warn+" warning(s) to acknowledge"),'<button onclick="goto(\'schedule\')">'+T("查看","View")+'</button>');
+  h+='</div>';
+  if(trip.fb&&trip.fb.length){h+='<div class="card"><h2>'+T("成员意见","Member feedback")+'</h2>'+trip.fb.map(f=>'<div class="fb"><span class="badge warn">'+f.dec+'</span><div><b>'+f.who+'</b><br><small>'+esc(f.why)+'</small></div></div>').join("")+'</div>';}
+  h+=more(role?'<button onclick="openDrawer(3)">'+T("完整清单","Full checklist")+'</button>':'<button onclick="openDrawer(3)">'+T("完整清单","Full checklist")+'</button><button onclick="act(\'reopen\')">'+T("重新编辑","Reopen")+'</button>');
+  return h;
+}
+function workTrip(){
+  const today=trip.today||1;
+  let h='<div class="card"><div class="taskhead"><div><h1>'+T("旅途中：今天做什么","On trip: what's today")+'</h1><div class="why">'+T("行程已发布。主线切换为「旅途中」，按天查看安排与交通估算。","Published. The mainline switches to On Trip, showing each day's plan and transfers.")+'</div></div></div></div>';
+  [today,today+1].filter(d=>d<=3).forEach((d,di)=>{
+    h+='<div class="card"><h2>'+(di===0?T("今天 · 第 "+d+" 天","Today · Day "+d):T("明天 · 第 "+d+" 天","Tomorrow · Day "+d))+'</h2>';
+    trip.items.filter(it=>it.d===d).forEach(it=>h+='<div class="event"><time>'+it.s+'–'+it.e+'</time><div class="body"><b>'+esc(it.n)+'</b><br><small>'+it.c+' · '+it.p+'</small></div></div>');
+    h+='</div>';
+  });
+  h+=more('<button onclick="openDrawer(2)">'+T("变更历史","History")+'</button><button onclick="openDrawer(3)">'+T("完整行程","Full itinerary")+'</button>');
+  return h;
+}
+function workCancelled(){
+  return '<div class="card"><h1>'+T("旅行已取消","Trip cancelled")+'</h1><p>'+esc(trip.cancelReason||"")+'</p><p class="sub">'+T("主线已置灰。可重新打开，或联系组织者。","Mainline greyed out. Reopen, or contact the organiser.")+'</p>'+more('<button class="go" onclick="act(\'reopen\')">'+T("重新打开（演示）","Reopen (demo)")+'</button><button onclick="toast(T(\'演示：联系组织者\',\'Demo: contact organiser\'))">'+T("联系组织者","Contact organiser")+'</button>')+'</div>';
+}
+function workDone(k){
+  const sum={dates:T("日期已选定 "+(trip.selected?trip.selected.join("–"):""),"Dates selected "+(trip.selected?trip.selected.join("–"):"")),
+    ideas:T("活动与投票已完成","Ideas & voting complete"),schedule:T("行程已排定，无强制冲突","Schedule built, no blockers"),
+    review:T("行程已发布","Itinerary published"),trip:T("旅程已结束","Trip ended")}[k];
+  return '<div class="card"><span class="badge">'+T("已完成","Done")+'</span><h1 style="margin-top:8px">'+stageName(k)+'</h1><p>'+sum+'</p><p class="sub">'+T("这是结果摘要。点下方回看原始明细。","Result summary. Open the full detail below.")+'</p>'+more('<button onclick="openDrawer(3)">'+T("回看明细","Review detail")+'</button><button onclick="goto(currentKey(derive(trip)))">'+T("回到当前步骤","Back to current step")+'</button>')+'</div>';
+}
+
+function renderWork(stages){
+  const cur=currentKey(stages), k=view||cur, st=stages.find(s=>s.k===k);
+  let h;
+  if(trip.state==="CANCELLED")h=workCancelled();
+  else if(st&&st.st==="done"&&k!==cur)h=workDone(k);
+  else h={dates:workDates,ideas:workIdeas,schedule:workSchedule,review:workReview,trip:workTrip}[k](st);
+  document.getElementById("work").innerHTML=h;
+}
+function renderAssist(stages){
+  const el=document.getElementById("assist");
+  if(!assist){el.innerHTML="";return;}
+  const cur=currentKey(stages),k=view||cur;
+  const tip={
+    dates:T("为什么推荐 06/03–06/05：连续 3 天里可用最多、可能次之，得分 90。Chen 与 Dee 回复后会更准。","Why 06/03–06/05: most available across 3 continuous days, score 90. More replies from Chen & Dee sharpen it."),
+    ideas:T("按当前票数，伏见稻荷大社领先。建议优先排入；提醒未投票成员可提高代表性。","Fushimi Inari leads on votes. Schedule it first; nudging non-voters improves representativeness."),
+    schedule:T("我可以按「第二天排松一点」生成草案：预览 → 你确认 → 才写入。当前为占位演示。","I can draft a lighter day 2: preview → you confirm → then write. Placeholder demo for now."),
+    review:T("发布前检查：强制冲突 0、风险已知悉、确认进度。不要求全员一致。","Pre-publish checks: 0 blockers, warnings acknowledged, confirmation progress. Unanimity optional."),
+    trip:T("今日岚山竹林 09:30 开始，市区交通约 30 分钟，建议 08:45 出发。","Today: Arashiyama 09:30; ~30 min transfer, leave around 08:45.")
+  }[k];
+  el.innerHTML='<div class="card"><div class="row"><h2 style="margin:0">✦ '+T("规划助手","Planning assistant")+'</h2><span class="push"></span><button class="ghost" onclick="assist=false;render()">'+T("收起","Hide")+'</button></div>'+
+    '<p class="sub">'+T("随阶段变化 · M08 接入前为占位","Changes per stage · placeholder until M08")+'</p>'+
+    '<div class="card" style="background:#f4f8f7;box-shadow:none;margin:10px 0"><small>'+tip+'</small></div>'+
+    '<textarea disabled placeholder="'+T("例如：第二天排松一点（即将上线）","e.g. lighten day 2 (coming soon)")+'" aria-label="assistant input"></textarea>'+
+    '<div class="row" style="margin-top:8px"><span class="badge mute">'+T("即将上线","Coming soon")+'</span><span class="push"></span><button disabled class="go">'+T("发送","Send")+'</button></div></div>';
+}
+function renderFab(stages){
+  const el=document.getElementById("fab");
+  if(drawer||trip.state==="CANCELLED"){el.innerHTML=trip.state==="CANCELLED"&&!drawer?'<span class="label">'+T("已取消","Cancelled")+'</span><button disabled>'+T("不可操作","Unavailable")+'</button>':"";return;}
+  const cur=currentKey(stages),k=view||cur,st=stages.find(s=>s.k===k);
+  const isOrg=role===0;
+  let label=stageName(k),text="",cls="go",reason="",fn="",dis=false;
+  if(st&&st.st==="done"&&k!==cur){text=T("回到当前步骤","Back to current step");fn="goto(currentKey(derive(trip)))";}
+  else if(k==="dates"){ if(isOrg){text=T("选定 06/03–06/05","Select 06/03–06/05");fn="act('choose')";} else {text=T("提交我的可用日期","Submit my availability");fn="act('reply')";} }
+  else if(k==="ideas"){
+    if(trip.proposals.length===0){text=T("发起第一个提案","Add the first idea");fn="act('propose')";}
+    else if(2*voters(trip)<M){ if(isOrg){text=T("等待投票 "+voters(trip)+"/"+M,"Waiting for votes "+voters(trip)+"/"+M);dis=true;reason=T("投票率未过半，暂不能进入排行程","Turnout below majority; scheduling locked");} else {text=T("投我一票","Cast my vote");fn="act('vote')";} }
+    else {text=isOrg?T("进入排行程","Start scheduling"):T("查看行程","View schedule");fn=isOrg?"act('toSchedule')":"goto('schedule')";}
+  }
+  else if(k==="schedule"){ if(errors(trip)>0){text=T("先修冲突","Fix conflicts first");cls="go block";fn="locate(4)";reason=T("存在 ERROR 级重叠","ERROR-level overlap present");} else if(!trip.reviewReady){text=T("提交审核","Submit for review");fn="act('submitReview')";} else {text=T("去确认发布","Go confirm & publish");fn="goto('review')";} }
+  else if(k==="review"){ if(isOrg){text=T("发布行程","Publish itinerary");fn="act('publish')";} else {const me=trip.members[1];text=me.confirmed?T("已确认 ✓","Confirmed ✓"):T("确认当前版本","Confirm current revision");fn="act('confirm')";dis=me.confirmed;} }
+  else if(k==="trip"){text=T("查看今日安排","View today's plan");fn="act('today')";}
+  el.innerHTML='<span class="label">'+T("当前阶段 · ","Stage · ")+label+'</span>'+
+    (reason?'<span class="reason">'+reason+'</span>':"")+
+    '<button class="'+cls+'" '+(dis?"disabled ":"")+'onclick="'+fn+'">'+text+'</button>';
+}
+function renderDrawer(){
+  const d=document.getElementById("drawer"),ov=document.getElementById("overlay");
+  ov.style.display=drawer?"block":"none";
+  d.classList.toggle("open",drawer);
+  if(!drawer){d.innerHTML="";return;}
+  const tabs=[T("成员与邀请","Members"),T("旅行设置","Settings"),T("变更历史","History"),T("完整列表","Full lists")];
+  let body="";
+  if(dtab===0){
+    body='<h3>'+T("成员名册","Roster")+'</h3>'+trip.members.map(m=>'<div class="member"><b style="flex:1">'+m.name+(m.organiser?" ★ "+T("组织者","Organiser"):"")+'</b>'+
+      (m.replied?'<span class="badge">'+T("已回复","Replied")+'</span>':'<span class="badge mute">'+T("未回复","No reply")+'</span>')+
+      (m.voted?'<span class="badge">'+T("已投票","Voted")+'</span>':"")+
+      (m.confirmed?'<span class="badge">'+T("已确认","Confirmed")+'</span>':"")+
+      (m.organiser?"":'<button class="ghost" onclick="toast(T(\'演示：移除/限制\',\'Demo: remove/block\'))">'+T("管理","Manage")+'</button>')+'</div>').join("")+
+      '<h3 style="margin-top:16px">'+T("邀请","Invite")+'</h3><div class="invite">https://tripsync.app/join/••••••••</div><div class="row" style="margin-top:8px"><button class="go" onclick="act(\'invite\')">'+T("生成一次性邀请","Generate one-time invite")+'</button><button onclick="toast(T(\'演示：重置邀请\',\'Demo: rotate\'))">'+T("重置","Rotate")+'</button></div>'+
+      '<div class="row" style="margin-top:10px"><button onclick="toast(T(\'演示：转让组织者\',\'Demo: transfer\'))">'+T("转让组织者","Transfer organiser")+'</button></div>';
+  }
+  if(dtab===1){
+    body='<h3>'+T("旅行设置","Trip settings")+'</h3><p>'+T("城市","Cities")+'：'+T("京都","Kyoto")+' · '+T("时区","Zone")+'：'+trip.zone+'</p><p>'+T("日期模式","Mode")+'：'+trip.mode+(trip.selected?' · '+trip.selected.join("–"):"")+'</p>'+
+      '<div class="row"><button onclick="toast(T(\'演示：整体平移日期\',\'Demo: shift dates\'))">'+T("整体平移日期","Shift dates")+'</button><button onclick="toast(T(\'演示：编辑城市/时区\',\'Demo: edit cities\'))">'+T("编辑城市与时区","Edit cities & zone")+'</button></div>'+
+      '<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><button style="color:var(--err);border-color:var(--err)" onclick="act(\'cancel\')">'+T("取消旅行","Cancel trip")+'</button>';
+  }
+  if(dtab===2){
+    body='<h3>'+T("变更历史","Change history")+'</h3>'+trip.history.map(x=>'<div class="hist"><small>'+x.t+'</small><br>'+esc(x.x)+'</div>').join("");
+  }
+  if(dtab===3){
+    body='<h3>'+T("全部提案与投票","All ideas & votes")+'</h3>'+(trip.proposals.length?trip.proposals.map(p=>'<div class="hist"><b>'+esc(p.name)+'</b> · '+p.cat+'<br><small>'+Object.entries(p.votes).map(([n,c])=>n+":"+c).join(" · ")+'</small></div>').join(""):'<p class="sub">'+T("暂无","None")+'</p>')+
+      '<h3 style="margin-top:14px">'+T("全部行程项","All itinerary items")+'</h3>'+(trip.items.length?trip.items.map(it=>'<div class="hist">'+T("第"+it.d+"天","Day "+it.d)+' '+it.s+'–'+it.e+' · <b>'+esc(it.n)+'</b></div>').join(""):'<p class="sub">'+T("暂无","None")+'</p>');
+  }
+  d.innerHTML='<div class="dhead"><b style="flex:1">'+T("成员与设置","Members & settings")+'</b><button onclick="closeDrawer()" aria-label="close">✕</button></div>'+
+    '<div class="dtabs">'+tabs.map((t,i)=>'<button class="'+(dtab===i?"sel":"")+'" onclick="dtab='+i+';render()">'+t+'</button>').join("")+'</div>'+
+    '<div class="dbody">'+body+'</div>';
+}
+function render(){
+  document.documentElement.lang=zh?"zh-CN":"en";
+  const stages=derive(trip);
+  renderTop();renderAxis(stages);renderWork(stages);renderAssist(stages);renderFab(stages);renderDrawer();
+  document.getElementById("foot").textContent=T("离线交互原型 · 无真实请求 · 阶段状态由模拟数据推导 · 刷新重置 · 不属于已批准的 2.8 设计文档","Offline interactive prototype · no live requests · stage states derived from sample data · reload to reset · not part of the approved 2.8 design docs");
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer)closeDrawer();});
+render();
+</script>
+</html>

@@ -1,0 +1,695 @@
+/* Application shell: global rail, layouts, drawer, modal, command palette, auth and admin. */
+
+/* ---------- three column shell ---------- */
+/* The third column is `auto`: a screen that renders no context panel simply leaves it empty. */
+.ts-app {
+  display: grid;
+  grid-template-columns: var(--ts-rail) minmax(0, 1fr) auto;
+  min-height: 100vh;
+}
+
+.ts-app.norail {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* ---------- global rail ---------- */
+.ts-rail {
+  background: var(--ts-navy);
+  color: var(--ts-navy-ink);
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+}
+
+.ts-rail .brand {
+  font-size: 19px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.5px;
+  padding: 2px 6px 10px;
+}
+
+.ts-rail .brand i {
+  color: #5fd0c4;
+  font-style: normal;
+}
+
+.ts-rail .grp {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ts-navy-muted);
+  padding: 10px 6px 4px;
+}
+
+.ts-rail button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  color: var(--ts-navy-ink);
+  border-radius: var(--ts-r-sm);
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.ts-rail button:hover:not(:disabled) {
+  background: var(--ts-navy-2);
+}
+
+.ts-rail button.on {
+  background: var(--ts-navy-3);
+  color: #fff;
+  font-weight: 600;
+}
+
+.ts-rail button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ts-rail .ic {
+  flex: 0 0 18px;
+  text-align: center;
+  opacity: 0.85;
+}
+
+.ts-rail .cnt {
+  margin-left: auto;
+  font-size: 11.5px;
+  background: #0d3b36;
+  color: #8fe6dc;
+  border-radius: 20px;
+  padding: 1px 7px;
+  font-weight: 600;
+}
+
+.ts-rail .cnt.err {
+  background: #4a1a16;
+  color: #f3a49c;
+}
+
+.ts-rail .tripname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-rail .foot {
+  margin-top: auto;
+  border-top: 1px solid #23485f;
+  padding-top: 10px;
+  display: grid;
+  gap: 4px;
+}
+
+.ts-rail .me {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+}
+
+.ts-rail .av {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #2f627c;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex: 0 0 28px;
+}
+
+.ts-rail .pending {
+  font-size: 11px;
+  color: var(--ts-navy-muted);
+  padding: 2px 8px;
+}
+
+/* ---------- narrow screens: the rail becomes a top bar ---------- */
+.ts-topbar {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--ts-navy);
+  color: var(--ts-navy-ink);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.ts-topbar .brand {
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.ts-topbar .brand i {
+  color: #5fd0c4;
+  font-style: normal;
+}
+
+/* ---------- main column ---------- */
+.ts-main {
+  min-width: 0;
+  padding: 18px 22px 80px;
+}
+
+.ts-main.center {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.ts-main.flush {
+  padding: 0;
+}
+
+/* ---------- right context panel ---------- */
+.ts-rpanel {
+  background: var(--ts-card);
+  border-left: 1px solid var(--ts-line);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: var(--ts-rpanel);
+  min-width: 280px;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ts-rpanel.resizing {
+  user-select: none;
+}
+
+.ts-rpanel-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 6;
+  touch-action: none;
+}
+
+.ts-rpanel-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.ts-rpanel-resizer:hover::after,
+.ts-rpanel.resizing .ts-rpanel-resizer::after {
+  background: var(--ts-teal);
+}
+
+.ts-rpanel .tabs {
+  display: flex;
+  border-bottom: 1px solid var(--ts-line);
+}
+
+.ts-rpanel .tabs button {
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 11px 8px;
+  font-size: 13px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  color: var(--ts-ink);
+}
+
+.ts-rpanel .tabs button.on {
+  border-bottom-color: var(--ts-teal);
+  font-weight: 600;
+  color: var(--ts-teal);
+}
+
+.ts-rpanel .body {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 14px;
+}
+
+.ts-rpanel-fab {
+  display: none;
+}
+
+/* ---------- overlay: drawer, modal, palette, toast ---------- */
+.ts-veil {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 26, 36, 0.45);
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.ts-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(480px, 94vw);
+  background: var(--ts-card);
+  border-left: 1px solid var(--ts-line);
+  z-index: 61;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--ts-shadow);
+}
+
+.ts-drawer .h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--ts-line);
+}
+
+.ts-drawer .tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ts-line);
+  flex-wrap: wrap;
+}
+
+.ts-drawer .tabs button {
+  font-size: 12.5px;
+  padding: 5px 10px;
+  border: 1px solid var(--ts-line);
+  border-radius: 8px;
+  background: var(--ts-card);
+  cursor: pointer;
+}
+
+.ts-drawer .tabs button.on {
+  background: var(--ts-teal);
+  color: #fff;
+  border-color: var(--ts-teal);
+}
+
+.ts-drawer .b {
+  flex: 1;
+  overflow: auto;
+  padding: 14px;
+}
+
+.ts-modal {
+  background: var(--ts-card);
+  border: 1px solid var(--ts-line);
+  border-radius: 14px;
+  width: min(560px, 94vw);
+  max-height: 86vh;
+  overflow: auto;
+  padding: 18px 20px;
+  box-shadow: var(--ts-shadow);
+}
+
+.ts-pal {
+  background: var(--ts-card);
+  border: 1px solid var(--ts-line);
+  border-radius: 14px;
+  width: min(560px, 94vw);
+  overflow: hidden;
+  box-shadow: var(--ts-shadow);
+  align-self: start;
+  margin-top: 9vh;
+}
+
+.ts-pal input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--ts-line);
+  padding: 13px 15px;
+  font-size: 15px;
+  background: none;
+  color: var(--ts-ink);
+}
+
+.ts-pal .list {
+  max-height: 340px;
+  overflow: auto;
+  padding: 6px;
+}
+
+.ts-pal .it {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  color: var(--ts-ink);
+}
+
+.ts-pal .it.on,
+.ts-pal .it:hover {
+  background: var(--ts-teal-soft);
+}
+
+.ts-pal .k {
+  font-size: 11px;
+  color: var(--ts-faint);
+  border: 1px solid var(--ts-line);
+  border-radius: 5px;
+  padding: 0 5px;
+  margin-left: auto;
+}
+
+.ts-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  background: var(--ts-navy);
+  color: #fff;
+  border-radius: 10px;
+  padding: 9px 15px;
+  font-size: 13px;
+  z-index: 80;
+  box-shadow: var(--ts-shadow);
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  max-width: 92vw;
+}
+
+/* ---------- auth ---------- */
+.ts-auth {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 26px;
+  background: linear-gradient(180deg, var(--ts-navy) 0 38%, var(--ts-bg) 38% 100%);
+}
+
+.ts-auth .box {
+  width: min(430px, 94vw);
+}
+
+.ts-auth .brand {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  text-align: center;
+  margin-bottom: 4px;
+  color: #fff;
+}
+
+.ts-auth .brand i {
+  color: #5fd0c4;
+  font-style: normal;
+}
+
+.ts-auth .tag {
+  text-align: center;
+  color: var(--ts-navy-ink);
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.ts-tabs2 {
+  display: flex;
+  gap: 4px;
+  background: var(--ts-line-2);
+  padding: 4px;
+  border-radius: 11px;
+  margin-bottom: 14px;
+}
+
+.ts-tabs2 button {
+  flex: 1;
+  border: 0;
+  background: none;
+  border-radius: 8px;
+  padding: 7px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--ts-ink);
+}
+
+.ts-tabs2 button.on {
+  background: var(--ts-card);
+  font-weight: 600;
+  box-shadow: var(--ts-shadow);
+}
+
+.ts-codein {
+  display: flex;
+  gap: 7px;
+}
+
+.ts-codein input {
+  letter-spacing: 0.4em;
+  text-align: center;
+  font-weight: 700;
+}
+
+/* ---------- trip list ---------- */
+.ts-grp-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 8px;
+  font-size: 13px;
+  color: var(--ts-muted);
+}
+
+.ts-tl {
+  display: grid;
+  gap: 8px;
+}
+
+.ts-tl .row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--ts-line);
+  border-radius: 11px;
+  background: var(--ts-card);
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+}
+
+.ts-tl .row:hover {
+  border-color: var(--ts-teal);
+}
+
+.ts-trip-cover {
+  flex: 0 0 92px;
+  width: 92px;
+  height: 58px;
+  border-radius: 9px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--ts-line-2);
+  color: var(--ts-muted);
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.ts-trip-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ts-trip-cover.empty {
+  background: linear-gradient(135deg, var(--ts-teal) 0%, #2f8780 55%, var(--ts-amber) 130%);
+  color: #fff;
+}
+
+.ts-wiz {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.ts-wiz span {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--ts-line);
+}
+
+.ts-wiz span.on {
+  background: var(--ts-teal);
+}
+
+/* ---------- admin ---------- */
+.ts-admin {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.ts-admin .side {
+  background: var(--ts-navy);
+  color: var(--ts-navy-ink);
+  padding: 14px 10px;
+}
+
+.ts-admin .side button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: var(--ts-navy-ink);
+  padding: 8px 10px;
+  border-radius: var(--ts-r-sm);
+  cursor: pointer;
+}
+
+.ts-admin .side button.on {
+  background: var(--ts-navy-3);
+  color: #fff;
+  font-weight: 600;
+}
+
+.ts-admin .side button:hover {
+  background: var(--ts-navy-2);
+}
+
+.ts-admin .main {
+  padding: 20px 24px;
+  min-width: 0;
+}
+
+.ts-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ts-metric {
+  background: var(--ts-card);
+  border: 1px solid var(--ts-line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.ts-metric b {
+  font-size: 22px;
+  display: block;
+  letter-spacing: -0.5px;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1180px) {
+  .ts-app {
+    grid-template-columns: var(--ts-rail) minmax(0, 1fr);
+  }
+
+  .ts-app.norail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The right panel becomes an overlay instead of disappearing. */
+  .ts-rpanel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(360px, 92vw);
+    z-index: 55;
+    box-shadow: var(--ts-shadow);
+  }
+
+  .ts-rpanel-fab {
+    display: inline-flex;
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 54;
+    align-items: center;
+    gap: 6px;
+    background: var(--ts-teal);
+    color: #fff;
+    border: 0;
+    border-radius: 22px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--ts-shadow);
+  }
+}
+
+@media (max-width: 860px) {
+  .ts-app,
+  .ts-app.norail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ts-rail {
+    display: none;
+  }
+
+  /* The rail opens as an overlay from the top bar. */
+  .ts-rail.open {
+    display: flex;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(264px, 86vw);
+    z-index: 70;
+    box-shadow: var(--ts-shadow);
+  }
+
+  .ts-topbar {
+    display: flex;
+  }
+
+  .ts-main {
+    padding: 14px 14px 90px;
+  }
+
+  .ts-admin {
+    grid-template-columns: 1fr;
+  }
+
+  .ts-admin .side {
+    display: flex;
+    gap: 6px;
+    overflow: auto;
+  }
+
+  .ts-admin .side button {
+    white-space: nowrap;
+    width: auto;
+  }
+}

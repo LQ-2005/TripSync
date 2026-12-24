@@ -1,0 +1,132 @@
+/* Design tokens. The palette is the one approved in docs/design/prototype.html
+   (teal #006c65, navy #122f45, amber focus ring); Element Plus variables are
+   overridden here so that one file controls the whole theme. */
+
+:root {
+  /* brand */
+  --ts-teal: #006c65;
+  --ts-teal-d: #09564e;
+  --ts-teal-soft: #e0f4ed;
+  --ts-teal-ink: #106452;
+  --ts-teal-line: #bfe3d9;
+  --ts-navy: #122f45;
+  --ts-navy-2: #1d4560;
+  --ts-navy-3: #2b5b78;
+  --ts-navy-ink: #dbe9f3;
+  --ts-navy-muted: #7fa2b8;
+  --ts-amber: #e9a23b;
+  --ts-amber-soft: #fff4dd;
+  --ts-amber-ink: #754b12;
+
+  /* surfaces and text */
+  --ts-bg: #f3f6f6;
+  --ts-card: #ffffff;
+  --ts-ink: #16293a;
+  --ts-muted: #5a7083;
+  --ts-faint: #8a9aa8;
+  --ts-line: #dde5ea;
+  --ts-line-2: #eef2f5;
+
+  /* semantic */
+  --ts-err: #b3261e;
+  --ts-err-soft: #fbe9e7;
+  --ts-warn: #a96400;
+  --ts-warn-soft: #fdf3e0;
+  --ts-info: #2f5fd0;
+  --ts-info-soft: #e8eefc;
+  --ts-ok: #1e7d46;
+  --ts-ok-soft: #d9efe4;
+  --ts-maybe: #fdf0d8;
+  --ts-no: #f6dede;
+
+  /* shape */
+  --ts-r: 12px;
+  --ts-r-sm: 9px;
+  --ts-shadow: 0 1px 2px rgba(18, 47, 69, 0.06), 0 6px 22px rgba(18, 47, 69, 0.08);
+  --ts-rail: 236px;
+  --ts-rpanel: 344px;
+  --ts-topbar: 0px;
+
+  /* Element Plus */
+  --el-color-primary: #006c65;
+  --el-color-primary-light-3: #2f8a84;
+  --el-color-primary-light-5: #5aa7a2;
+  --el-color-primary-light-7: #9fcac7;
+  --el-color-primary-light-8: #c1dddb;
+  --el-color-primary-light-9: #e0f4ed;
+  --el-color-primary-dark-2: #09564e;
+  --el-color-success: #1e7d46;
+  --el-color-warning: #a96400;
+  --el-color-danger: #b3261e;
+  --el-color-error: #b3261e;
+  --el-color-info: #5a7083;
+  --el-bg-color: #ffffff;
+  --el-bg-color-overlay: #ffffff;
+  --el-text-color-primary: #16293a;
+  --el-text-color-regular: #16293a;
+  --el-text-color-secondary: #5a7083;
+  --el-text-color-placeholder: #8a9aa8;
+  --el-border-color: #dde5ea;
+  --el-border-color-light: #e6edf1;
+  --el-border-color-lighter: #eef2f5;
+  --el-border-radius-base: 9px;
+  --el-font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --el-font-size-base: 14px;
+}
+
+html.dark {
+  --ts-teal: #3fb8ad;
+  --ts-teal-d: #2c9a90;
+  --ts-teal-soft: #123430;
+  --ts-teal-ink: #8fe6dc;
+  --ts-teal-line: #1c4f49;
+  --ts-navy: #0c1c27;
+  --ts-navy-2: #15293a;
+  --ts-navy-3: #1d3a50;
+  --ts-navy-ink: #dbe9f3;
+  --ts-navy-muted: #7fa2b8;
+  --ts-amber-soft: #3a2c12;
+  --ts-amber-ink: #f0c987;
+
+  --ts-bg: #0e1820;
+  --ts-card: #15232e;
+  --ts-ink: #e6eef4;
+  --ts-muted: #9db0bf;
+  --ts-faint: #6f8494;
+  --ts-line: #243846;
+  --ts-line-2: #1c2d39;
+
+  --ts-err: #f0857c;
+  --ts-err-soft: #3a1a17;
+  --ts-warn: #e8a94e;
+  --ts-warn-soft: #382a12;
+  --ts-info: #7ea6f0;
+  --ts-info-soft: #16233c;
+  --ts-ok: #5fcf93;
+  --ts-ok-soft: #12301f;
+  --ts-maybe: #3a2f14;
+  --ts-no: #3a1b1b;
+  --ts-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 26px rgba(0, 0, 0, 0.35);
+
+  --el-color-primary: #3fb8ad;
+  --el-color-primary-light-3: #2c9a90;
+  --el-color-primary-light-5: #237a72;
+  --el-color-primary-light-7: #1b5c56;
+  --el-color-primary-light-8: #174d48;
+  --el-color-primary-light-9: #123430;
+  --el-color-primary-dark-2: #5fcfc4;
+  --el-color-success: #5fcf93;
+  --el-color-warning: #e8a94e;
+  --el-color-danger: #f0857c;
+  --el-color-error: #f0857c;
+  --el-color-info: #9db0bf;
+  --el-bg-color: #15232e;
+  --el-bg-color-overlay: #15232e;
+  --el-text-color-primary: #e6eef4;
+  --el-text-color-regular: #e6eef4;
+  --el-text-color-secondary: #9db0bf;
+  --el-text-color-placeholder: #6f8494;
+  --el-border-color: #243846;
+  --el-border-color-light: #1f3240;
+  --el-border-color-lighter: #1c2d39;
+}

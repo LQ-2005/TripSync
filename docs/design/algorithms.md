@@ -16,7 +16,7 @@ rank  = perfect → flexible → partial → unavailable
 sort  = rank ASC, exact score DESC, start ASC
 ~~~
 
-No replies means no recommendation. Block universal unavailability. Require a second confirmation for a partial match or missing replies. For a shorter suggestion, scan the longest run of days on which nobody is unavailable. Offer a feasible shorter duration or a wider window. Never change dates automatically. Complexity O(RN + N log N), space O(RN). In AC-07 the first window is 3–5 June with 3 available and 2 negotiable, scoring 80.
+No replies means no recommendation. Block universal unavailability. Require a second confirmation for a partial match or missing replies. For a shorter suggestion, scan the longest run of days on which nobody is unavailable and return the best shorter window with its duration under the same score and sort order, so the organiser can adopt it directly; still suggest a wider window when no window works. Never change dates automatically. Complexity O(RN + N log N), space O(RN). In AC-07 the first window is 3–5 June with 3 available and 2 negotiable, scoring 80.
 
 ## A2 · Vote score and participation
 

@@ -14,7 +14,7 @@ The project representative accepted the detailed design and all six recommendati
 | 2.2 | [Architecture](system-architecture.md) · [Matrix](architecture-review.md) | AR-01 to AR-09 cover access, planning, availability, time and concurrent changes. |
 | 2.3 | [Components](components.md) | 12 modules cover all 75 case IDs. Each case has one primary module. |
 | 2.4 | [Data model](database.md) · [DDL](schema.sql) | 25 tables. Destination retirement preserves old references. Code issuance and invalidation support resend limits. |
-| 2.5 | [REST catalogue](api.md) · [OpenAPI](openapi.json) | 82 operations and 67 schemas. Request checks remain on the server. |
+| 2.5 | [REST catalogue](api.md) · [OpenAPI](openapi.json) | 84 operations and 69 schemas after the direct invitation additions. Request checks remain on the server. |
 | 2.6 | [Algorithms](algorithms.md) | Five algorithms share criteria for manual, AI and Java-generated changes. |
 | 2.7 | [Agent](agent.md) | Read-only tools, bounded generation, explicit preview and confirmation. |
 | 2.8 | [Screens](interface.md) · [Prototype](prototype.html) | The earlier offline walkthrough used synthetic data. Production integration is outstanding. |

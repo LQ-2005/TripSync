@@ -25,7 +25,7 @@ Start with the demo. Generate a candidate, simulate a teammate’s edit and rege
 | --- | --- | --- |
 | 2.3 | [Modules and components](components.md) | 12 service boundaries and 75 acceptance assignments |
 | 2.4 | [Data model](database.md) | [25-table DDL](schema.sql) and four ER views |
-| 2.5 | [API catalogue](api.md) | [82 operations and 67 schemas](openapi.json) |
+| 2.5 | [API catalogue](api.md) | [84 operations and 69 schemas](openapi.json) |
 | 2.6 | [Planning algorithms](algorithms.md) | Five algorithms, inputs, boundaries and examples |
 | 2.7 | [Agent](agent.md) | Tools, orchestration, constraints and evaluation |
 | 2.8 | [Screen inventory](interface.md) | [Bilingual browser prototype](prototype.html) |

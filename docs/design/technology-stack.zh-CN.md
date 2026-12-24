@@ -58,9 +58,9 @@
 
 ### TS-07 · 地点、地图与路线
 
-多城市演示选用 Google Maps JavaScript API、Places API (New) 和 Routes API，分别封装适配器。浏览器使用受限制的地图密钥，服务端密钥仅保存在后端。实地演示前核查网络、计费、配额、署名和允许的数据用途。可重复测试使用合成数据。
+国内演示选用高德开放平台 Web 服务 API：搜索 POI 2.0（`/v5/place/text`）用于地点搜索，驾车路径规划（`/v3/direction/driving`）用于路线时间估算，由后端适配器封装；服务端密钥仅保存在后端，通过环境变量配置。地图透镜在配置了高德 Web端（JS API）密钥时加载高德 JS API 2.0 底图并绘制编号停靠点与连线，未配置或加载失败时退回相对位置示意图；浏览器端 JS API 密钥与安全密钥在构建时通过 `VITE_AMAP_JS_KEY` / `VITE_AMAP_JS_SECURITY` 注入，与后端 Web 服务密钥分开。实地演示前核查网络、配额、署名和允许的数据用途。可重复测试使用合成数据。
 
-用户自行填写的内容与外部地点 ID 分开保存。按需获取外部详情，遵守 [Places](https://developers.google.com/maps/documentation/places/web-service/policies) 和 [Routes](https://developers.google.com/maps/documentation/routes/policies) 的存储及展示限制。服务故障时保留手动填写和有序列表。未知营业时间保持未知。不同地点缺失路线时，按距离和城市分级提示，无法判断时请用户人工核实。
+用户自行填写的内容与外部地点 ID 分开保存。地点搜索返回的经纬度采用 GCJ-02，与手动填写内容分开记录；按需获取外部详情，遵守高德开放平台[服务条款](https://lbs.amap.com/home/terms)与配额限制。服务故障时保留手动填写和有序列表。未知营业时间保持未知。不同地点缺失路线时，按距离和城市分级提示，无法判断时请用户人工核实。
 
 ### TS-08 · 邮件和站内通知
 

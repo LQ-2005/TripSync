@@ -4,7 +4,7 @@
 
 **Approved · 2026-12-23 · [Design index](detailed-design.md)**
 
-[OpenAPI 3.0.3 JSON](openapi.json) describes 82 operations, 67 schemas and the session cookie for /api/v1. This is the design input for the later MicroProfile export. Resolve differences before release. All paths below are relative to this base. Expand @ to /trips/{trip}.
+[OpenAPI 3.0.3 JSON](openapi.json) describes 84 operations, 69 schemas and the session cookie for /api/v1. This is the design input for the later MicroProfile export. Resolve differences before release. All paths below are relative to this base. Expand @ to /trips/{trip}.
 
 ## 1. Calling rules
 
@@ -73,6 +73,8 @@ Successful reads and updates use 200. Selected creations use 201, queued plannin
 | M02 | `PUT @/dates` | shiftDates | O VK | DateDecision | Trip |
 | M02 | `POST @/cancel` | cancelTrip | O VK | Confirm | Trip |
 | M03 | `POST @/invitation` | rotateInvite | O K | - | Invite |
+| M03 | `GET @/invite-suggestions` | suggestAccounts | O | - | AccountSuggestion[] |
+| M03 | `POST @/invitations/direct` | inviteDirect | O K | DirectInvite | Member |
 | M03 | `POST /invitations/resolve` | resolveInvite | U | Resolve | Invitation |
 | M03 | `POST /invitations/join` | join | U K | Join | Trip |
 | M03 | `GET @/members` | roster | M | - | Member[] |

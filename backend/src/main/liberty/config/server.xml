@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<server description="TripSync">
+
+  <featureManager>
+    <feature>jakartaee-10.0</feature>
+    <feature>mpConfig-3.1</feature>
+    <feature>mpOpenAPI-3.1</feature>
+  </featureManager>
+
+  <logging consoleLogLevel="INFO" traceSpecification="*=warning"/>
+
+  <httpEndpoint id="defaultHttpEndpoint" host="*"
+                httpPort="${env.TRIPSYNC_HTTP_PORT}"
+                httpsPort="-1"/>
+
+  <library id="mysql-lib">
+    <fileset dir="${server.config.dir}/lib" includes="*.jar"/>
+  </library>
+
+  <jdbcDriver id="mysql-driver" libraryRef="mysql-lib"/>
+
+  <dataSource id="tripsync-ds" jndiName="jdbc/tripsync"
+              jdbcDriverRef="mysql-driver" transactional="true">
+    <properties serverName="${env.TRIPSYNC_DB_HOST}"
+                portNumber="${env.TRIPSYNC_DB_PORT}"
+                databaseName="${env.TRIPSYNC_DB_NAME}"
+                user="${env.TRIPSYNC_DB_USER}"
+                password="${env.TRIPSYNC_DB_PASSWORD}"
+                useSSL="false"
+                allowPublicKeyRetrieval="true"
+                characterEncoding="UTF-8"
+                serverTimezone="UTC"/>
+  </dataSource>
+
+  <applicationManager autoExpand="true"/>
+
+  <!--
+    The designed contract in docs/design/openapi.json stays the source of truth for the client.
+    MicroProfile OpenAPI serves the generated document of this application at /openapi; add a
+    location attribute with a mounted copy of the designed document when a demonstration needs it.
+  -->
+
+</server>

@@ -31,7 +31,7 @@ actor "Organiser" as Owner
 actor "Administrator" as Admin
 rectangle "TripSync\nCollaborative travel planning" as TS #D6F2E9
 rectangle "Model provider\nOpenAI" as Model
-rectangle "Places, maps and routes\nGoogle Maps Platform" as Geo
+rectangle "Places, maps and routes\nAMap (AutoNavi)" as Geo
 rectangle "Verification mail\nSMTP" as Mail
 Owner -up-|> Member
 Member --> TS : Vote, edit and confirm

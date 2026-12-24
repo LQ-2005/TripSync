@@ -1,0 +1,1416 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripSync · 旅行活文档原型（探索版 B）</title>
+<style>
+:root{
+  --teal:#006c65; --teal-d:#09564e; --teal-soft:#e0f4ed; --teal-ink:#106452;
+  --navy:#122f45; --navy-2:#1d4560; --navy-3:#2b5b78; --navy-ink:#dbe9f3;
+  --amber:#e9a23b; --amber-soft:#fff4dd; --amber-ink:#754b12;
+  --bg:#f3f6f6; --card:#fff; --ink:#16293a; --muted:#5a7083; --faint:#8a9aa8; --line:#dde5ea; --line-2:#eef2f5;
+  --err:#b3261e; --err-soft:#fbe9e7; --warn:#a96400; --warn-soft:#fdf3e0; --info:#2f5fd0; --info-soft:#e8eefc;
+  --ok:#1e7d46; --ok-soft:#d9efe4; --maybe:#fdf0d8; --no:#f6dede;
+  --r:12px; --shadow:0 1px 2px rgba(18,47,69,.06),0 6px 22px rgba(18,47,69,.08);
+  --rail:236px; --rpanel:344px;
+}
+[data-theme="dark"]{
+  --bg:#0e1820; --card:#15232e; --ink:#e6eef4; --muted:#9db0bf; --faint:#6f8494; --line:#243846; --line-2:#1c2d39;
+  --teal:#3fb8ad; --teal-d:#2c9a90; --teal-soft:#123430; --teal-ink:#8fe6dc;
+  --amber-soft:#3a2c12; --amber-ink:#f0c987;
+  --err:#f0857c; --err-soft:#3a1a17; --warn:#e8a94e; --warn-soft:#382a12; --info:#7ea6f0; --info-soft:#16233c;
+  --ok:#5fcf93; --ok-soft:#12301f; --maybe:#3a2f14; --no:#3a1b1b; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 26px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:14.5px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:7px 12px}
+button:hover{border-color:var(--teal);background:var(--teal-soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.go{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
+.go:hover{background:var(--teal-d);color:#fff}
+.go.err{background:var(--err);border-color:var(--err)}
+.ghost{background:none;border-color:transparent;color:var(--muted);padding:6px 9px}
+.ghost:hover{background:var(--line-2);color:var(--ink);border-color:transparent}
+.sm{font-size:12.5px;padding:5px 9px;border-radius:8px}
+small,.sub{font-size:12.5px;color:var(--muted)}
+b,strong{font-weight:600}
+h1{font-size:22px;margin:0;letter-spacing:-.3px}
+h2{font-size:16px;margin:0}
+h3{font-size:14px;margin:0 0 6px}
+p{margin:6px 0}
+a{color:var(--teal)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.push{margin-left:auto}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--teal-soft);color:var(--teal-ink);white-space:nowrap}
+.badge.navy{background:#e3ebf2;color:var(--navy)}
+.badge.err{background:var(--err-soft);color:var(--err)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.info{background:var(--info-soft);color:var(--info)}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.mute{background:var(--line-2);color:var(--muted)}
+.badge.amber{background:var(--amber-soft);color:var(--amber-ink)}
+[data-theme="dark"] .badge.navy{background:#1c3142;color:#cfe3f0}
+.bar{background:var(--line);border-radius:7px;height:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:7px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+
+/* prototype ribbon */
+#ribbon{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 14px;background:var(--amber-soft);color:var(--amber-ink);font-size:12.5px;border-bottom:1px solid #f0e2c4}
+[data-theme="dark"] #ribbon{border-color:#4a3a1a}
+#ribbon select,#ribbon button{background:var(--card);border:1px solid #e6d3ae;color:var(--amber-ink);border-radius:8px;padding:4px 8px;font-size:12.5px}
+[data-theme="dark"] #ribbon select,[data-theme="dark"] #ribbon button{border-color:#4a3a1a}
+#ribbon .sep{opacity:.45}
+
+/* app shell */
+.app{display:grid;grid-template-columns:var(--rail) minmax(0,1fr) var(--rpanel);min-height:calc(100vh - 38px)}
+.app.norail{grid-template-columns:minmax(0,1fr) var(--rpanel)}
+.app.noright{grid-template-columns:var(--rail) minmax(0,1fr)}
+.app.norail.noright{grid-template-columns:minmax(0,1fr)}
+
+/* left rail */
+#rail{background:var(--navy);color:var(--navy-ink);padding:14px 12px;display:flex;flex-direction:column;gap:6px;position:sticky;top:38px;height:calc(100vh - 38px);overflow:auto}
+#rail .brand{font-size:19px;font-weight:700;color:#fff;letter-spacing:-.5px;padding:2px 6px 10px}
+#rail .brand i{color:#5fd0c4;font-style:normal}
+#rail .grp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7fa2b8;padding:10px 6px 4px}
+#rail button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:1px solid transparent;color:var(--navy-ink);border-radius:9px;padding:8px 10px}
+#rail button:hover{background:var(--navy-2);border-color:transparent}
+#rail button.on{background:var(--navy-3);color:#fff;font-weight:600}
+#rail .ic{flex:0 0 18px;text-align:center;opacity:.85}
+#rail .cnt{margin-left:auto;font-size:11.5px;background:#0d3b36;color:#8fe6dc;border-radius:20px;padding:1px 7px;font-weight:600}
+#rail .cnt.err{background:#4a1a16;color:#f3a49c}
+#rail .tripname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rail .foot{margin-top:auto;border-top:1px solid #23485f;padding-top:10px;display:grid;gap:4px}
+#rail .me{display:flex;align-items:center;gap:9px;padding:6px 8px}
+#rail .av{width:28px;height:28px;border-radius:50%;background:#2f627c;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+
+/* document */
+#doc{padding:18px 22px 80px;min-width:0}
+.docwrap{max-width:1000px;margin:0 auto}
+.dochd{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.dochd .meta{color:var(--muted);font-size:13px;margin-top:3px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-radius:0;padding:6px 12px;background:none;font-size:13px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--teal);color:#fff;font-weight:600}
+.docbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+
+/* section */
+.sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:10px 0;box-shadow:var(--shadow);overflow:hidden;scroll-margin-top:60px}
+.sec-h{display:flex;align-items:center;gap:11px;padding:12px 16px;cursor:pointer;width:100%;background:none;border:0;border-radius:0;text-align:left}
+.sec-h:hover{background:var(--line-2)}
+.sec-ic{flex:0 0 24px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:2px solid var(--line);color:var(--faint)}
+.sec.done .sec-ic{background:var(--teal);border-color:var(--teal);color:#fff}
+.sec.current .sec-ic{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 0 0 4px var(--teal-soft)}
+.sec.blocked .sec-ic{background:var(--err);border-color:var(--err);color:#fff;box-shadow:0 0 0 4px var(--err-soft)}
+.sec-tt{min-width:0;flex:1}
+.sec-tt b{font-size:15px}
+.sec-sum{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.sec-rev{font-size:11px;color:var(--faint);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.sec-chev{color:var(--faint);font-size:12px;transition:transform .15s}
+.sec.closed .sec-chev{transform:rotate(-90deg)}
+.sec-b{padding:2px 16px 16px;border-top:1px solid var(--line-2)}
+.sec.closed .sec-b{display:none}
+.sec.current{border-color:var(--teal)}
+.sec.blocked{border-color:var(--err)}
+.more{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.why{background:var(--line-2);border-radius:9px;padding:8px 11px;font-size:12.5px;color:var(--muted);margin:8px 0}
+.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%{box-shadow:0 0 0 0 var(--amber)}30%{box-shadow:0 0 0 5px var(--amber)}100%{box-shadow:0 0 0 0 transparent}}
+[data-flash="1"]{box-shadow:0 0 0 3px var(--amber)}
+
+/* heat grid */
+.heat{width:100%;border-collapse:separate;border-spacing:3px;font-size:12px}
+.heat th{font-weight:600;color:var(--muted);padding:2px 4px;text-align:center}
+.heat th.rowh{text-align:left;white-space:nowrap;padding-right:8px}
+.heat td{height:30px;border-radius:7px;text-align:center;border:1px solid transparent}
+.heat td.G{background:var(--teal-soft);color:var(--teal-ink);border-color:#bfe3d9}
+.heat td.Y{background:var(--maybe);color:var(--warn);border-color:#f0dcb4}
+.heat td.R{background:var(--no);color:var(--err);border-color:#ecc6c4}
+.heat td.N{background:repeating-linear-gradient(45deg,var(--line-2),var(--line-2) 5px,transparent 5px,transparent 10px);color:var(--faint)}
+.heat td.win{box-shadow:inset 0 -3px 0 var(--teal)}
+.heat .lg{font-size:11px;color:var(--faint)}
+.winlist{display:grid;gap:8px;margin-top:10px}
+.win{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;flex-wrap:wrap}
+.win.top{border-color:var(--teal);background:var(--teal-soft)}
+.win .dates{font-weight:700;font-size:15px;min-width:118px}
+.win .sc{flex:1;min-width:160px}
+
+/* proposals */
+.plist{display:grid;gap:9px}
+.prop{border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.prop.pool{border-style:dashed}
+.prop .nm{font-weight:600;font-size:14.5px}
+.votes{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.vote{font-size:11.5px;border:1px solid var(--line);border-radius:20px;padding:1px 8px;color:var(--muted)}
+.vote.int{background:var(--teal-soft);border-color:#bfe3d9;color:var(--teal-ink)}
+.vote.neu{background:var(--maybe);border-color:#f0dcb4;color:var(--warn)}
+.vote.ag{background:var(--no);border-color:#ecc6c4;color:var(--err)}
+.vote.mine{box-shadow:0 0 0 2px var(--amber)}
+.cmt{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);display:grid;gap:6px}
+.cmt div{font-size:12.5px}
+.cmt .who{font-weight:600}
+.ai-tag{font-size:11px;background:var(--info-soft);color:var(--info);border-radius:6px;padding:1px 6px;font-weight:600}
+
+/* itinerary */
+.day{border:1px solid var(--line);border-radius:11px;margin:9px 0;overflow:hidden}
+.day-h{display:flex;align-items:center;gap:9px;padding:8px 12px;background:var(--line-2);font-size:13px}
+.item{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:9px 12px;border-top:1px solid var(--line-2)}
+.item .tm{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.5px}
+.item .tt{font-weight:600}
+.item.err{background:var(--err-soft)}
+.item.warn{background:var(--warn-soft)}
+.item .tr{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.issue{font-size:12.5px;margin-top:5px;display:flex;gap:7px;align-items:flex-start}
+.issue .lv{flex:0 0 auto;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px}
+.lv.ERROR{background:var(--err);color:#fff}
+.lv.WARNING{background:var(--warn);color:#fff}
+.lv.SUGGESTION{background:var(--info);color:#fff}
+.poolbox{border:1px dashed var(--line);border-radius:11px;padding:10px 12px;margin-top:10px;background:var(--line-2)}
+
+/* lenses */
+.cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.calcol{border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.calcol .h{padding:7px 10px;background:var(--line-2);font-size:12.5px;font-weight:600}
+.calcol .b{padding:8px;display:grid;gap:6px}
+.calblk{border-left:3px solid var(--teal);background:var(--teal-soft);border-radius:7px;padding:5px 8px;font-size:12.5px}
+.calblk.err{border-left-color:var(--err);background:var(--err-soft)}
+.calblk.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.mapwrap{position:relative;height:330px;border:1px solid var(--line);border-radius:12px;background:
+  radial-gradient(circle at 30% 30%,var(--teal-soft),transparent 55%),
+  repeating-linear-gradient(0deg,var(--line-2) 0 1px,transparent 1px 38px),
+  repeating-linear-gradient(90deg,var(--line-2) 0 1px,transparent 1px 38px),var(--card);overflow:hidden}
+.mapwrap svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;font-size:11.5px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2px 8px 2px 3px;box-shadow:var(--shadow);white-space:nowrap}
+.pin b{width:19px;height:19px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:11px}
+.pin.d2 b{background:var(--navy-3)}
+.pin.d3 b{background:var(--amber);color:#3a2a08}
+.pin.err{border-color:var(--err)}
+.maplegend{position:absolute;left:10px;bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:11.5px}
+table.dt{width:100%;border-collapse:collapse;font-size:13px}
+table.dt th,table.dt td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.dt th{font-size:12px;color:var(--muted);font-weight:600;background:var(--line-2)}
+table.dt tr.err td{background:var(--err-soft)}
+table.dt tr.warn td{background:var(--warn-soft)}
+
+/* right panel */
+#rp{background:var(--card);border-left:1px solid var(--line);position:sticky;top:38px;height:calc(100vh - 38px);display:flex;flex-direction:column;min-width:0}
+#rp .tabs{display:flex;border-bottom:1px solid var(--line)}
+#rp .tabs button{flex:1;border:0;border-radius:0;background:none;padding:11px 8px;font-size:13px;border-bottom:2px solid transparent}
+#rp .tabs button.on{border-bottom-color:var(--teal);font-weight:600;color:var(--teal)}
+#rp .body{flex:1;overflow:auto;padding:12px 14px}
+.oi{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;cursor:pointer;background:var(--card);width:100%;text-align:left}
+.oi:hover{border-color:var(--teal);background:var(--teal-soft)}
+.oi .dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--info)}
+.oi.err .dot{background:var(--err)}
+.oi.warn .dot{background:var(--warn)}
+.oi .tx{font-size:13px;line-height:1.45}
+.oi .go{margin-left:auto;font-size:11.5px;color:var(--teal);white-space:nowrap}
+.scope{display:flex;align-items:center;gap:6px;background:var(--line-2);border-radius:9px;padding:7px 9px;font-size:12.5px;margin-bottom:9px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{border-radius:20px;font-size:12.5px;padding:4px 10px}
+.cand{border:1px solid var(--info);border-radius:11px;padding:11px 12px;background:var(--info-soft);margin:9px 0}
+.cand h3{display:flex;align-items:center;gap:6px}
+.cand ul{margin:7px 0;padding-left:18px;font-size:12.5px}
+.cand .diff{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12.5px;margin:6px 0}
+.msg{border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:7px;background:var(--line-2)}
+.msg.me{background:var(--teal-soft)}
+.askbox{border-top:1px solid var(--line);padding:10px 12px}
+.askbox textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:7px 9px;resize:none;background:var(--line-2)}
+
+/* drawer / modal / palette */
+.veil{position:fixed;inset:0;background:rgba(12,26,36,.45);z-index:60;display:grid;place-items:center;padding:20px}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,92vw);background:var(--card);border-left:1px solid var(--line);z-index:61;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.drawer .h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.drawer .tabs{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.drawer .tabs button{font-size:12.5px;padding:5px 10px}
+.drawer .tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.drawer .b{flex:1;overflow:auto;padding:14px}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:14px;width:min(560px,94vw);max-height:86vh;overflow:auto;padding:18px 20px;box-shadow:var(--shadow)}
+.modal h2{margin-bottom:4px}
+.field{display:grid;gap:4px;margin:9px 0}
+.field label{font-size:12.5px;color:var(--muted);font-weight:600}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--card)}
+.pal{background:var(--card);border:1px solid var(--line);border-radius:14px;width:min(560px,94vw);overflow:hidden;box-shadow:var(--shadow);align-self:start;margin-top:9vh}
+.pal input{width:100%;border:0;border-bottom:1px solid var(--line);padding:13px 15px;font-size:15px;background:none}
+.pal .list{max-height:340px;overflow:auto;padding:6px}
+.pal .it{display:flex;gap:9px;align-items:center;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:8px 10px}
+.pal .it.on,.pal .it:hover{background:var(--teal-soft)}
+.pal .k{font-size:11px;color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:auto}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:10px;padding:9px 15px;font-size:13px;z-index:80;box-shadow:var(--shadow);display:flex;gap:9px;align-items:center}
+
+/* auth / simple screens */
+.auth{min-height:calc(100vh - 38px);display:grid;place-items:center;padding:26px}
+.auth .box{width:min(420px,94vw)}
+.auth .brand{font-size:26px;font-weight:700;letter-spacing:-.8px;text-align:center;margin-bottom:4px}
+.auth .brand i{color:var(--teal);font-style:normal}
+.auth .tag{text-align:center;color:var(--muted);margin-bottom:16px}
+.tabs2{display:flex;gap:4px;background:var(--line-2);padding:4px;border-radius:11px;margin-bottom:14px}
+.tabs2 button{flex:1;border:0;background:none;border-radius:8px;padding:7px;font-size:13px}
+.tabs2 button.on{background:var(--card);font-weight:600;box-shadow:var(--shadow)}
+.codein{display:flex;gap:7px}
+.codein input{letter-spacing:.4em;text-align:center;font-weight:700}
+.center{max-width:920px;margin:0 auto;padding:22px}
+.tl{display:grid;gap:8px}
+.tl .row{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card)}
+.grp-h{display:flex;align-items:center;gap:8px;margin:16px 0 7px;font-size:13px;color:var(--muted)}
+.wiz{display:flex;gap:6px;margin-bottom:14px}
+.wiz span{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.wiz span.on{background:var(--teal)}
+.admin{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:calc(100vh - 38px)}
+.admin .side{background:var(--navy);color:var(--navy-ink);padding:14px 10px}
+.admin .side button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--navy-ink);padding:8px 10px;border-radius:9px}
+.admin .side button.on{background:var(--navy-3);color:#fff;font-weight:600}
+.admin .side button:hover{background:var(--navy-2)}
+.admin .main{padding:20px 24px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.metric b{font-size:22px;display:block;letter-spacing:-.5px}
+.skel{background:var(--line-2);border-radius:8px;height:12px;margin:6px 0}
+@media (max-width:1180px){.app{grid-template-columns:var(--rail) minmax(0,1fr)}#rp{display:none}.app.norail{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:820px){.app,.app.noright{grid-template-columns:minmax(0,1fr)}#rail{display:none}.admin{grid-template-columns:1fr}.admin .side{display:flex;gap:6px;overflow:auto}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div id="app"></div>
+
+<script>
+"use strict";
+/* ============================================================ helpers */
+const $=(s,r)=>(r||document).querySelector(s);
+let zh=true;
+const T=(a,b)=>zh?a:b;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const mins=t=>{const[a,b]=t.split(":").map(Number);return a*60+b;};
+const hm=m=>pad(Math.floor(m/60))+":"+pad(m%60);
+const D=(iso,label,dow)=>({iso,label,dow});
+
+/* ============================================================ data */
+const W1=[D("2027-06-01","06/01","二"),D("2027-06-02","06/02","三"),D("2027-06-03","06/03","四"),D("2027-06-04","06/04","五"),D("2027-06-05","06/05","六"),D("2027-06-06","06/06","日"),D("2027-06-07","06/07","一"),D("2027-06-08","06/08","二")];
+const W2=[D("2027-09-10","09/10","五"),D("2027-09-11","09/11","六"),D("2027-09-12","09/12","日"),D("2027-09-13","09/13","一"),D("2027-09-14","09/14","二"),D("2027-09-15","09/15","三"),D("2027-09-16","09/16","四"),D("2027-09-17","09/17","五")];
+const W3=[D("2027-01-15","01/15","五"),D("2027-01-16","01/16","六"),D("2027-01-17","01/17","日")];
+const W4=[D("2027-03-05","03/05","五"),D("2027-03-06","03/06","六"),D("2027-03-07","03/07","日")];
+
+function mkTrip(o){
+  return Object.assign({
+    zone:"Asia/Tokyo",cities:["京都"],duration:3,start:null,end:null,chosen:null,
+    rev:{dates:3,ideas:5,plan:7,review:2},proposals:[],items:[],feedback:[],history:[],published:null,
+    comments:{},drafts:{}
+  },o);
+}
+const TRIPS=[
+ mkTrip({id:1,title:"京都春日 2027",titleEn:"Kyoto Spring 2027",mode:"FLEXIBLE",state:"SCHEDULING",
+   window:W1,start:"2027-06-03",end:"2027-06-05",chosen:["2027-06-03","2027-06-04","2027-06-05"],
+   members:[
+     {id:"ada",name:"Ada",org:true,replied:true,voted:true,confirmed:true},
+     {id:"ben",name:"Ben",replied:true,voted:true,confirmed:true},
+     {id:"chloe",name:"Chloe",replied:true,voted:true,confirmed:false},
+     {id:"dee",name:"Dee",replied:true,voted:false,confirmed:false}],
+   replies:{ada:"YGGGGGRR",ben:"RGGGGYGR",chloe:"YGGGGGRR",dee:"GGGGGRRY"},
+   proposals:[
+     {id:"p1",name:"伏见稻荷大社",en:"Fushimi Inari",cat:"文化",dur:120,item:"i1",votes:{ada:"int",ben:"int",chloe:"int"}},
+     {id:"p2",name:"锦市场午餐",en:"Nishiki Market lunch",cat:"餐饮",dur:90,item:"i2",votes:{ada:"int",ben:"int",chloe:"neu"}},
+     {id:"p3",name:"清水寺",en:"Kiyomizu-dera",cat:"文化",dur:150,item:"i3",votes:{ada:"int",ben:"neu",chloe:"int"}},
+     {id:"p4",name:"岚山竹林",en:"Arashiyama Bamboo",cat:"自然",dur:150,item:"i4",votes:{ada:"int",ben:"int",chloe:"int"}},
+     {id:"p5",name:"金阁寺",en:"Kinkaku-ji",cat:"文化",dur:90,item:"i5",votes:{ada:"int",ben:"neu",chloe:"ag"}},
+     {id:"p6",name:"岚山豆腐料理",en:"Arashiyama tofu",cat:"餐饮",dur:60,item:"i6",votes:{ada:"int",ben:"int",chloe:"neu"}},
+     {id:"p7",name:"二条城",en:"Nijo Castle",cat:"文化",dur:120,item:"i7",votes:{ada:"neu",ben:"neu",chloe:"ag"}},
+     {id:"p8",name:"三十三间堂",en:"Sanjusangendo",cat:"文化",dur:120,item:null,votes:{ada:"neu",ben:"int",chloe:"neu"}},
+     {id:"p9",name:"哲学之道",en:"Philosopher's Path",cat:"自然",dur:90,item:null,votes:{ada:"int",ben:"int",chloe:"neu"}},
+     {id:"p10",name:"伏见清酒厂",en:"Fushimi sake brewery",cat:"其他",dur:120,item:"i8",votes:{ada:"neu",ben:"neu",chloe:"int"}},
+     {id:"p11",name:"拉面",en:"Ramen",cat:"餐饮",dur:90,item:"i9",votes:{ada:"int",ben:"neu",chloe:"neu"}},
+     {id:"p12",name:"锦天满宫",en:"Nishiki Tenmangu",cat:"文化",dur:60,item:null,votes:{ada:"ag",ben:"neu",chloe:"ag"}}],
+   items:[
+     {id:"i1",day:0,start:"09:00",end:"11:00",title:"伏见稻荷大社",cat:"文化",city:"京都",km:null,x:72,y:66,prop:"p1"},
+     {id:"i2",day:0,start:"11:30",end:"13:00",title:"锦市场午餐",cat:"餐饮",city:"京都",km:2.4,x:60,y:44,prop:"p2"},
+     {id:"i3",day:0,start:"14:00",end:"16:30",title:"清水寺",cat:"文化",city:"京都",km:3.1,x:70,y:52,prop:"p3"},
+     {id:"i13",day:0,start:"19:00",end:"23:59",title:"京都站前酒店",cat:"住宿",city:"京都",km:3.0,x:56,y:70,span:true},
+     {id:"i4",day:1,start:"09:00",end:"11:30",title:"岚山竹林",cat:"自然",city:"京都",km:8.2,x:16,y:30,prop:"p4"},
+     {id:"i5",day:1,start:"10:30",end:"12:00",title:"金阁寺",cat:"文化",city:"京都",km:5.0,x:34,y:22,prop:"p5"},
+     {id:"i6",day:1,start:"12:30",end:"13:30",title:"岚山豆腐料理",cat:"餐饮",city:"京都",km:0.4,x:20,y:36,prop:"p6"},
+     {id:"i7",day:1,start:"14:30",end:"16:30",title:"二条城",cat:"文化",city:"京都",km:6.5,x:46,y:38,prop:"p7"},
+     {id:"i14",day:1,start:"19:00",end:"23:59",title:"京都站前酒店",cat:"住宿",city:"京都",km:3.0,x:56,y:70,span:true},
+     {id:"i8",day:2,start:"09:30",end:"11:30",title:"伏见清酒厂",cat:"其他",city:"京都",km:4.0,x:74,y:72,prop:"p10"},
+     {id:"i9",day:2,start:"12:00",end:"13:30",title:"拉面",cat:"餐饮",city:"京都",km:1.2,x:64,y:60,prop:"p11"},
+     {id:"i10",day:2,start:"14:00",end:"16:00",title:"三十三间堂",cat:"文化",city:"京都",km:3.0,x:78,y:58,prop:"p8"},
+     {id:"i11",day:2,start:"16:30",end:"19:00",title:"新干线回大阪",cat:"交通",city:"大阪",km:null,x:88,y:80,cross:true}],
+   comments:{p5:[{who:"Chloe",text:"同一天两个寺院太赶，建议挪到第三天。",at:"06/02 21:10"}],
+             p8:[{who:"Ben",text:"第三天下午刚好空着。",at:"06/02 21:40"}]},
+   feedback:[{who:"Ada",dec:"APPROVE",why:"",at:"06/03 10:02",rev:7},
+             {who:"Ben",dec:"APPROVE",why:"",at:"06/03 10:20",rev:7},
+             {who:"Chloe",dec:"RESERVE",why:"第 2 天金阁寺与岚山重叠",at:"06/03 11:05",rev:7}],
+   history:[{at:"06/01 09:12",who:"Ada",x:"创建了旅行"},
+            {at:"06/02 20:40",who:"Ada",x:"选定了 06/03–06/05"},
+            {at:"06/03 09:30",who:"Ben",x:"添加了行程项「岚山竹林」"},
+            {at:"06/03 09:51",who:"Ada",x:"添加了行程项「金阁寺」"}]}),
+ mkTrip({id:2,title:"冰岛环岛 2027",titleEn:"Iceland Ring Road 2027",mode:"FLEXIBLE",state:"COLLECTING",
+   window:W2,duration:4,zone:"Atlantic/Reykjavik",cities:["雷克雅未克"],
+   members:[
+     {id:"ada",name:"Ada",org:true,replied:true,voted:false,confirmed:false},
+     {id:"ben",name:"Ben",replied:true,voted:false,confirmed:false},
+     {id:"chloe",name:"Chloe",replied:false,voted:false,confirmed:false},
+     {id:"dee",name:"Dee",replied:false,voted:false,confirmed:false}],
+   replies:{ada:"GGGYGGRR",ben:"RGGGGYGY"},
+   history:[{at:"09/01 10:00",who:"Ada",x:"创建了旅行"}]}),
+ mkTrip({id:3,title:"清迈周末",titleEn:"Chiang Mai Weekend",mode:"FIXED",state:"PUBLISHED",
+   window:W3,start:"2027-01-15",end:"2027-01-17",chosen:["2027-01-15","2027-01-16","2027-01-17"],
+   zone:"Asia/Bangkok",cities:["清迈"],
+   members:[
+     {id:"ada",name:"Ada",org:true,replied:true,voted:true,confirmed:true},
+     {id:"ben",name:"Ben",replied:true,voted:true,confirmed:true}],
+   replies:{ada:"GGG",ben:"GGG"},
+   proposals:[
+     {id:"q1",name:"周日夜市",en:"Sunday night market",cat:"其他",dur:120,item:"j1",votes:{ada:"int",ben:"int"}},
+     {id:"q2",name:"素贴山双龙寺",en:"Doi Suthep",cat:"文化",dur:150,item:"j2",votes:{ada:"int",ben:"int"}},
+     {id:"q3",name:"泰式烹饪课",en:"Thai cooking class",cat:"餐饮",dur:180,item:"j3",votes:{ada:"int",ben:"neu"}}],
+   items:[
+     {id:"j1",day:0,start:"18:00",end:"20:00",title:"周日夜市",cat:"其他",city:"清迈",km:null,x:40,y:60,prop:"q1"},
+     {id:"j2",day:1,start:"09:00",end:"11:30",title:"素贴山双龙寺",cat:"文化",city:"清迈",km:7.5,x:60,y:24,prop:"q2"},
+     {id:"j3",day:1,start:"13:00",end:"16:00",title:"泰式烹饪课",cat:"餐饮",city:"清迈",km:6.0,x:46,y:48,prop:"q3"}],
+   feedback:[{who:"Ada",dec:"APPROVE",why:"",at:"01/10 09:00",rev:4},{who:"Ben",dec:"APPROVE",why:"",at:"01/10 09:30",rev:4}],
+   published:{at:"01/10 10:00",by:"Ada",rev:4},
+   history:[{at:"01/10 10:00",who:"Ada",x:"发布了行程"}]}),
+ mkTrip({id:4,title:"首尔美食",titleEn:"Seoul Food Trip",mode:"FIXED",state:"SCHEDULING",
+   window:W4,start:"2027-03-05",end:"2027-03-07",chosen:["2027-03-05","2027-03-06","2027-03-07"],
+   zone:"Asia/Seoul",cities:["首尔"],
+   members:[
+     {id:"ada",name:"Ada",org:true,replied:true,voted:false,confirmed:false},
+     {id:"ben",name:"Ben",replied:true,voted:false,confirmed:false},
+     {id:"dee",name:"Dee",replied:true,voted:false,confirmed:false}],
+   replies:{ada:"GGG",ben:"GGG",dee:"GGG"},
+   history:[{at:"02/20 12:00",who:"Ada",x:"创建了旅行"}]})
+];
+
+/* ============================================================ algorithms (mirror the backend) */
+const GRADE={PERFECT:["完美","Perfect"],FLEXIBLE:["可协调","Flexible"],PARTIAL:["部分可行","Partial"],UNAVAILABLE:["不可行","Unavailable"]};
+const VGRADE={WAITING:["待投票","Waiting"],HIGH:["高票","High"],RECOMMENDED:["推荐","Recommended"],DISCUSS:["待讨论","Discuss"],LOW:["低票","Low"]};
+const ORD={PERFECT:0,FLEXIBLE:1,PARTIAL:2,UNAVAILABLE:3};
+
+function matchDates(t){
+  const days=t.window,D=t.duration;
+  const replied=t.members.filter(m=>t.replies&&t.replies[m.id]);
+  if(!replied.length)return{windows:[],provisional:true,expand:true,shorter:null,replied:0};
+  const out=[];
+  for(let s=0;s+D<=days.length;s++){
+    const slice=days.slice(s,s+D);
+    let av=0,mb=0,un=0;const coord=new Set();
+    replied.forEach(m=>{const r=t.replies[m.id];let blocked=false,neg=false;
+      slice.forEach((d,i)=>{const v=r[s+i];if(v==="R")blocked=true;else if(v==="Y"){neg=true;coord.add(d.label);}});
+      if(blocked)un++;else if(neg)mb++;else av++;});
+    const grade=un===replied.length?"UNAVAILABLE":un>0?"PARTIAL":mb>0?"FLEXIBLE":"PERFECT";
+    const score=(100*av+50*mb)/replied.length;
+    const reasons=[T(av+" / "+replied.length+" 位已回复成员整段都有空",av+" of "+replied.length+" replied members free for the whole window")];
+    if(mb)reasons.push(T(mb+" 位需要协调",""+mb+" member(s) need coordination"));
+    if(un)reasons.push(T(un+" 位无法整段出席",un+" member(s) cannot attend the whole window"));
+    out.push({start:slice[0],end:slice[D-1],idx:s,av,mb,un,score,grade,coord:[...coord],reasons});
+  }
+  out.sort((a,b)=>ORD[a.grade]-ORD[b.grade]||b.score-a.score||a.idx-b.idx);
+  const expand=!out.some(w=>w.grade==="PERFECT"||w.grade==="FLEXIBLE");
+  let best=0,cur=0;days.forEach((d,i)=>{const blocked=replied.some(m=>t.replies[m.id][i]==="R");if(blocked)cur=0;else{cur++;best=Math.max(best,cur);}});
+  return{windows:out,provisional:replied.length<t.members.length,expand,shorter:best&&best<D?best:null,replied:replied.length};
+}
+
+function scoreProposal(p,t){
+  let i=0,n=0,a=0;
+  t.members.forEach(m=>{const v=p.votes[m.id];if(v==="int")i++;else if(v==="neu")n++;else if(v==="ag")a++;});
+  const v=i+n+a,M=t.members.length,turnout=M?v/M:0;
+  if(!v)return{i,n,a,v,turnout,score:null,grade:"WAITING"};
+  const num=100*i+50*n,score=num/v;
+  if(2*v<M)return{i,n,a,v,turnout,score,grade:"WAITING"};
+  const grade=num>=80*v?"HIGH":num>=60*v?"RECOMMENDED":num>=40*v?"DISCUSS":"LOW";
+  return{i,n,a,v,turnout,score,grade,num};
+}
+
+function transfer(prev,it){
+  if(!prev)return null;
+  if(prev.city!==it.city)return{min:120,cross:true,manual:!it.ack};
+  if(it.km===null||it.km===undefined)return{min:null,unknown:true};
+  if(it.km===0)return{min:0,km:0};
+  const k=it.km,min=k<=1?15:k<=5?30:k<=15?60:90;
+  return{min,km:k};
+}
+
+function dayItems(t,d){return t.items.filter(i=>i.day===d).sort((a,b)=>mins(a.start)-mins(b.start));}
+
+function validate(t){
+  const out=[];
+  (t.chosen||[]).forEach((iso,d)=>{
+    const list=dayItems(t,d);
+    for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
+      const a=list[i],b=list[j];
+      if(a.span||b.span)continue;
+      if(mins(a.start)<mins(b.end)&&mins(b.start)<mins(a.end))
+        out.push({level:"ERROR",day:d,item:b.id,other:a.id,msg:T("与「"+a.title+"」时间重叠","overlaps with \""+a.title+"\"")});
+    }
+    for(let i=1;i<list.length;i++){
+      const prev=list[i-1],cur=list[i];if(prev.span||cur.span)continue;
+      const gap=mins(cur.start)-mins(prev.end);
+      if(gap<0)continue;
+      const tr=transfer(prev,cur);
+      if(tr&&tr.min!==null&&gap<tr.min)
+        out.push({level:"WARNING",day:d,item:cur.id,other:prev.id,msg:T("换乘时间不足：需 "+tr.min+" 分钟，只有 "+gap+" 分钟","transfer needs "+tr.min+" min, only "+gap+" min free")});
+      if(gap>240)
+        out.push({level:"SUGGESTION",day:d,item:cur.id,other:prev.id,msg:T("空档 "+Math.round(gap/60)+" 小时，可考虑加入活动",Math.round(gap/60)+"h gap — consider adding something")});
+      if(tr&&tr.cross&&tr.manual)
+        out.push({level:"WARNING",day:d,item:cur.id,other:prev.id,msg:T("跨城交通需人工确认","cross-city transfer needs manual confirmation")});
+    }
+  });
+  return out;
+}
+
+/* ============================================================ derived state */
+function sections(t){
+  const m=matchDates(t),v=validate(t);
+  const errs=v.filter(x=>x.level==="ERROR").length,warns=v.filter(x=>x.level==="WARNING").length;
+  const datesDone=!!t.start;
+  const pool=t.proposals.filter(p=>!p.item);
+  const hotPool=pool.filter(p=>{const s=scoreProposal(p,t);return s.grade==="HIGH"||s.grade==="RECOMMENDED";});
+  const voted=t.members.filter(x=>x.voted).length;
+  const confirmed=t.members.filter(x=>x.confirmed).length;
+  const ideasDone=t.proposals.length>0&&hotPool.length===0&&voted*2>=t.members.length;
+  const planBlocked=errs>0;
+  const planDone=t.items.length>0&&errs===0&&warns===0;
+  const reviewDone=!!t.published;
+  const s={};
+  s.dates={state:datesDone?"done":(t.mode==="FIXED"?"done":"current"),
+    sum:datesDone?T(t.start.slice(5)+"–"+t.end.slice(5)+" 已选定 · "+m.replied+"/"+t.members.length+" 已回复",t.start.slice(5)+"–"+t.end.slice(5)+" chosen · "+m.replied+"/"+t.members.length+" replied")
+      :T(m.replied+"/"+t.members.length+" 已回复"+(m.provisional?"（结果为暂定）":"")+(m.windows[0]?" · 最佳 "+m.windows[0].start.label+"–"+m.windows[0].end.label:""),
+        m.replied+"/"+t.members.length+" replied"+(m.provisional?" (provisional)":"")+(m.windows[0]?" · best "+m.windows[0].start.label+"–"+m.windows[0].end.label:"")),
+    primary:datesDone?null:(t.mode==="FIXED"?null:
+      (state.role==="organiser"
+        ?(m.windows[0]?{label:T("选定 "+m.windows[0].start.label+"–"+m.windows[0].end.label,"Choose "+m.windows[0].start.label+"–"+m.windows[0].end.label),act:"chooseDates",arg:m.windows[0].idx}:{label:T("等待成员回复","Waiting for replies"),act:null,dis:T("还没有人回复日期","Nobody has replied yet")})
+        :{label:T("提交我的可用日期","Submit my dates"),act:"openReply",arg:""}))};
+  s.ideas={state:ideasDone?"done":(datesDone?"current":"todo"),
+    sum:t.proposals.length?T(t.proposals.length+" 个提案 · 投票率 "+voted+"/"+t.members.length+(hotPool.length?" · "+hotPool.length+" 项高票未排期":""),
+      t.proposals.length+" proposals · turnout "+voted+"/"+t.members.length+(hotPool.length?" · "+hotPool.length+" high-score unscheduled":""))
+      :T("还没有提案","No proposals yet"),
+    primary:t.proposals.length===0?{label:T("发起第一个提案","Add the first proposal"),act:"openProposal",arg:""}
+      :(hotPool.length&&state.role==="organiser"?{label:T("把 "+hotPool.length+" 项高票提案排进日程","Schedule "+hotPool.length+" high-score proposals"),act:"aiChip",arg:"pool"}
+        :(!state.myVote(t)?{label:T("给提案投票","Vote on proposals"),act:"scroll",arg:"#sec-ideas"}:null))};
+  s.plan={state:planBlocked?"blocked":(planDone?"done":(datesDone?"current":"todo")),
+    sum:t.items.length?T((t.chosen||[]).length+" 天 · "+t.items.filter(i=>!i.span).length+" 项 · "+(errs?errs+" 处强制冲突":(warns?warns+" 处风险":"无冲突")),
+      (t.chosen||[]).length+" days · "+t.items.filter(i=>!i.span).length+" items · "+(errs?errs+" blocking conflict(s)":(warns?warns+" risk(s)":"no conflicts")))
+      :T("日程还是空的","Itinerary is empty"),
+    primary:planBlocked?{label:T("先修冲突","Fix conflicts first"),act:"scroll",arg:"#item-"+v.filter(x=>x.level==="ERROR")[0].item,err:true}
+      :{label:T("添加行程项","Add an item"),act:"openItem",arg:""}};
+  s.review={state:reviewDone?"done":(planBlocked?"todo":(t.items.length?"current":"todo")),
+    sum:reviewDone?T("已发布 · "+t.published.at,"Published · "+t.published.at)
+      :T(confirmed+"/"+t.members.length+" 已确认"+(planBlocked?" · 有强制冲突，不能发布":""),confirmed+"/"+t.members.length+" confirmed"+(planBlocked?" · blocked by conflicts":"")),
+    primary:reviewDone?{label:T("重新打开","Reopen"),act:"reopen",arg:""}
+      :(state.role==="organiser"?{label:T("发布行程","Publish"),act:"publish",arg:"",dis:planBlocked?T("先修冲突才能发布","Fix conflicts before publishing"):(t.items.length?"":T("日程为空","Itinerary is empty"))}
+        :{label:t.feedback.some(f=>f.who==="Ada"&&f.rev===t.rev.plan)?T("已确认当前版本","You confirmed this revision"):T("确认当前版本","Confirm this revision"),act:"confirm",arg:"",dis:planBlocked?T("先修冲突","Fix conflicts first"):""})};
+  return{s,m,v,errs,warns,pool,hotPool,voted,confirmed};
+}
+
+/* ============================================================ state */
+const state={
+  theme:"light",screen:"trip",tripId:1,role:"organiser",view:"doc",rtab:"open",ropen:true,
+  open:{dates:false,ideas:false,plan:true,review:false},
+  drawer:null,modal:null,palette:null,flash:null,toast:null,adminTab:"overview",
+  auth:{tab:"login",email:"",code:"",sent:false,left:0,msg:""},
+  wiz:{step:1,title:"",city:"京都",zone:"Asia/Tokyo",mode:"FLEXIBLE",start:"2027-07-01",end:"2027-07-06",days:3},
+  me:{name:"Ada Chen",rev:3,server:"Ada Chen",conflict:false,draft:"Ada Chen"},
+  ai:{scope:"day2",cand:null,applied:[],log:[T("已读取：行程 rev 7、投票 rev 5","Read: itinerary rev 7, votes rev 5")]},
+  inboxRead:false,newOpinion:false
+};
+const trip=()=>TRIPS.find(t=>t.id===state.tripId);
+const meId=()=>state.role==="organiser"?"ada":"ben";
+state.myVote=t=>t.proposals.some(p=>p.votes[meId()]);
+state.myReply=t=>!!(t.replies&&t.replies[meId()]);
+
+/* ============================================================ actions */
+function toast(msg){state.toast=msg;render();setTimeout(()=>{if(state.toast===msg){state.toast=null;render();}},2600);}
+function go(sec,sel){
+  if(sec){state.open[sec]=true;}
+  state.flash=sel||("#sec-"+sec);
+  render();
+}
+function act(a,arg){
+  const t=trip();
+  switch(a){
+    case "screen":state.screen=arg;state.drawer=null;state.modal=null;state.ropen=arg==="trip";render();break;
+    case "trip":state.tripId=+arg;state.screen="trip";state.view="doc";state.open={dates:false,ideas:false,plan:true,review:false};render();break;
+    case "role":state.role=arg;render();break;
+    case "view":state.view=arg;render();break;
+    case "rtab":state.rtab=arg;render();break;
+    case "rtoggle":state.ropen=!state.ropen;render();break;
+    case "toggle":state.open[arg]=!state.open[arg];render();break;
+    case "lang":zh=!zh;render();break;
+    case "theme":state.theme=state.theme==="light"?"dark":"light";render();break;
+    case "scroll":{const el=$(arg);if(el){state.flash=arg;render();}break;}
+    case "oi":{const [sec,sel]=arg.split("|");go(sec,sel);break;}
+    case "chooseDates":{
+      const m=matchDates(t);const w=m.windows.find(x=>x.idx===+arg);
+      t.start=w.start.iso;t.end=w.end.iso;t.chosen=t.window.slice(w.idx,w.idx+t.duration).map(d=>d.iso);
+      t.state="SCHEDULING";t.rev.dates++;t.rev.plan++;
+      t.history.unshift({at:"06/03 12:00",who:"Ada",x:T("选定了 "+w.start.label+"–"+w.end.label,"Chose "+w.start.label+"–"+w.end.label)});
+      state.open.dates=false;state.open.ideas=true;
+      toast(T("日期已选定，主线进入「挑活动」","Dates chosen — moved to ")+T("「挑活动」","Ideas"));break;}
+    case "reply":{const v=arg;const r=t.replies[meId()]||"YYYYYYYY";const i=+v;t.replies=t.replies||{};t.replies[meId()]=r.slice(0,i)+"G"+r.slice(i+1);t.members.forEach(m=>{if(m.id===meId())m.replied=true;});t.rev.dates++;render();break;}
+    case "replyAll":{t.replies=t.replies||{};t.replies[meId()]="GGGGGGGG";t.members.forEach(m=>{if(m.id===meId())m.replied=true;});t.rev.dates++;toast(T("已提交我的可用日期","Dates submitted"));break;}
+    case "vote":{const [pid,choice]=arg.split("|");const p=t.proposals.find(x=>x.id===pid);p.votes[meId()]=choice;t.rev.ideas++;
+      t.members.forEach(m=>{if(m.id===meId())m.voted=true;});render();break;}
+    case "unvote":{const p=t.proposals.find(x=>x.id===arg);delete p.votes[meId()];t.rev.ideas++;render();break;}
+    case "comment":{const pid=arg;const v=window.prompt(T("评论内容","Comment"));if(!v)return;(t.comments[pid]=t.comments[pid]||[]).push({who:"Ada",text:v,at:"06/03 12:30"});t.rev.ideas++;state.newOpinion=true;t.members.forEach(m=>m.confirmed=false);render();break;}
+    case "schedule":{const p=t.proposals.find(x=>x.id===arg);const d=+(window.prompt(T("排到第几天（1–"+t.chosen.length+"）","Day (1–"+t.chosen.length+")"),"2")||2)-1;
+      const start=window.prompt(T("开始时间 HH:MM","Start HH:MM"),"17:00")||"17:00";
+      const id="n"+Date.now();const end=hm(mins(start)+p.dur);
+      t.items.push({id,day:d,start,end,title:p.name,cat:p.cat,city:t.cities[0],km:3.0,x:30+Math.random()*50,y:25+Math.random()*50,prop:p.id});
+      p.item=id;t.rev.plan++;t.rev.ideas++;
+      t.history.unshift({at:"06/03 12:40",who:"Ada",x:T("把「"+p.name+"」排进第 "+(d+1)+" 天","Scheduled \""+p.name+"\" on day "+(d+1))});
+      toast(T("已加入日程","Added to itinerary"));break;}
+    case "unschedule":{const p=t.proposals.find(x=>x.id===arg);t.items=t.items.filter(i=>i.id!==p.item);p.item=null;t.rev.plan++;render();break;}
+    case "fixItem":{const it=t.items.find(x=>x.id===arg);const v=window.prompt(T("新的开始时间 HH:MM","New start HH:MM"),"12:00");if(!v)return;
+      const dur=mins(it.end)-mins(it.start);it.start=v;it.end=hm(mins(v)+dur);t.rev.plan++;state.newOpinion=true;t.members.forEach(m=>m.confirmed=false);
+      t.history.unshift({at:"06/03 13:00",who:"Ada",x:T("调整了「"+it.title+"」到 "+v,"Moved \""+it.title+"\" to "+v)});render();break;}
+    case "ack":{const it=t.items.find(x=>x.id===arg);it.ack=true;t.rev.plan++;toast(T("已确认跨城交通时间","Cross-city transfer confirmed"));break;}
+    case "delItem":{t.items=t.items.filter(i=>i.id!==arg);t.proposals.forEach(p=>{if(p.item===arg)p.item=null;});t.rev.plan++;render();break;}
+    case "openItem":state.modal={type:"item"};render();break;
+    case "openProposal":state.modal={type:"proposal"};render();break;
+    case "openShift":state.modal={type:"shift",days:0};render();break;
+    case "shiftPreview":state.modal.days=+arg;render();break;
+    case "shiftApply":{const n=state.modal.days;const sh=d=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);};
+      t.start=sh(t.start);t.end=sh(t.end);t.chosen=t.chosen.map(sh);t.window=t.window.map((d,i)=>D(sh(d.iso),sh(d.iso).slice(5).replace("-","/"),d.dow));
+      t.rev.dates++;t.rev.plan++;state.newOpinion=true;t.members.forEach(m=>m.confirmed=false);
+      t.history.unshift({at:"06/03 13:20",who:"Ada",x:T("整体平移 "+(n>0?"+":"")+n+" 天","Shifted all dates "+(n>0?"+":"")+n+" days")});
+      state.modal=null;toast(T("日期已平移，需重新确认","Dates shifted — re-confirmation needed"));break;}
+    case "closeModal":state.modal=null;render();break;
+    case "drawer":state.drawer=arg;render();break;
+    case "drawerTab":state.drawer={type:state.drawer.type,tab:arg};render();break;
+    case "confirm":{t.feedback.push({who:"Ada",dec:"APPROVE",why:"",at:"06/03 13:30",rev:t.rev.plan});t.members.forEach(m=>{if(m.id===meId())m.confirmed=true;});t.rev.review++;toast(T("已确认当前版本","Revision confirmed"));break;}
+    case "fb":{const dec=arg;const why=window.prompt(T("理由（可留空）","Reason (optional)"),"")||"";
+      t.feedback.push({who:"Ada",dec,why,at:"06/03 13:35",rev:t.rev.plan});t.rev.review++;toast(T("意见已提交","Feedback submitted"));break;}
+    case "publish":{if(validate(t).some(x=>x.level==="ERROR")){toast(T("有强制冲突，不能发布","Blocking conflicts — cannot publish"));break;}
+      t.state="PUBLISHED";t.published={at:"06/03 14:00",by:"Ada",rev:t.rev.plan};t.rev.review++;
+      t.history.unshift({at:"06/03 14:00",who:"Ada",x:T("发布了行程","Published the itinerary")});
+      state.open={dates:false,ideas:false,plan:false,review:false};toast(T("已发布，主线进入「旅途中」","Published — now in trip mode"));break;}
+    case "reopen":{t.state="SCHEDULING";t.published=null;t.rev.review++;t.members.forEach(m=>m.confirmed=false);
+      t.history.unshift({at:"06/03 14:30",who:"Ada",x:T("重新打开了行程","Reopened the itinerary")});render();break;}
+    case "invite":{state.modal={type:"invite"};render();break;}
+    case "copyInvite":{state.modal.invite="http://localhost:8080/invite/7f3a91c2";render();break;}
+    case "removeMember":{const m=t.members.find(x=>x.id===arg);if(m.org){toast(T("不能移除组织者","Cannot remove the organiser"));break;}
+      t.members=t.members.filter(x=>x.id!==arg);delete t.replies[arg];t.proposals.forEach(p=>delete p.votes[arg]);t.rev.ideas++;t.rev.dates++;
+      toast(T("已移除 "+m.name+"，其日期回复与投票已清理","Removed "+m.name+"; replies and votes cleaned"));break;}
+    case "transfer":{t.members.forEach(m=>m.org=m.id===arg);toast(T("已转让组织者","Organiser transferred"));break;}
+    case "cancelTrip":{t.state="CANCELLED";t.cancelReason=T("组织者取消","Cancelled by organiser");render();break;}
+    case "aiChip":aiChip(arg);break;
+    case "aiApply":{applyCandidate(state.ai.cand);break;}
+    case "aiDiscard":state.ai.cand=null;render();break;
+    case "aiUndo":{undoCandidate(arg);break;}
+    case "aiScope":state.ai.scope=arg;render();break;
+    case "bump":{t.rev.plan++;t.rev.ideas++;state.ai.stale=true;toast(T("模拟：其他成员改了行程（rev 变化）","Simulated: someone else changed the itinerary"));break;}
+    case "newOpinion":{state.newOpinion=true;t.members.forEach(m=>m.confirmed=false);toast(T("模拟：出现新意见，需重新确认","Simulated: new opinion — re-confirmation needed"));break;}
+    case "reset":location.reload();break;
+    case "authTab":state.auth.tab=arg;state.auth.msg="";render();break;
+    case "sendCode":{state.auth.sent=true;state.auth.left=60;state.auth.msg=T("验证码已发送，10 分钟内有效（演示：任意 6 位数字）","Code sent, valid 10 min (demo: any 6 digits)");render();break;}
+    case "authGo":{state.screen="trips";toast(T("已登录","Signed in"));break;}
+    case "wizStep":state.wiz.step=+arg;render();break;
+    case "wizMode":state.wiz.mode=arg;render();break;
+    case "wizCreate":{const w=state.wiz;const id=TRIPS.length+1;
+      const win=[];for(let i=0;i<6;i++){const d=new Date(w.start+"T00:00:00");d.setDate(d.getDate()+i);const iso=d.toISOString().slice(0,10);win.push(D(iso,iso.slice(5).replace("-","/"),"一二三四五六日"[d.getDay()===0?6:d.getDay()-1]));}
+      TRIPS.push(mkTrip({id,title:w.title||T("未命名旅行","Untitled trip"),titleEn:w.title||"Untitled trip",mode:w.mode,state:w.mode==="FIXED"?"SCHEDULING":"COLLECTING",
+        window:win,duration:w.days,cities:[w.city],zone:w.zone,start:w.mode==="FIXED"?w.start:null,end:w.mode==="FIXED"?w.end:null,
+        chosen:w.mode==="FIXED"?win.slice(0,w.days).map(d=>d.iso):null,
+        members:[{id:"ada",name:"Ada",org:true,replied:false,voted:false,confirmed:false}],
+        history:[{at:"06/03 15:00",who:"Ada",x:T("创建了旅行","Created the trip")}]}));
+      state.tripId=id;state.screen="trip";state.open={dates:true,ideas:false,plan:false,review:false};toast(T("旅行已创建","Trip created"));break;}
+    case "inboxOpen":{state.inboxRead=true;state.screen="inbox";render();break;}
+    case "inboxGo":{const [tid,sec,sel]=arg.split("|");state.tripId=+tid;state.screen="trip";state.ropen=true;go(sec,sel);break;}
+    case "adminTab":state.adminTab=arg;render();break;
+    case "restrict":{state.modal={type:"restrict",user:arg};render();break;}
+    case "restrictGo":{state.modal.done=true;render();break;}
+    case "meSave":{if(state.me.draft!==state.me.server){state.me.conflict=true;render();break;}
+      state.me.name=state.me.draft;state.me.rev++;toast(T("昵称已更新","Name updated"));break;}
+    case "meKeep":{state.me.name=state.me.draft;state.me.server=state.me.draft;state.me.conflict=false;state.me.rev++;toast(T("已保留我的修改并覆盖","Kept my edit"));break;}
+    case "meTake":{state.me.draft=state.me.server;state.me.name=state.me.server;state.me.conflict=false;state.me.rev++;toast(T("已采用服务器最新值","Took server value"));break;}
+    case "meConflict":{state.me.server="Ada C.";state.me.rev++;state.me.draft="Ada Chen";state.me.conflict=true;render();break;}
+    case "join":{state.screen="trips";toast(T("已加入旅行","Joined the trip"));break;}
+  }
+}
+
+function aiChip(kind){
+  const t=trip();
+  if(kind==="fix"){
+    state.ai.cand={kind:"fix",title:T("修掉第 2 天的时间重叠","Resolve the day-2 overlap"),
+      bullets:[T("金阁寺 10:30–12:00 → 06/05 14:00–16:00","Kinkaku-ji 10:30–12:00 → 06/05 14:00–16:00"),
+               T("三十三间堂 06/05 14:00–16:00 → 16:30–18:30","Sanjusangendo 06/05 14:00–16:00 → 16:30–18:30"),
+               T("新干线 16:30–19:00 → 19:30–22:00","Shinkansen 16:30–19:00 → 19:30–22:00")],
+      impact:T("行程 rev 7 → 8 · 需重新确认","Itinerary rev 7 → 8 · re-confirmation needed"),
+      patch:[["i5",{day:2,start:"14:00",end:"16:00",km:4.5,x:34,y:22}],["i10",{start:"16:30",end:"18:30"}],["i11",{start:"19:30",end:"22:00"}]]};
+  }else if(kind==="pool"){
+    state.ai.cand={kind:"pool",title:T("把 2 项高票提案排进日程","Schedule 2 high-score proposals"),
+      bullets:[T("哲学之道 → 06/03 17:00–18:30","Philosopher's Path → 06/03 17:00–18:30"),
+               T("三十三间堂 → 06/04 17:00–18:30","Sanjusangendo → 06/04 17:00–18:30")],
+      impact:T("行程 rev 7 → 8 · 投票 rev 5 → 6","Itinerary rev 7 → 8 · votes rev 5 → 6"),
+      patch:"pool"};
+  }else if(kind==="loose"){
+    state.ai.cand={kind:"loose",title:T("第 2 天排松一点","Make day 2 lighter"),
+      bullets:[T("二条城 14:30–16:30 → 15:00–17:00","Nijo Castle 14:30–16:30 → 15:00–17:00"),
+               T("当天只保留 3 项，留出 2 小时空档","Keep 3 items, leave a 2h gap")],
+      impact:T("行程 rev 7 → 8","Itinerary rev 7 → 8"),
+      patch:[["i7",{start:"15:00",end:"17:00"}]]};
+  }else if(kind==="why"){
+    state.ai.log.push(T("推荐 06/03–06/05：4/4 整段可用，得分 100（完美）。次优 06/02–06/04 需 1 人协调。","Best 06/03–06/05: 4/4 fully free, score 100 (Perfect). Next 06/02–06/04 needs 1 coordination."));
+    render();return;
+  }else if(kind==="check"){
+    state.ai.log.push(T("发布前检查：强制冲突 0、风险 1（跨城需确认）、确认 2/4。","Pre-publish check: 0 blocking, 1 risk (cross-city), 2/4 confirmed."));
+    render();return;
+  }
+  state.ai.stale=false;render();
+}
+function applyCandidate(c){
+  const t=trip();state.ai.applied.push(JSON.stringify(t.items));
+  if(c.patch==="pool"){
+    const add=(pid,day,start)=>{const p=t.proposals.find(x=>x.id===pid);const id="a"+pid;
+      t.items.push({id,day,start,end:hm(mins(start)+p.dur),title:p.name,cat:p.cat,city:t.cities[0],km:3.0,x:40,y:30,prop:pid});p.item=id;};
+    add("p9",0,"17:00");add("p8",1,"17:00");t.rev.ideas++;
+  }else{
+    c.patch.forEach(([id,ch])=>{const it=t.items.find(x=>x.id===id);Object.assign(it,ch);});
+    if(c.kind==="fix"){const p=t.proposals.find(x=>x.id==="p5");if(p)p.item="i5";}
+  }
+  t.rev.plan++;state.newOpinion=true;t.members.forEach(m=>m.confirmed=false);
+  t.history.unshift({at:"06/03 13:45",who:T("助手（Ada 确认）","Assistant (confirmed by Ada)"),x:c.title});
+  state.ai.cand=null;state.ai.last=c.title;toast(T("已写入行程，可撤销","Applied — undo available"));
+}
+function undoCandidate(i){
+  const t=trip();const snap=JSON.parse(state.ai.applied[i]);t.items=snap;
+  t.proposals.forEach(p=>{if(!t.items.some(x=>x.id===p.item))p.item=null;});
+  state.ai.applied.splice(i,1);t.rev.plan++;toast(T("已撤销","Undone"));
+}
+
+/* ============================================================ open items */
+function openItems(t){
+  const d=sections(t),out=[];
+  t.members.forEach(m=>{
+    if(!m.replied)out.push({lv:"warn",tx:T(m.name+" 还没回复日期",m.name+" hasn't replied with dates"),go:["dates","#sec-dates"]});
+    else if(!m.voted&&t.proposals.length)out.push({lv:"info",tx:T(m.name+" 还没投票",m.name+" hasn't voted"),go:["ideas","#sec-ideas"]});
+    else if(!m.confirmed&&t.items.length)out.push({lv:"info",tx:T(m.name+" 还没确认当前版本",m.name+" hasn't confirmed this revision"),go:["review","#sec-review"]});
+  });
+  d.v.forEach(x=>{
+    const it=t.items.find(i=>i.id===x.item);
+    out.push({lv:x.level==="ERROR"?"err":(x.level==="WARNING"?"warn":"info"),
+      tx:T((it?it.title:"")+" · "+x.msg,(it?it.title:"")+" · "+x.msg),go:["plan","#item-"+x.item]});
+  });
+  if(d.hotPool.length)out.push({lv:"warn",tx:T(d.hotPool.length+" 项高票提案未排进日程",d.hotPool.length+" high-score proposals unscheduled"),go:["ideas","#pool"]});
+  if(state.newOpinion)out.push({lv:"warn",tx:T("行程已变更，需要重新确认","Itinerary changed — re-confirmation needed"),go:["review","#sec-review"]});
+  return out;
+}
+
+/* ============================================================ render: shell */
+function badgeFor(st){
+  if(st==="done")return'<span class="badge ok">✓ '+T("已完成","Done")+"</span>";
+  if(st==="current")return'<span class="badge">'+T("进行中","In progress")+"</span>";
+  if(st==="blocked")return'<span class="badge err">'+T("被阻塞","Blocked")+"</span>";
+  return'<span class="badge mute">'+T("未开始","Not started")+"</span>";
+}
+function stateBadge(t){
+  const map={COLLECTING:["收日期","Collecting dates","info"],SCHEDULING:["排期中","Scheduling","amber"],PUBLISHED:["已发布","Published","ok"],ONGOING:["进行中","Ongoing","ok"],COMPLETED:["已结束","Completed","mute"],CANCELLED:["已取消","Cancelled","err"]};
+  const m=map[t.state]||map.COLLECTING;
+  return'<span class="badge '+m[2]+'">'+T(m[0],m[1])+"</span>";
+}
+function renderRibbon(){
+  const scr=[["trip",T("旅行文档","Trip document")],["trips",T("旅行列表","Trip list")],["new",T("新建旅行","New trip")],["invite",T("邀请页","Invite")],["login",T("登录/注册/找回","Auth")],["inbox",T("收件箱","Inbox")],["me",T("个人中心","Profile")],["admin",T("管理端","Admin")]];
+  return'<div id="ribbon"><b>'+T("探索原型 B · 旅行活文档","Prototype B · living document")+"</b>"
+    +'<span class="sep">|</span>'+T("屏幕","Screen")+' <select data-act="screen">'
+    +scr.map(s=>'<option value="'+s[0]+'"'+(state.screen===s[0]?" selected":"")+">"+s[1]+"</option>").join("")
+    +"</select>"
+    +'<span class="sep">|</span>'+T("身份","Role")+' <select data-act="role">'
+    +'<option value="organiser"'+(state.role==="organiser"?" selected":"")+">"+T("组织者 Ada","Organiser Ada")+"</option>"
+    +'<option value="member"'+(state.role==="member"?" selected":"")+">"+T("成员 Ben","Member Ben")+"</option></select>"
+    +'<span class="sep">|</span>'
+    +'<button data-act="bump">'+T("模拟他人修改","Simulate remote edit")+"</button>"
+    +'<button data-act="newOpinion">'+T("模拟新意见","Simulate new opinion")+"</button>"
+    +'<button data-act="reset">'+T("重置","Reset")+"</button>"
+    +'<span class="push"></span>'
+    +'<button data-act="lang">'+(zh?"English":"中文")+"</button>"
+    +'<button data-act="theme">'+(state.theme==="light"?T("深色","Dark"):T("浅色","Light"))+"</button>"
+    +"</div>";
+}
+function renderRail(){
+  const t=trip();
+  const items=TRIPS.map(x=>{
+    const d=sections(x);const n=openItems(x).length;
+    return'<button data-act="trip" data-arg="'+x.id+'" class="'+(x.id===state.tripId&&state.screen==="trip"?"on":"")+'" title="'+esc(x.title)+'">'
+      +'<span class="ic">✈</span><span class="tripname">'+esc(zh?x.title:x.titleEn)+"</span>"
+      +(n?'<span class="cnt'+(d.errs?" err":"")+'">'+n+"</span>":"")+"</button>";
+  }).join("");
+  const unread=4;
+  return'<nav id="rail" aria-label="'+T("全局导航","Global")+'">'
+    +'<div class="brand">Trip<i>Sync</i></div>'
+    +'<div class="grp">'+T("旅行","Trips")+"</div>"+items
+    +'<button data-act="screen" data-arg="new"><span class="ic">＋</span>'+T("新建旅行","New trip")+"</button>"
+    +'<div class="grp">'+T("个人","Personal")+"</div>"
+    +'<button data-act="inboxOpen" class="'+(state.screen==="inbox"?"on":"")+'"><span class="ic">✉</span>'+T("收件箱","Inbox")+(state.inboxRead?"":'<span class="cnt">'+unread+"</span>")+"</button>"
+    +'<button data-act="screen" data-arg="me" class="'+(state.screen==="me"?"on":"")+'"><span class="ic">☺</span>'+T("个人中心","Profile")+"</button>"
+    +'<button data-act="screen" data-arg="admin" class="'+(state.screen==="admin"?"on":"")+'"><span class="ic">⚙</span>'+T("管理端","Admin")+"</button>"
+    +'<div class="grp">'+T("当前旅行","This trip")+"</div>"
+    +'<button data-act="drawer" data-arg="members"><span class="ic">👥</span>'+T("成员与设置","Members & settings")+"</button>"
+    +'<button data-act="drawer" data-arg="history"><span class="ic">↺</span>'+T("变更历史","History")+"</button>"
+    +'<button data-act="rtoggle"><span class="ic">✦</span>'+(state.ropen?T("收起右栏","Hide panel"):T("展开右栏","Show panel"))+"</button>"
+    +'<div class="foot"><div class="me"><span class="av">A</span><div><div style="font-size:13px;color:#fff">'+esc(state.me.name)+'</div><small style="color:#8fb0c4">'+T("组织者","Organiser")+'</small></div></div>'
+    +'<button data-act="screen" data-arg="login"><span class="ic">⇥</span>'+T("退出登录","Sign out")+"</button></div>"
+    +"</nav>";
+}
+
+/* ============================================================ render: document */
+function secHead(id,title,sum,st,rev,primary){
+  return'<button class="sec-h" data-act="toggle" data-arg="'+id+'" aria-expanded="'+(state.open[id]?"true":"false")+'">'
+    +'<span class="sec-ic">'+(st==="done"?"✓":(st==="blocked"?"!":""))+"</span>"
+    +'<span class="sec-tt"><b>'+title+"</b>"+badgeFor(st)+'<span class="sec-sum">'+sum+"</span></span>"
+    +(rev?'<span class="sec-rev" title="'+T("该小节关注的版本域","Revision domain this section watches")+'">rev '+rev+"</span>":"")
+    +(primary?'<span class="go'+(primary.err?" err":"")+'" role="button" tabindex="0" data-act="'+primary.act+'" data-arg="'+(primary.arg||"")+'"'
+        +(primary.dis?' aria-disabled="true" style="opacity:.55"':"")+">"+primary.label+"</span>":"")
+    +'<span class="sec-chev">▾</span></button>';
+}
+function primaryBtn(p){
+  if(!p)return"";
+  if(p.dis)return'<button class="go" disabled title="'+esc(p.dis)+'">'+p.label+"</button>";
+  return'<button class="go'+(p.err?" err":"")+'" data-act="'+p.act+'" data-arg="'+(p.arg||"")+'">'+p.label+"</button>";
+}
+
+function heatGrid(t,m){
+  const top=m.windows.slice(0,3);
+  const inWin=i=>top.some(w=>i>=w.idx&&i<w.idx+t.duration);
+  const rows=t.members.map(mem=>{
+    const r=(t.replies&&t.replies[mem.id])||null;
+    const cells=t.window.map((d,i)=>{
+      const v=r?r[i]:null;
+      const cls=v??"N";
+      const sym=v==="G"?"✓":(v==="Y"?"~":(v==="R"?"✕":"–"));
+      const lab=v==="G"?T("可","Yes"):(v==="Y"?T("可协调","Maybe"):(v==="R"?T("不可","No"):T("未回复","No reply")));
+      return'<td class="'+cls+(inWin(i)?" win":"")+'" title="'+mem.name+" · "+d.label+" · "+lab+'">'+sym+"</td>";
+    }).join("");
+    return"<tr><th class=\"rowh\">"+esc(mem.name)+(mem.org?' <span class="badge navy" style="font-size:10px;padding:0 6px">'+T("组织者","Org")+"</span>":"")
+      +(r?"":' <span class="badge warn" style="font-size:10px;padding:0 6px">'+T("未回复","No reply")+"</span>")+"</th>"+cells+"</tr>";
+  }).join("");
+  return'<table class="heat"><thead><tr><th class="rowh"></th>'
+    +t.window.map((d,i)=>"<th>"+d.label+'<br><span class="lg">'+d.dow+"</span></th>").join("")
+    +"</tr></thead><tbody>"+rows+"</tbody></table>"
+    +'<div class="row" style="margin-top:6px"><small>'+T("✓ 可 · ~ 可协调 · ✕ 不可 · – 未回复；下划线列属于推荐窗口","✓ yes · ~ maybe · ✕ no · – no reply; underlined columns are in a recommended window")+"</small></div>";
+}
+function windowList(t,m){
+  if(!m.windows.length)return'<div class="why">'+T("还没有人回复，匹配结果为空。","No replies yet — nothing to match.")+"</div>";
+  return'<div class="winlist">'+m.windows.slice(0,3).map((w,i)=>{
+    const g=GRADE[w.grade];
+    return'<div class="win'+(i===0?" top":"")+'"><div class="dates">'+w.start.label+"–"+w.end.label+"</div>"
+      +'<span class="badge '+(w.grade==="PERFECT"?"ok":(w.grade==="FLEXIBLE"?"":(w.grade==="PARTIAL"?"warn":"err")))+'">'+T(g[0],g[1])+"</span>"
+      +'<div class="sc"><div class="bar"><i style="width:'+w.score+'%"></i></div>'
+      +'<small>'+T("得分 "+w.score.toFixed(0)+" · "+w.av+" 可 / "+w.mb+" 需协调 / "+w.un+" 不可","score "+w.score.toFixed(0)+" · "+w.av+" yes / "+w.mb+" maybe / "+w.un+" no")+"</small></div>"
+      +(w.coord.length?'<span class="badge amber">'+T("需协调 "+w.coord.join("、"),"coordinate "+w.coord.join(", "))+"</span>":"")
+      +(state.role==="organiser"&&!t.start?'<button class="go sm" data-act="chooseDates" data-arg="'+w.idx+'">'+T("选定","Choose")+"</button>":"")
+      +"</div>";
+  }).join("")+"</div>"
+    +(m.provisional?'<div class="why">'+T("还有成员没回复，当前结果为暂定；全部回复后会自动重算。","Some members haven't replied — results are provisional and recomputed when they do.")+"</div>":"")
+    +(m.expand?'<div class="why">'+T("没有全员可用的窗口"+(m.shorter?"；最长连续可行 "+m.shorter+" 天，可考虑缩短行程或扩大候选范围":"")+"。","No window works for everyone"+(m.shorter?"; the longest feasible run is "+m.shorter+" days — consider shortening or widening the range":"")+".")+"</div>":"");
+}
+
+function datesBody(t,d){
+  const m=d.m;
+  return heatGrid(t,m)+windowList(t,m)
+    +'<div class="more"><button class="ghost sm" data-act="openShift">'+T("整体平移日期（预览 → 确认）","Shift all dates (preview → confirm)")+"</button>"
+    +'<button class="ghost sm" data-act="scroll" data-arg="#sec-plan">'+T("看日程","View itinerary")+"</button>"
+    +(state.role==="member"?'<button class="ghost sm" data-act="replyAll">'+T("一键全部标记为可用","Mark all available")+"</button>":"")
+    +"</div>";
+}
+
+function proposalCard(t,p,pool){
+  const s=scoreProposal(p,t),g=VGRADE[s.grade];
+  const mine=p.votes[meId()];
+  const votes=t.members.map(m=>{const v=p.votes[m.id];
+    return'<span class="vote '+(v||"")+(m.id===meId()?" mine":"")+'">'+esc(m.name)+" · "+(v==="int"?T("感兴趣","Interested"):(v==="neu"?T("中立","Neutral"):(v==="ag"?T("不感兴趣","Not interested"):T("未投","—"))))+"</span>";}).join("");
+  const cm=(t.comments[p.id]||[]).map(c=>'<div><span class="who">'+esc(c.who)+'</span> <small>'+c.at+"</small><br>"+esc(c.text)+"</div>").join("");
+  return'<div class="prop'+(pool?" pool":"")+'" id="prop-'+p.id+'"><div class="row">'
+    +'<span class="nm">'+esc(zh?p.name:p.en)+"</span>"
+    +'<span class="badge mute">'+esc(p.cat)+" · "+p.dur+T(" 分钟"," min")+"</span>"
+    +'<span class="badge '+(s.grade==="HIGH"?"ok":(s.grade==="RECOMMENDED"?"":(s.grade==="DISCUSS"?"warn":(s.grade==="LOW"?"err":"mute"))))+'">'+T(g[0],g[1])+"</span>"
+    +(s.score!==null?'<small>'+T("兴趣分 "+s.score.toFixed(0)+" · 投票率 "+Math.round(s.turnout*100)+"%","score "+s.score.toFixed(0)+" · turnout "+Math.round(s.turnout*100)+"%")+"</small>":"")
+    +'<span class="push"></span>'
+    +(p.item?'<span class="badge ok">'+T("已排期","Scheduled")+"</span>":'<span class="badge warn">'+T("未排期","Unscheduled")+"</span>")
+    +"</div>"
+    +(s.score!==null?'<div class="bar" style="margin-top:7px"><i style="width:'+s.score+'%"></i></div>':"")
+    +'<div class="votes">'+votes+"</div>"
+    +'<div class="row" style="margin-top:8px">'
+    +["int","neu","ag"].map(c=>'<button class="sm'+(mine===c?" go":"")+'" data-act="vote" data-arg="'+p.id+"|"+c+'">'
+      +(c==="int"?T("感兴趣","Interested"):(c==="neu"?T("中立","Neutral"):T("不感兴趣","Not interested")))+"</button>").join("")
+    +(mine?'<button class="ghost sm" data-act="unvote" data-arg="'+p.id+'">'+T("撤回","Withdraw")+"</button>":"")
+    +'<span class="push"></span>'
+    +'<button class="ghost sm" data-act="comment" data-arg="'+p.id+'">'+T("评论","Comment")+"</button>"
+    +(p.item?'<button class="ghost sm" data-act="unschedule" data-arg="'+p.id+'">'+T("移出日程","Remove from itinerary")+"</button>"
+      :'<button class="sm" data-act="schedule" data-arg="'+p.id+'">'+T("加入日程","Add to itinerary")+"</button>")
+    +"</div>"
+    +(cm?'<div class="cm">'+cm+"</div>":"")
+    +"</div>";
+}
+
+function ideasBody(t,d){
+  const list=t.proposals.map(p=>proposalCard(t,p,false)).join("");
+  const pool=d.pool.map(p=>proposalCard(t,p,true)).join("");
+  return(t.proposals.length?'<div class="plist">'+list+"</div>":'<div class="why">'+T("还没有提案。任何成员都可以发起。","No proposals yet — any member can add one.")+"</div>")
+    +'<div class="more"><button class="sm" data-act="openProposal">'+T("＋ 发起提案","＋ Add proposal")+"</button>"
+    +'<button class="ghost sm" data-act="aiChip" data-arg="pool">'+T("让助手按票数排进日程","Let the assistant schedule by score")+"</button>"
+    +'<button class="ghost sm" data-act="view" data-arg="table">'+T("表格视图看全部","See all in table view")+"</button>"
+    +"</div>"
+    +(pool?'<h3 style="margin-top:16px" id="pool">'+T("未排期池（"+d.pool.length+"）","Unscheduled pool ("+d.pool.length+")")+"</h3>"
+      +'<div class="poolbox"><small>'+T("票数够高但还没排进日程的提案放在这里，可直接拖进某一天（此处用「加入日程」按钮）。","High-scoring proposals that aren't on the itinerary yet live here; drag them onto a day (button here).")+"</small>"
+      +'<div class="plist" style="margin-top:8px">'+pool+"</div></div>":"");
+}
+
+function itemRow(t,it,d,v){
+  const iss=v.filter(x=>x.item===it.id);
+  const idx=dayItems(t,it.day);const pos=idx.findIndex(x=>x.id===it.id);
+  const prev=pos>0?idx[pos-1]:null;const tr=prev?transfer(prev,it):null;
+  const cls=iss.some(x=>x.level==="ERROR")?"err":(iss.some(x=>x.level==="WARNING")?"warn":"");
+  return'<div class="item '+cls+'" id="item-'+it.id+'"><div class="tm">'+it.start+"–"+it.end
+    +(it.span?'<br><small>'+T("跨夜","overnight")+"</small>":"")+"</div>"
+    +'<div><div class="tt">'+esc(it.title)+' <span class="badge mute">'+esc(it.cat)+"</span>"
+    +(it.city!==t.cities[0]?' <span class="badge info">'+esc(it.city)+"</span>":"")+"</div>"
+    +'<div class="tr">'
+    +(tr?'<span class="badge '+(tr.unknown?"mute":(tr.cross?"warn":""))+'">'
+      +(tr.unknown?T("交通：未知距离","transfer: unknown distance")
+        :(tr.cross?T("跨城 "+tr.min+" 分钟 · 需人工确认","cross-city "+tr.min+" min · confirm manually")
+          :T("交通 "+tr.min+" 分钟（"+(tr.km||0)+" km）","transfer "+tr.min+" min ("+(tr.km||0)+" km)")))+"</span>":"")
+    +"</div>"
+    +iss.map(x=>'<div class="issue"><span class="lv '+x.level+'">'+x.level+"</span><span>"+x.msg+"</span>"
+      +(x.level==="ERROR"?'<button class="sm" data-act="fixItem" data-arg="'+it.id+'">'+T("改时间","Move")+"</button>":"")
+      +(tr&&tr.cross&&tr.manual?'<button class="sm" data-act="ack" data-arg="'+it.id+'">'+T("确认","Confirm")+"</button>":"")
+      +"</div>").join("")
+    +'<div class="row" style="margin-top:6px">'
+    +'<button class="ghost sm" data-act="fixItem" data-arg="'+it.id+'">'+T("编辑","Edit")+"</button>"
+    +'<button class="ghost sm" data-act="delItem" data-arg="'+it.id+'">'+T("删除","Delete")+"</button>"
+    +'<button class="ghost sm" data-act="scroll" data-arg="#prop-'+(it.prop||"")+'">'+T("看提案","Proposal")+"</button>"
+    +"</div></div></div>";
+}
+function planBody(t,d){
+  if(!t.chosen)return'<div class="why">'+T("日期还没定，先在「日期」小节选定窗口。","Dates aren't fixed yet — choose a window in the Dates section first.")+"</div>";
+  const days=t.chosen.map((iso,i)=>{
+    const list=dayItems(t,i);
+    return'<div class="day"><div class="day-h"><b>'+T("第 "+(i+1)+" 天","Day "+(i+1))+"</b><span>"+iso+"</span>"
+      +'<span class="badge mute">'+list.filter(x=>!x.span).length+T(" 项"," items")+"</span>"
+      +'<span class="push"></span><button class="ghost sm" data-act="openItem">'+T("＋ 添加","＋ Add")+"</button></div>"
+      +(list.length?list.map(it=>itemRow(t,it,i,d.v)).join(""):'<div style="padding:12px"><small>'+T("这一天还是空的","Nothing planned for this day")+"</small></div>")
+      +"</div>";
+  }).join("");
+  return days
+    +(d.v.length?'<h3 style="margin-top:14px">'+T("校验结果（"+d.v.length+"）","Validation ("+d.v.length+")")+"</h3>"
+      +'<div class="card">'+["ERROR","WARNING","SUGGESTION"].map(lv=>{
+        const xs=d.v.filter(x=>x.level===lv);if(!xs.length)return"";
+        return'<div class="issue" style="margin:6px 0"><span class="lv '+lv+'">'+lv+"</span><span>"+xs.length+T(" 条 · "," item(s) · ")+esc(xs[0].msg)+"</span></div>";
+      }).join("")+"</div>":'<div class="why">'+T("✓ 没有冲突、风险或建议。","✓ No conflicts, risks or suggestions.")+"</div>")
+    +'<div class="more"><button class="sm" data-act="openItem">'+T("＋ 添加行程项","＋ Add item")+"</button>"
+    +'<button class="ghost sm" data-act="aiChip" data-arg="fix">'+T("让助手修冲突","Let the assistant fix conflicts")+"</button>"
+    +'<button class="ghost sm" data-act="view" data-arg="calendar">'+T("日历视图","Calendar view")+"</button>"
+    +'<button class="ghost sm" data-act="view" data-arg="map">'+T("地图视图","Map view")+"</button>"
+    +"</div>";
+}
+
+function reviewBody(t,d){
+  const f=t.feedback.map(x=>{
+    const dec=x.dec==="APPROVE"?["同意","Approve","ok"]:x.dec==="RESERVE"?["有保留","With reservations","warn"]:["反对","Against","err"];
+    const stale=x.rev!==t.rev.plan;
+    return'<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line-2)"><b>'+esc(x.who)+"</b>"
+      +'<span class="badge '+dec[2]+'">'+T(dec[0],dec[1])+"</span>"
+      +(x.why?'<small>'+esc(x.why)+"</small>":"")
+      +(stale?'<span class="badge warn">'+T("针对旧版本 rev "+x.rev,"for rev "+x.rev)+"</span>":"")
+      +'<span class="push"></span><small>'+x.at+"</small></div>";
+  }).join("");
+  return'<div class="card" style="margin-bottom:10px"><h3>'+T("发布前检查","Pre-publish checks")+"</h3>"
+    +'<div class="kv"><dt>'+T("强制冲突","Blocking")+'</dt><dd>'+(d.errs?'<span class="badge err">'+d.errs+T(" 处 · 必须先修"," must be fixed")+"</span>":'<span class="badge ok">0</span>')+"</dd>"
+    +"<dt>"+T("风险","Risks")+"</dt><dd>"+(d.warns?'<span class="badge warn">'+d.warns+T(" 处 · 可带风险发布"," allowed with risk")+"</span>":'<span class="badge ok">0</span>')+"</dd>"
+    +"<dt>"+T("确认进度","Confirmations")+"</dt><dd>"+d.confirmed+"/"+t.members.length
+    +(state.newOpinion?' <span class="badge warn">'+T("行程已变更，需重新确认","changed — re-confirm")+"</span>":"")+"</dd>"
+    +"<dt>"+T("发布不要求全员一致","Unanimity")+"</dt><dd><small>"+T("不要求，但出现新意见后需重新确认当前版本","not required, but new opinions invalidate confirmations")+"</small></dd></div></div>"
+    +'<h3>'+T("审核意见","Feedback")+"</h3>"+(f||'<div class="why">'+T("还没有人提交意见。","No feedback yet.")+"</div>")
+    +'<div class="row" style="margin-top:10px">'
+    +'<button class="sm" data-act="fb" data-arg="APPROVE">'+T("同意","Approve")+"</button>"
+    +'<button class="sm" data-act="fb" data-arg="RESERVE">'+T("有保留","With reservations")+"</button>"
+    +'<button class="sm" data-act="fb" data-arg="AGAINST">'+T("反对","Against")+"</button>"
+    +'<span class="push"></span>'+primaryBtn(d.s.review.primary)
+    +"</div>"
+    +(t.published?'<div class="why">'+T("已发布于 "+t.published.at+" · 版本 rev "+t.published.rev+" · 成员可见","Published "+t.published.at+" · rev "+t.published.rev+" · visible to members")+"</div>":"")
+    +'<div class="more"><button class="ghost sm" data-act="drawer" data-arg="history">'+T("变更历史","History")+"</button>"
+    +'<button class="ghost sm" data-act="view" data-arg="table">'+T("完整列表","Full lists")+"</button></div>";
+}
+
+function lensCalendar(t,d){
+  return'<div class="cal">'+(t.chosen||[]).map((iso,i)=>{
+    const list=dayItems(t,i).filter(x=>!x.span);
+    return'<div class="calcol"><div class="h">'+T("第 "+(i+1)+" 天","Day "+(i+1))+" · "+iso+"</div><div class=\"b\">"
+      +(list.map(it=>{const bad=d.v.some(x=>x.item===it.id&&x.level==="ERROR"),wr=d.v.some(x=>x.item===it.id&&x.level==="WARNING");
+        return'<div class="calblk'+(bad?" err":(wr?" warn":""))+'"><b>'+it.start+"</b> "+esc(it.title)+(bad?" ⚠":"")+"</div>";}).join("")||'<small>'+T("空","empty")+"</small>")
+      +"</div></div>";
+  }).join("")+"</div>";
+}
+function lensMap(t,d){
+  const days=(t.chosen||[]).map((iso,i)=>dayItems(t,i).filter(x=>!x.span));
+  let lines="",n=0;
+  days.forEach((list,di)=>{
+    const col=["#006c65","#2b5b78","#e9a23b"][di%3];
+    for(let i=1;i<list.length;i++)lines+='<line x1="'+list[i-1].x+'%" y1="'+list[i-1].y+'%" x2="'+list[i].x+'%" y2="'+list[i].y+'%" stroke="'+col+'" stroke-width="2" stroke-dasharray="4 3" opacity=".7"/>';
+  });
+  const pins=days.map((list,di)=>list.map(it=>{
+    const bad=d.v.some(x=>x.item===it.id&&x.level==="ERROR");
+    return'<div class="pin d'+(di+1)+(bad?" err":"")+'" style="left:'+it.x+'%;top:'+it.y+'%"><b>'+(++n)+"</b>"+esc(it.title)+"</div>";
+  }).join("")).join("");
+  return'<div class="mapwrap"><svg>'+lines+"</svg>"+pins
+    +'<div class="maplegend">'+T("虚线 = 当天顺序；红色边框 = 有强制冲突（示意地图，非真实底图）","Dashed = order within a day; red border = blocking conflict (schematic, not a real basemap)")+"</div></div>";
+}
+function lensTable(t,d){
+  const rows=t.items.slice().sort((a,b)=>a.day-b.day||mins(a.start)-mins(b.start)).map(it=>{
+    const bad=d.v.some(x=>x.item===it.id&&x.level==="ERROR"),wr=d.v.some(x=>x.item===it.id&&x.level==="WARNING");
+    return"<tr class=\""+(bad?"err":(wr?"warn":""))+"\"><td>"+T("第 "+(it.day+1)+" 天","Day "+(it.day+1))+"</td><td>"+it.start+"–"+it.end+"</td><td>"+esc(it.title)+"</td><td>"+esc(it.cat)+"</td><td>"+esc(it.city)+"</td><td>"
+      +(bad?'<span class="badge err">ERROR</span>':(wr?'<span class="badge warn">WARNING</span>':'<span class="badge ok">OK</span>'))+"</td></tr>";
+  }).join("");
+  const pr=t.proposals.map(p=>{const s=scoreProposal(p,t),g=VGRADE[s.grade];
+    return"<tr><td>"+esc(zh?p.name:p.en)+"</td><td>"+esc(p.cat)+"</td><td>"+(s.score===null?"—":s.score.toFixed(0))+"</td><td>"+s.v+"/"+t.members.length+"</td><td>"+T(g[0],g[1])+"</td><td>"+(p.item?T("已排期","Scheduled"):T("未排期","Unscheduled"))+"</td></tr>";}).join("");
+  return'<h3>'+T("行程项","Itinerary items")+'</h3><table class="dt"><thead><tr><th>'+T("天","Day")+"</th><th>"+T("时间","Time")+"</th><th>"+T("名称","Title")+"</th><th>"+T("类型","Type")+"</th><th>"+T("城市","City")+"</th><th>"+T("校验","Validation")+"</th></tr></thead><tbody>"+(rows||'<tr><td colspan="6">'+T("空","empty")+"</td></tr>")+"</tbody></table>"
+    +'<h3 style="margin-top:16px">'+T("提案与投票","Proposals & votes")+'</h3><table class="dt"><thead><tr><th>'+T("提案","Proposal")+"</th><th>"+T("类型","Type")+"</th><th>"+T("兴趣分","Score")+"</th><th>"+T("投票率","Turnout")+"</th><th>"+T("等级","Grade")+"</th><th>"+T("排期","Scheduled")+"</th></tr></thead><tbody>"+(pr||'<tr><td colspan="6">'+T("空","empty")+"</td></tr>")+"</tbody></table>";
+}
+
+function tripMode(t,d){
+  const today=0;
+  const list=dayItems(t,today).filter(x=>!x.span);
+  return'<div class="card" style="border-color:var(--teal)"><div class="row"><span class="badge ok">'+T("旅途中","On trip")+"</span>"
+    +'<b>'+T("今天 · "+t.chosen[0],"Today · "+t.chosen[0])+"</b><span class=\"push\"></span>"
+    +'<button class="ghost sm" data-act="toggle" data-arg="plan">'+T("看完整行程","Full itinerary")+"</button></div>"
+    +(list.map(it=>'<div class="row" style="padding:7px 0;border-top:1px solid var(--line-2)"><span class="tm" style="min-width:96px;color:var(--muted)">'+it.start+"–"+it.end+"</span><b>"+esc(it.title)+"</b></div>").join("")||'<small>'+T("今天没有安排","Nothing today")+"</small>")
+    +"</div>";
+}
+
+function renderDoc(){
+  const t=trip(),d=sections(t);
+  const meta=[t.cities.join(" · "),t.zone,T(t.mode==="FIXED"?"固定日期":"弹性窗口 + "+t.duration+" 天",t.mode==="FIXED"?"Fixed dates":"Flexible + "+t.duration+" days"),
+    (t.start?t.start.slice(5)+"–"+t.end.slice(5):T("未定日期","Dates not set"))].join(" · ");
+  const lens=[["doc",T("文档","Document")],["calendar",T("日历","Calendar")],["map",T("地图","Map")],["table",T("表格","Table")]];
+  let body="";
+  if(t.state==="CANCELLED"){
+    body='<div class="card" style="border-color:var(--err)"><b>'+T("这趟旅行已取消","This trip is cancelled")+"</b><p class=\"sub\">"+esc(t.cancelReason||"")+"</p>"
+      +'<button class="sm" data-act="screen" data-arg="trips">'+T("回到旅行列表","Back to trips")+"</button></div>";
+  }else{
+    if(t.state==="PUBLISHED"||t.state==="ONGOING")body+=tripMode(t,d);
+    const S=[["dates",T("日期","Dates"),d.s.dates,t.rev.dates],["ideas",T("提案与投票","Proposals & votes"),d.s.ideas,t.rev.ideas],
+             ["plan",T("日程","Itinerary"),d.s.plan,t.rev.plan],["review",T("审核与发布","Review & publish"),d.s.review,t.rev.review]];
+    body+=S.map(([id,title,sec,rev])=>{
+      const open=state.open[id];
+      const inner=id==="dates"?datesBody(t,d):id==="ideas"?ideasBody(t,d):id==="plan"?planBody(t,d):reviewBody(t,d);
+      const st=sec.state;
+      return'<section class="sec '+st+(open?"":" closed")+'" id="sec-'+id+'">'
+        +secHead(id,title,sec.sum,st,rev,sec.primary)
+        +'<div class="sec-b">'+(open?inner:"")+"</div></section>";
+    }).join("");
+  }
+  const lensBody=state.view==="calendar"?lensCalendar(t,d):state.view==="map"?lensMap(t,d):state.view==="table"?lensTable(t,d):"";
+  return'<main id="doc"><div class="docwrap">'
+    +'<div class="dochd"><div><h1>'+esc(zh?t.title:t.titleEn)+"</h1>"
+    +'<div class="meta">'+esc(meta)+"</div></div>"
+    +'<span class="push"></span>'+stateBadge(t)+"</div>"
+    +'<div class="docbar"><div class="seg" role="tablist">'
+    +lens.map(l=>'<button role="tab" aria-selected="'+(state.view===l[0])+'" class="'+(state.view===l[0]?"on":"")+'" data-act="view" data-arg="'+l[0]+'">'+l[1]+"</button>").join("")
+    +"</div>"
+    +'<span class="badge mute" title="'+T("轮询 /versions，只重取本小节关心的版本域","polls /versions, refetches only the domains this section watches")+'">'+T("实时同步","Live")+"</span>"
+    +'<span class="push"></span>'
+    +'<button class="sm" data-act="drawer" data-arg="members">'+T("成员与设置","Members & settings")+"</button>"
+    +'<button class="sm" data-act="palette" data-arg="1">⌘K</button>'
+    +"</div>"
+    +(lensBody?'<div class="card" style="margin-bottom:12px"><div class="row" style="margin-bottom:8px"><b>'+T("视图："+lens.find(l=>l[0]===state.view)[1],"View: "+lens.find(l=>l[0]===state.view)[1])+'</b><span class="push"></span><button class="ghost sm" data-act="view" data-arg="doc">'+T("回到文档","Back to document")+"</button></div>"+lensBody+"</div>":"")
+    +body
+    +'<div class="why" style="margin-top:14px">'+T("同一份数据的四种透镜：文档 / 日历 / 地图 / 表格。切换视图不改变数据，也不改变当前进度。","Four lenses over the same data: document / calendar / map / table. Switching lenses never changes data or progress.")+"</div>"
+    +"</div></main>";
+}
+
+/* ============================================================ render: right panel */
+function renderRight(){
+  const t=trip(),d=sections(t);
+  if(state.screen!=="trip")return"";
+  const oi=openItems(t);
+  const tabBtn=(id,label,cnt)=>'<button class="'+(state.rtab===id?"on":"")+'" data-act="rtab" data-arg="'+id+'">'+label+(cnt!==undefined?' <span class="badge '+(cnt?"warn":"mute")+'" style="font-size:11px;padding:0 6px">'+cnt+"</span>":"")+"</button>";
+  let body="";
+  if(state.rtab==="open"){
+    body='<div class="row" style="margin-bottom:8px"><small>'+T("由接口数据推导，点击直达能解决它的位置","Derived from API data; click to jump to where it can be fixed")+"</small></div>"
+      +(oi.length?oi.map(x=>'<button class="oi '+x.lv+'" data-act="oi" data-arg="'+x.go.join("|")+'"><span class="dot"></span><span class="tx">'+esc(x.tx)+'</span><span class="go">'+T("去处理 →","Fix →")+"</span></button>").join("")
+        :'<div class="why">'+T("✓ 没有未决事项。","✓ Nothing outstanding.")+"</div>")
+      +'<div class="card" style="margin-top:12px"><h3>'+T("为什么是这一步","Why this step")+"</h3><small>"
+      +T("主线由旅行状态与各域版本推导：日期未定 → 挑活动；票数够且有未排期 → 排行程；有强制冲突 → 先修冲突；无冲突 → 定稿发布。",
+         "The main line is derived from trip state and revision domains: dates unset → ideas; enough votes with unscheduled items → itinerary; blocking conflicts → fix first; clean → publish.")
+      +"</small></div>";
+  }else{
+    const c=state.ai.cand;
+    body='<div class="scope"><span>✦</span><span>'+T("正在看：","Looking at:")+"</span>"
+      +'<select data-act="aiScope" style="border:1px solid var(--line);border-radius:7px;background:var(--card);padding:2px 6px">'
+      +[["day2",T("第 2 天","Day 2")],["trip",T("整趟旅行","Whole trip")],["ideas",T("提案与投票","Proposals & votes")]].map(o=>'<option value="'+o[0]+'"'+(state.ai.scope===o[0]?" selected":"")+">"+o[1]+"</option>").join("")
+      +"</select></div>"
+      +'<div class="chips">'
+      +[["fix",T("修掉冲突","Fix conflicts")],["pool",T("按票数排进日程","Schedule by score")],["loose",T("第 2 天排松一点","Lighten day 2")],["why",T("为什么推荐这个窗口","Why this window")],["check",T("发布前检查","Pre-publish check")]]
+        .map(x=>'<button data-act="aiChip" data-arg="'+x[0]+'">'+x[1]+"</button>").join("")
+      +"</div>"
+      +(state.ai.stale?'<div class="why" style="border:1px solid var(--warn);background:var(--warn-soft);color:var(--warn)">'+T("计划已更新（rev 变化），下面的建议已过期。","The plan changed (rev moved) — suggestions below are stale.")+' <button class="sm" data-act="aiChip" data-arg="fix">'+T("重新生成","Regenerate")+"</button></div>":"")
+      +(c?'<div class="cand"><h3><span class="ai-tag">'+T("AI 建议","AI suggestion")+"</span>"+esc(c.title)+"</h3>"
+        +'<div class="diff">'+c.bullets.map(b=>"• "+esc(b)).join("<br>")+"</div>"
+        +'<small>'+esc(c.impact)+"</small>"
+        +'<div class="row" style="margin-top:8px"><button class="go sm" data-act="aiApply">'+T("确认并写入","Confirm & apply")+"</button>"
+        +'<button class="sm" data-act="aiDiscard">'+T("放弃","Discard")+"</button></div>"
+        +'<small style="display:block;margin-top:6px">'+T("预览 → 你确认 → 才写入；写入后可撤销。","Preview → you confirm → then it writes; undoable afterwards.")+"</small></div>":"")
+      +(state.ai.applied.length?'<div class="card" style="margin-bottom:8px"><small>'+T("已应用","Applied")+" · "+esc(state.ai.last||"")+'</small> <button class="ghost sm" data-act="aiUndo" data-arg="'+(state.ai.applied.length-1)+'">'+T("撤销","Undo")+"</button></div>":"")
+      +state.ai.log.map(l=>'<div class="msg">'+esc(l)+"</div>").join("")
+      +'<div class="msg me">'+T("（演示）这里是你与助手的私人线程；候选卡确认后才会写入行程。","(demo) Your private thread with the assistant; candidates only write after you confirm.")+"</div>";
+  }
+  return'<aside id="rp"><div class="tabs">'+tabBtn("open",T("未决事项","Open items"),oi.length)+tabBtn("ai",T("助手","Assistant"))+"</div>"
+    +'<div class="body">'+body+"</div>"
+    +'<div class="askbox"><textarea rows="2" disabled placeholder="'+T("M08 助手尚未接入 · 位置与交互先固定","M08 assistant not wired yet — slot and interaction are fixed")+'"></textarea>'
+    +'<small>'+T("范围行 + 建议芯片 + 候选卡（预览→确认→应用→可撤销）是助手栏的固定结构。","Scope line + suggestion chips + candidate cards (preview → confirm → apply → undo) are the fixed shape of this panel.")+"</small></div></aside>";
+}
+
+/* ============================================================ render: drawer / modal / palette */
+function renderDrawer(){
+  const t=trip();if(!state.drawer)return"";
+  const type=state.drawer.type||state.drawer;
+  const tabs=[["members",T("成员与邀请","Members")],["settings",T("旅行设置","Settings")],["history",T("变更历史","History")],["lists",T("完整列表","Full lists")]];
+  const cur=state.drawer.tab||(tabs.some(x=>x[0]===type)?type:"members");
+  let b="";
+  if(cur==="members"){
+    b=t.members.map(m=>'<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line-2)"><b>'+esc(m.name)+"</b>"
+      +(m.org?'<span class="badge navy">'+T("组织者","Organiser")+"</span>":'<span class="badge mute">'+T("成员","Member")+"</span>")
+      +'<span class="badge '+(m.replied?"ok":"warn")+'">'+T("日期","Dates")+"</span>"
+      +'<span class="badge '+(m.voted?"ok":"warn")+'">'+T("投票","Vote")+"</span>"
+      +'<span class="badge '+(m.confirmed?"ok":"warn")+'">'+T("确认","Confirm")+"</span>"
+      +'<span class="push"></span>'
+      +(state.role==="organiser"&&!m.org?'<button class="ghost sm" data-act="removeMember" data-arg="'+m.id+'">'+T("移除","Remove")+"</button>"
+        +'<button class="ghost sm" data-act="transfer" data-arg="'+m.id+'">'+T("转让","Make organiser")+"</button>":"")
+      +"</div>").join("")
+      +'<div class="card" style="margin-top:12px"><h3>'+T("邀请","Invitation")+"</h3>"
+      +'<p class="sub">'+T("一次性邀请码；重置后旧码失效。","One-time code; rotating invalidates the old one.")+"</p>"
+      +'<button class="sm" data-act="invite">'+T("生成邀请链接","Generate invite link")+"</button></div>"
+      +'<div class="why">'+T("被限制的成员没有列表接口 —— 这是当前实现的缺口，界面上先留位。","There's no endpoint listing blocked members — a known gap; the slot is reserved here.")+"</div>";
+  }else if(cur==="settings"){
+    b='<div class="kv"><dt>'+T("名称","Title")+"</dt><dd>"+esc(zh?t.title:t.titleEn)+"</dd>"
+      +"<dt>"+T("城市","Cities")+"</dt><dd>"+esc(t.cities.join("、"))+"</dd>"
+      +"<dt>"+T("时区","Zone")+"</dt><dd>"+t.zone+"</dd>"
+      +"<dt>"+T("日期模式","Date mode")+"</dt><dd>"+(t.mode==="FIXED"?T("固定","Fixed"):T("弹性窗口 + "+t.duration+" 天","Flexible + "+t.duration+" days"))+"</dd>"
+      +"<dt>"+T("候选范围","Candidate range")+"</dt><dd>"+t.window[0].label+" – "+t.window[t.window.length-1].label+"</dd></div>"
+      +'<div class="row" style="margin-top:12px"><button class="sm" data-act="openShift">'+T("整体平移日期","Shift all dates")+"</button>"
+      +'<button class="sm" data-act="cancelTrip">'+T("取消旅行","Cancel trip")+"</button></div>"
+      +'<div class="why">'+T("城市被行程项引用时不能直接删除，需先替换引用（Q1）。","A city referenced by items can't be removed until references are replaced (Q1).")+"</div>";
+  }else if(cur==="history"){
+    b='<div class="tl">'+t.history.map(h=>'<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line-2)"><small style="min-width:86px">'+h.at+"</small><b>"+esc(h.who)+"</b><span>"+esc(h.x)+"</span></div>").join("")+"</div>";
+  }else{
+    const d=sections(t);
+    b=lensTable(t,d);
+  }
+  return'<div class="veil" data-act="drawer" data-arg=""></div><div class="drawer" role="dialog" aria-label="'+T("成员与设置","Members & settings")+'">'
+    +'<div class="h"><b>'+T("成员与设置","Members & settings")+'</b><span class="push"></span><button class="ghost" data-act="drawer" data-arg="">'+T("关闭","Close")+"</button></div>"
+    +'<div class="tabs">'+tabs.map(x=>'<button class="'+(cur===x[0]?"on":"")+'" data-act="drawerTab" data-arg="'+x[0]+'">'+x[1]+"</button>").join("")+"</div>"
+    +'<div class="b">'+b+"</div></div>";
+}
+function renderModal(){
+  const m=state.modal,t=trip();if(!m)return"";
+  let inner="";
+  if(m.type==="item"){
+    inner='<h2>'+T("添加行程项","Add itinerary item")+'</h2><p class="sub">'+T("保存前会跑三级校验；ERROR 会拒绝保存。","Runs the three-level validation before saving; ERROR blocks the save.")+"</p>"
+      +'<div class="field"><label>'+T("名称","Title")+'</label><input id="f-title" placeholder="'+T("例如：哲学之道","e.g. Philosopher's Path")+'"></div>'
+      +'<div class="row"><div class="field" style="flex:1"><label>'+T("天","Day")+'</label><select id="f-day">'+(t.chosen||[]).map((iso,i)=>'<option value="'+i+'">'+T("第 "+(i+1)+" 天","Day "+(i+1))+" · "+iso+"</option>").join("")+"</select></div>"
+      +'<div class="field" style="flex:1"><label>'+T("类型","Type")+'</label><select id="f-cat"><option>文化</option><option>自然</option><option>餐饮</option><option>住宿</option><option>交通</option><option>其他</option></select></div></div>'
+      +'<div class="row"><div class="field" style="flex:1"><label>'+T("开始","Start")+'</label><input id="f-start" value="17:00"></div>'
+      +'<div class="field" style="flex:1"><label>'+T("结束","End")+'</label><input id="f-end" value="18:30"></div></div>'
+      +'<div class="row" style="margin-top:12px"><span class="push"></span><button class="sm" data-act="closeModal">'+T("取消","Cancel")+'</button><button class="go" data-act="saveItem">'+T("保存","Save")+"</button></div>";
+  }else if(m.type==="proposal"){
+    inner='<h2>'+T("发起提案","Add proposal")+'</h2><p class="sub">'+T("提案进入未排期池，成员投票后再排进日程。","Proposals land in the unscheduled pool; schedule them once votes are in.")+"</p>"
+      +'<div class="field"><label>'+T("名称","Name")+'</label><input id="f-pname"></div>'
+      +'<div class="row"><div class="field" style="flex:1"><label>'+T("类型","Category")+'</label><select id="f-pcat"><option>文化</option><option>自然</option><option>餐饮</option><option>其他</option></select></div>'
+      +'<div class="field" style="flex:1"><label>'+T("时长（分钟）","Duration (min)")+'</label><input id="f-pdur" value="90"></div></div>'
+      +'<div class="field"><label>'+T("描述","Description")+'</label><textarea id="f-pdesc" rows="2"></textarea></div>'
+      +'<div class="row" style="margin-top:12px"><span class="push"></span><button class="sm" data-act="closeModal">'+T("取消","Cancel")+'</button><button class="go" data-act="saveProposal">'+T("发起","Create")+"</button></div>";
+  }else if(m.type==="shift"){
+    const n=m.days;
+    const sh=iso=>{const x=new Date(iso+"T00:00:00");x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);};
+    inner='<h2>'+T("整体平移日期","Shift all dates")+'</h2><p class="sub">'+T("先预览，确认后才写入；写入后需要成员重新确认。","Preview first, write on confirm; members must re-confirm afterwards.")+"</p>"
+      +'<div class="row">'+[-2,-1,1,2].map(k=>'<button class="sm'+(n===k?" go":"")+'" data-act="shiftPreview" data-arg="'+k+'">'+(k>0?"+":"")+k+T(" 天"," d")+"</button>").join("")+"</div>"
+      +(t.start?'<div class="card" style="margin-top:12px"><div class="kv"><dt>'+T("当前","Now")+"</dt><dd>"+t.start+" – "+t.end+"</dd>"
+        +"<dt>"+T("平移后","After")+"</dt><dd><b>"+sh(t.start)+" – "+sh(t.end)+"</b></dd>"
+        +"<dt>"+T("受影响","Affected")+"</dt><dd>"+t.items.filter(i=>!i.span).length+T(" 个行程项 · 全部投票与确认失效"," items · all votes and confirmations invalidated")+"</dd></div></div>":"")
+      +'<div class="row" style="margin-top:12px"><span class="push"></span><button class="sm" data-act="closeModal">'+T("取消","Cancel")+'</button>'
+      +'<button class="go" data-act="shiftApply"'+(n?"":" disabled")+">"+T("确认平移","Confirm shift")+"</button></div>";
+  }else if(m.type==="invite"){
+    inner='<h2>'+T("邀请成员","Invite members")+'</h2>'
+      +(m.invite?'<div class="field"><label>'+T("一次性链接","One-time link")+'</label><input readonly value="'+m.invite+'"></div>'
+        +'<div class="why">'+T("未登录的人打开也能看到旅行摘要，登录或注册后再加入。","Anyone can open it and see the summary; they join after signing in.")+"</div>"
+        :'<p class="sub">'+T("生成后旧码立即失效。","Generating a new one invalidates the old code.")+"</p>")
+      +'<div class="row" style="margin-top:12px"><span class="push"></span><button class="sm" data-act="closeModal">'+T("关闭","Close")+"</button>"
+      +(m.invite?"":'<button class="go" data-act="copyInvite">'+T("生成","Generate")+"</button>")+"</div>";
+  }else if(m.type==="restrict"){
+    inner='<h2>'+T("限制用户","Restrict user")+'</h2><p class="sub">'+esc(m.user)+"</p>"
+      +(m.done?'<div class="why">'+T("已记录：限制 + 理由已写入审计日志。","Recorded: restriction and reason written to the audit log.")+"</div>"
+        :'<div class="field"><label>'+T("理由（必填）","Reason (required)")+'</label><textarea rows="3" placeholder="'+T("说明为什么限制该用户","Explain why this user is restricted")+'"></textarea></div>')
+      +'<div class="row" style="margin-top:12px"><span class="push"></span><button class="sm" data-act="closeModal">'+T("关闭","Close")+"</button>"
+      +(m.done?"":'<button class="go" data-act="restrictGo">'+T("确认限制","Confirm")+"</button>")+"</div>";
+  }
+  return'<div class="veil" data-act="closeModal"></div><div class="modal" role="dialog" aria-modal="true">'+inner+"</div>";
+}
+function paletteItems(){
+  const t=trip();
+  const L=[
+    {k:"trip",x:T("跳到：日期","Go to: Dates"),a:"oi",g:"dates|#sec-dates"},
+    {k:"trip",x:T("跳到：提案与投票","Go to: Proposals & votes"),a:"oi",g:"ideas|#sec-ideas"},
+    {k:"trip",x:T("跳到：日程","Go to: Itinerary"),a:"oi",g:"plan|#sec-plan"},
+    {k:"trip",x:T("跳到：审核与发布","Go to: Review & publish"),a:"oi",g:"review|#sec-review"},
+    {k:"act",x:T("添加行程项","Add itinerary item"),a:"openItem",g:""},
+    {k:"act",x:T("发起提案","Add proposal"),a:"openProposal",g:""},
+    {k:"act",x:T("整体平移日期","Shift all dates"),a:"openShift",g:""},
+    {k:"act",x:T("打开成员与设置","Open members & settings"),a:"drawer",g:"members"},
+    {k:"view",x:T("切换到日历视图","Switch to calendar"),a:"view",g:"calendar"},
+    {k:"view",x:T("切换到地图视图","Switch to map"),a:"view",g:"map"},
+    {k:"view",x:T("切换到表格视图","Switch to table"),a:"view",g:"table"},
+    {k:"nav",x:T("新建旅行","New trip"),a:"screen",g:"new"},
+    {k:"nav",x:T("收件箱","Inbox"),a:"inboxOpen",g:""},
+    {k:"nav",x:T("管理端","Admin"),a:"screen",g:"admin"}
+  ];
+  TRIPS.forEach(x=>L.unshift({k:"trip",x:T("旅行：","Trip: ")+esc(zh?x.title:x.titleEn),a:"trip",g:String(x.id)}));
+  return L;
+}
+function renderPalette(){
+  if(!state.palette)return"";
+  const q=(state.palette.q||"").toLowerCase();
+  const items=paletteItems().filter(i=>!q||i.x.toLowerCase().includes(q));
+  return'<div class="veil" data-act="palette" data-arg="0"></div><div class="pal" role="dialog" aria-label="'+T("命令面板","Command palette")+'">'
+    +'<input id="palin" placeholder="'+T("搜索旅行、小节、动作…","Search trips, sections, actions…")+'" value="'+esc(state.palette.q||"")+'">'
+    +'<div class="list">'+items.map((it,i)=>'<button class="it'+(i===(state.palette.sel||0)?" on":"")+'" data-act="palPick" data-arg="'+i+'"><span>'+it.x+'</span><span class="k">'+it.k+"</span></button>").join("")+"</div></div>";
+}
+
+/* ============================================================ render: other screens */
+function renderAuth(){
+  const a=state.auth;
+  const tab=(id,label)=>'<button class="'+(a.tab===id?"on":"")+'" data-act="authTab" data-arg="'+id+'">'+label+"</button>";
+  let form="";
+  if(a.tab==="login"){
+    form='<div class="field"><label>'+T("邮箱","Email")+'</label><input value="ada@example.com"></div>'
+      +'<div class="field"><label>'+T("密码","Password")+'</label><input type="password" value="••••••••••"></div>'
+      +'<button class="go" style="width:100%;margin-top:8px" data-act="authGo">'+T("登录","Sign in")+"</button>"
+      +'<div class="row" style="margin-top:10px"><button class="ghost sm" data-act="authTab" data-arg="reset">'+T("忘记密码？","Forgot password?")+"</button></div>";
+  }else if(a.tab==="register"){
+    form='<div class="field"><label>'+T("姓名","Name")+'</label><input placeholder="Ada Chen"></div>'
+      +'<div class="field"><label>'+T("邮箱","Email")+'</label><input placeholder="you@example.com"></div>'
+      +'<div class="field"><label>'+T("密码（≥8 位）","Password (≥8 chars)")+'</label><input type="password"></div>'
+      +'<div class="field"><label>'+T("邮箱验证码","Email code")+'</label><div class="codein"><input maxlength="6" placeholder="000000"><button class="sm" data-act="sendCode">'+(a.sent?T("重发（"+a.left+"s）","Resend ("+a.left+"s)"):T("发送验证码","Send code"))+"</button></div></div>"
+      +'<div class="why">'+T("验证码 10 分钟有效；60 秒内可重发，重发后旧码作废；最多校验 5 次。","Valid 10 min; resend after 60 s (old code invalidated); 5 verification attempts.")+"</div>"
+      +'<button class="go" style="width:100%" data-act="authGo">'+T("创建账号","Create account")+"</button>";
+  }else{
+    form='<div class="field"><label>'+T("邮箱","Email")+'</label><input placeholder="you@example.com"></div>'
+      +'<div class="field"><label>'+T("新密码","New password")+'</label><input type="password"></div>'
+      +'<div class="field"><label>'+T("邮箱验证码","Email code")+'</label><div class="codein"><input maxlength="6" placeholder="000000"><button class="sm" data-act="sendCode">'+T("发送验证码","Send code")+"</button></div></div>"
+      +'<div class="why">'+T("即使邮箱未注册也返回成功，避免枚举账号。","Returns success even for unknown addresses, to avoid account enumeration.")+"</div>"
+      +'<button class="go" style="width:100%" data-act="authGo">'+T("重置密码","Reset password")+"</button>";
+  }
+  return'<div class="auth"><div class="box"><div class="brand">Trip<i>Sync</i></div>'
+    +'<div class="tag">'+T("把一趟旅行从零谈成行","Turn a group trip from idea to itinerary")+"</div>"
+    +'<div class="card"><div class="tabs2">'+tab("login",T("登录","Sign in"))+tab("register",T("注册","Register"))+tab("reset",T("找回","Reset"))+"</div>"
+    +form+(a.msg?'<div class="why" style="margin-top:10px">'+esc(a.msg)+"</div>":"")+"</div>"
+    +'<div class="why" style="text-align:center">'+T("服务端会话（非 JWT）+ CSRF 令牌；所有非 GET 请求都带 X-CSRF-Token。","Server-side session (not JWT) + CSRF token on every non-GET request.")+"</div>"
+    +"</div></div>";
+}
+function renderTrips(){
+  const groups=[["todo",T("待我处理","Needs me"),x=>openItems(x).length>0&&x.state!=="CANCELLED"&&x.state!=="COMPLETED"],
+    ["live",T("进行中","In progress"),x=>["COLLECTING","SCHEDULING","PUBLISHED","ONGOING"].includes(x.state)&&openItems(x).length===0],
+    ["done",T("已结束","Finished"),x=>x.state==="COMPLETED"],
+    ["cancelled",T("已取消","Cancelled"),x=>x.state==="CANCELLED"]];
+  let h='<div class="center"><div class="row"><h1>'+T("我的旅行","My trips")+'</h1><span class="push"></span><button class="go" data-act="screen" data-arg="new">'+T("＋ 新建旅行","＋ New trip")+"</button></div>";
+  groups.forEach(([id,label,f])=>{
+    const list=TRIPS.filter(f);if(!list.length)return;
+    h+='<div class="grp-h"><b>'+label+"</b><span class=\"badge mute\">"+list.length+"</span></div><div class=\"tl\">";
+    list.forEach(x=>{
+      const d=sections(x),n=openItems(x);
+      h+='<div class="row" style="cursor:pointer" data-act="trip" data-arg="'+x.id+'"><div><b>'+esc(zh?x.title:x.titleEn)+"</b>"
+        +'<div class="sub">'+esc(x.cities.join(" · "))+" · "+(x.start?x.start+" – "+x.end:T("未定日期","dates not set"))+" · "+x.members.length+T(" 人"," members")+"</div></div>"
+        +'<span class="push"></span>'+stateBadge(x)
+        +(n.length?'<span class="badge warn">'+n.length+T(" 项待处理"," open")+"</span>":"")
+        +(d.errs?'<span class="badge err">'+d.errs+T(" 处冲突"," conflicts")+"</span>":"")
+        +"</div>";
+    });
+    h+="</div>";
+  });
+  return h+"</div>";
+}
+function renderNew(){
+  const w=state.wiz;
+  return'<div class="center" style="max-width:620px"><h1>'+T("新建旅行","New trip")+"</h1>"
+    +'<div class="wiz"><span class="'+(w.step>=1?"on":"")+'"></span><span class="'+(w.step>=2?"on":"")+'"></span></div>'
+    +(w.step===1
+      ?'<div class="card"><h2>'+T("第 1 步 · 基本信息","Step 1 · Basics")+'</h2>'
+        +'<div class="field"><label>'+T("旅行名称","Trip name")+'</label><input value="'+esc(w.title)+'" oninput="window.__wiz(this.value,\'title\')" placeholder="'+T("例如：京都春日 2027","e.g. Kyoto Spring 2027")+'"></div>'
+        +'<div class="row"><div class="field" style="flex:1"><label>'+T("城市","City")+'</label><input value="'+esc(w.city)+'" oninput="window.__wiz(this.value,\'city\')"></div>'
+        +'<div class="field" style="flex:1"><label>'+T("时区","Time zone")+'</label><select onchange="window.__wiz(this.value,\'zone\')">'
+        +["Asia/Tokyo","Asia/Shanghai","Asia/Bangkok","Europe/London","Atlantic/Reykjavik"].map(z=>'<option'+(z===w.zone?" selected":"")+">"+z+"</option>").join("")+"</select></div></div>"
+        +'<div class="why">'+T("时区决定「今天」怎么算，也决定夏令时切换时的时刻校验（Q2）。","The zone defines what \"today\" means and how DST gaps/overlaps are validated (Q2).")+"</div>"
+        +'<div class="row"><span class="push"></span><button class="go" data-act="wizStep" data-arg="2">'+T("下一步：日期","Next: dates")+"</button></div></div>"
+      :'<div class="card"><h2>'+T("第 2 步 · 日期模式","Step 2 · Date mode")+"</h2>"
+        +'<div class="row"><button class="'+(w.mode==="FIXED"?"go":"")+' sm" data-act="wizMode" data-arg="FIXED">'+T("固定日期","Fixed dates")+"</button>"
+        +'<button class="'+(w.mode==="FLEXIBLE"?"go":"")+' sm" data-act="wizMode" data-arg="FLEXIBLE">'+T("弹性窗口","Flexible window")+"</button></div>"
+        +(w.mode==="FIXED"
+          ?'<div class="row"><div class="field" style="flex:1"><label>'+T("开始","Start")+'</label><input type="date" value="'+w.start+'"></div><div class="field" style="flex:1"><label>'+T("结束","End")+'</label><input type="date" value="'+w.end+'"></div></div>'
+            +'<div class="why">'+T("FIXED 模式创建时日期已定，主线直接从「挑活动」开始。","FIXED skips the Dates stage — the main line starts at Proposals.")+"</div>"
+          :'<div class="row"><div class="field" style="flex:1"><label>'+T("候选范围起","Range start")+'</label><input type="date" value="'+w.start+'"></div><div class="field" style="flex:1"><label>'+T("候选范围止","Range end")+'</label><input type="date" value="'+w.end+'"></div>'
+            +'<div class="field" style="flex:1"><label>'+T("行程天数","Trip length")+'</label><input type="number" min="1" max="6" value="'+w.days+'"></div></div>'
+            +'<div class="why">'+T("成员在候选范围内填可用日期，系统按连续 "+w.days+" 天算推荐窗口。","Members fill availability inside the range; the system scores every consecutive "+w.days+"-day window.")+"</div>")
+        +'<div class="row"><button class="sm" data-act="wizStep" data-arg="1">'+T("上一步","Back")+'</button><span class="push"></span><button class="go" data-act="wizCreate">'+T("创建旅行","Create trip")+"</button></div></div>")
+    +"</div>";
+}
+function renderInvite(){
+  const t=TRIPS[0];
+  return'<div class="auth"><div class="box" style="width:min(480px,94vw)"><div class="brand">Trip<i>Sync</i></div>'
+    +'<div class="card"><span class="badge info">'+T("邀请","Invitation")+"</span>"
+    +'<h2 style="margin-top:8px">'+esc(zh?t.title:t.titleEn)+"</h2>"
+    +'<div class="kv" style="margin-top:8px"><dt>'+T("组织者","Organiser")+"</dt><dd>Ada</dd>"
+    +"<dt>"+T("城市","City")+"</dt><dd>"+t.cities[0]+"</dd>"
+    +"<dt>"+T("日期","Dates")+"</dt><dd>"+t.start+" – "+t.end+"</dd>"
+    +"<dt>"+T("成员","Members")+"</dt><dd>"+t.members.length+T(" 人"," members")+"</dd></div>"
+    +'<div class="field" style="margin-top:12px"><label>'+T("接受这组日期吗？","Accept these dates?")+'</label>'
+    +'<select><option>'+T("接受","Accept")+'</option><option>'+T("接受，但我的可用日期不同（加入后再填）","Accept, but my availability differs (fill in later)")+'</option><option>'+T("先看看，暂不加入","Just looking")+'</option></select></div>'
+    +'<button class="go" style="width:100%;margin-top:8px" data-act="join">'+T("加入旅行","Join trip")+"</button>"
+    +'<div class="why">'+T("未登录也能看到这段摘要；加入需要先登录或注册。","The summary is visible without signing in; joining requires an account.")+"</div>"
+    +'<div class="row"><button class="ghost sm" data-act="screen" data-arg="login">'+T("我已有账号","I have an account")+'</button><span class="push"></span><button class="ghost sm" data-act="screen" data-arg="login">'+T("注册新账号","Create one")+"</button></div>"
+    +"</div></div></div>";
+}
+function renderInbox(){
+  const items=[
+    {lv:"err",tx:T("京都春日：第 2 天金阁寺与岚山竹林时间重叠","Kyoto: day 2 overlap between Kinkaku-ji and Arashiyama"),go:"1|plan|#item-i5",at:"09:51"},
+    {lv:"warn",tx:T("冰岛环岛：Chloe、Dee 还没回复日期","Iceland: Chloe and Dee haven't replied"),go:"2|dates|#sec-dates",at:"09:20"},
+    {lv:"warn",tx:T("京都春日：2 项高票提案未排进日程","Kyoto: 2 high-score proposals unscheduled"),go:"1|ideas|#pool",at:"08:40"},
+    {lv:"info",tx:T("清迈周末：Ada 发布了行程","Chiang Mai: Ada published the itinerary"),go:"3|review|#sec-review",at:"昨天"}];
+  return'<div class="center" style="max-width:760px"><h1>'+T("收件箱","Inbox")+"</h1>"
+    +'<div class="why">'+T("打开时重新校验权限：已退出或被移除的旅行，通知会在此刻失效而不是显示旧内容。","Permissions are re-checked on open: notifications for trips you left are dropped here rather than shown stale.")+"</div>"
+    +items.map(i=>'<button class="oi '+i.lv+'" data-act="inboxGo" data-arg="'+i.go+'"><span class="dot"></span><span class="tx">'+esc(i.tx)+'</span><span class="go">'+i.at+"</span></button>").join("")
+    +"</div>";
+}
+function renderMe(){
+  const m=state.me;
+  return'<div class="center" style="max-width:620px"><h1>'+T("个人中心","Profile")+"</h1>"
+    +'<div class="card" style="margin-top:12px"><h3>'+T("昵称","Display name")+'</h3>'
+    +'<div class="row"><input style="flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--card)" value="'+esc(m.draft)+'" oninput="window.__me(this.value)">'
+    +'<span class="badge mute">rev '+m.rev+"</span>"
+    +'<button class="go" data-act="meSave">'+T("保存","Save")+"</button></div>"
+    +(m.conflict?'<div class="card" style="margin-top:10px;border-color:var(--warn);background:var(--warn-soft)"><b>'+T("412 · 版本已过期","412 · revision is stale")+"</b>"
+      +'<p class="sub">'+T("你的编辑没有丢。服务器最新值：","Your edit was kept. Server now has: ")+"<b>"+esc(m.server)+"</b></p>"
+      +'<div class="row"><button class="sm" data-act="meKeep">'+T("保留我的修改","Keep mine")+'</button><button class="sm" data-act="meTake">'+T("采用服务器值","Take server value")+"</button></div></div>":"")
+    +'<div class="row" style="margin-top:10px"><button class="ghost sm" data-act="meConflict">'+T("模拟他人先改了昵称","Simulate a conflicting remote edit")+"</button></div></div>"
+    +'<div class="card" style="margin-top:12px"><h3>'+T("密码","Password")+"</h3>"
+    +'<div class="row"><div class="field" style="flex:1"><label>'+T("当前密码","Current")+'</label><input type="password"></div><div class="field" style="flex:1"><label>'+T("新密码","New")+'</label><input type="password"></div></div>'
+    +'<button class="sm">'+T("修改密码","Change password")+"</button></div>"
+    +'<div class="card" style="margin-top:12px"><h3>'+T("头像","Avatar")+"</h3>"
+    +'<div class="why">'+T("本版未实现上传（返回 422），界面上先留位。","Upload isn't implemented in this release (returns 422); the slot is reserved.")+"</div></div>"
+    +"</div>";
+}
+function renderAdmin(){
+  const tabs=[["overview",T("概览","Overview")],["users",T("用户","Users")],["trips",T("旅行","Trips")],["logs",T("操作日志","Audit log")]];
+  let main="";
+  if(state.adminTab==="overview"){
+    main='<h1>'+T("概览","Overview")+"</h1>"
+      +'<div class="metrics" style="margin-top:12px">'
+      +[["128",T("注册用户","Users")],["36",T("旅行","Trips")],["9",T("已发布","Published")],["412",T("今日请求","Requests today")]].map(x=>'<div class="metric"><b>'+x[0]+"</b><small>"+x[1]+"</small></div>").join("")+"</div>"
+      +'<div class="card"><h3>'+T("最近异常","Recent anomalies")+"</h3>"
+      +'<table class="dt"><thead><tr><th>'+T("时间","Time")+"</th><th>"+T("类型","Type")+"</th><th>"+T("说明","Detail")+"</th></tr></thead><tbody>"
+      +"<tr><td>09:51</td><td>412</td><td>"+T("行程写入版本冲突（已按最新状态复校）","Itinerary write hit a stale revision (re-validated)")+"</td></tr>"
+      +"<tr><td>08:12</td><td>429</td><td>"+T("验证码重发过快","Verification code resent too quickly")+"</td></tr>"
+      +"</tbody></table></div>";
+  }else if(state.adminTab==="users"){
+    main='<h1>'+T("用户","Users")+"</h1>"
+      +'<div class="card" style="margin-top:12px"><table class="dt"><thead><tr><th>'+T("邮箱","Email")+"</th><th>"+T("昵称","Name")+"</th><th>"+T("状态","Status")+"</th><th></th></tr></thead><tbody>"
+      +[["ada@example.com","Ada Chen","ok"],["ben@example.com","Ben Li","ok"],["spam@example.com","Spam Bot","err"]].map(u=>"<tr><td>"+u[0]+"</td><td>"+u[1]+'</td><td><span class="badge '+u[2]+'">'+(u[2]==="ok"?T("正常","Active"):T("已限制","Restricted"))+"</span></td>"
+        +'<td><button class="sm" data-act="restrict" data-arg="'+u[0]+'">'+T("限制","Restrict")+"</button></td></tr>").join("")
+      +"</tbody></table>"
+      +'<div class="why">'+T("限制操作必须填理由，理由会写进审计日志。","Restricting requires a reason, which is written to the audit log.")+"</div></div>";
+  }else if(state.adminTab==="trips"){
+    main='<h1>'+T("旅行","Trips")+"</h1>"
+      +'<div class="card" style="margin-top:12px"><table class="dt"><thead><tr><th>ID</th><th>'+T("名称","Title")+"</th><th>"+T("状态","State")+"</th><th>"+T("成员","Members")+"</th></tr></thead><tbody>"
+      +TRIPS.map(x=>"<tr><td>"+x.id+"</td><td>"+esc(zh?x.title:x.titleEn)+"</td><td>"+stateBadge(x)+"</td><td>"+x.members.length+"</td></tr>").join("")
+      +"</tbody></table></div>";
+  }else{
+    main='<h1>'+T("操作日志","Audit log")+"</h1>"
+      +'<div class="card" style="margin-top:12px"><table class="dt"><thead><tr><th>'+T("时间","Time")+"</th><th>"+T("管理员","Admin")+"</th><th>"+T("动作","Action")+"</th><th>"+T("理由","Reason")+"</th></tr></thead><tbody>"
+      +"<tr><td>昨天 16:20</td><td>root</td><td>"+T("限制用户","Restrict user")+"</td><td>"+T("批量注册广告账号","Bulk ad registrations")+"</td></tr>"
+      +"<tr><td>昨天 11:02</td><td>root</td><td>"+T("解除限制","Unrestrict")+"</td><td>"+T("申诉通过","Appeal accepted")+"</td></tr>"
+      +"</tbody></table></div>";
+  }
+  return'<div class="admin"><div class="side"><div style="font-size:17px;font-weight:700;color:#fff;padding:2px 8px 12px">Trip<i style="color:#5fd0c4;font-style:normal">Sync</i> '+T("管理端","Admin")+"</div>"
+    +tabs.map(x=>'<button class="'+(state.adminTab===x[0]?"on":"")+'" data-act="adminTab" data-arg="'+x[0]+'">'+x[1]+"</button>").join("")
+    +'<div style="margin-top:14px"><button data-act="screen" data-arg="trip">'+T("← 回到旅客端","← Back to app")+"</button></div></div>"
+    +'<div class="main">'+main+"</div></div>";
+}
+
+/* ============================================================ render */
+function render(){
+  document.documentElement.setAttribute("data-theme",state.theme);
+  const sc=state.screen;
+  const isTrip=sc==="trip",isAdmin=sc==="admin",isAuth=sc==="login";
+  const rail=isTrip||sc==="trips"||sc==="new"||sc==="inbox"||sc==="me";
+  const right=isTrip&&state.ropen;
+  let inner="";
+  if(isAuth)inner=renderAuth();
+  else if(isAdmin)inner=renderAdmin();
+  else if(sc==="trips")inner=renderTrips();
+  else if(sc==="new")inner=renderNew();
+  else if(sc==="invite")inner=renderInvite();
+  else if(sc==="inbox")inner=renderInbox();
+  else if(sc==="me")inner=renderMe();
+  else inner=renderDoc();
+  const cls="app"+(rail?"":" norail")+(right?"":" noright");
+  const scroll=$("#doc")?$("#doc").scrollTop:0;
+  $("#app").innerHTML=renderRibbon()
+    +'<div class="'+cls+'">'+(rail?renderRail():"")+inner+(right?renderRight():"")+"</div>"
+    +renderDrawer()+renderModal()+renderPalette()
+    +(state.toast?'<div class="toast">'+esc(state.toast)+"</div>":"");
+  const doc=$("#doc");if(doc)doc.scrollTop=scroll;
+  if(state.flash){
+    const el=$(state.flash);
+    if(el){el.classList.add("flash");el.setAttribute("data-flash","1");el.scrollIntoView({block:"center",behavior:"smooth"});
+      setTimeout(()=>{el.classList.remove("flash");el.removeAttribute("data-flash");},1700);}
+    state.flash=null;
+  }
+  const pi=$("#palin");if(pi){pi.focus();pi.setSelectionRange(pi.value.length,pi.value.length);}
+}
+window.__wiz=(v,k)=>{state.wiz[k]=v;};
+window.__me=v=>{state.me.draft=v;};
+
+/* ============================================================ events */
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]");
+  if(!el)return;
+  if(el.getAttribute("aria-disabled")==="true"){e.preventDefault();return;}
+  const a=el.dataset.act,arg=el.dataset.arg;
+  if(a==="palette"){state.palette=arg==="1"?{q:"",sel:0}:null;render();return;}
+  if(a==="palPick"){const it=paletteItems().filter(i=>{const q=(state.palette.q||"").toLowerCase();return !q||i.x.toLowerCase().includes(q);})[+arg];
+    state.palette=null;if(it){if(it.a==="oi")act("oi",it.g);else act(it.a,it.g);}else render();return;}
+  if(a==="saveItem"){
+    const t=trip();const title=$("#f-title").value||T("新行程项","New item");
+    const day=+$("#f-day").value,cat=$("#f-cat").value,start=$("#f-start").value,end=$("#f-end").value;
+    t.items.push({id:"n"+Date.now(),day,start,end,title,cat,city:t.cities[0],km:3.0,x:25+Math.random()*55,y:20+Math.random()*60});
+    t.rev.plan++;state.modal=null;state.newOpinion=true;t.members.forEach(m=>m.confirmed=false);
+    t.history.unshift({at:"06/03 14:10",who:"Ada",x:T("添加了行程项「"+title+"」","Added item \""+title+"\"")});
+    toast(T("已添加，校验结果见日程","Added — see validation in the itinerary"));return;}
+  if(a==="saveProposal"){
+    const t=trip();const name=$("#f-pname").value||T("新提案","New proposal");
+    t.proposals.push({id:"np"+Date.now(),name,en:name,cat:$("#f-pcat").value,dur:+$("#f-pdur").value||90,item:null,votes:{}});
+    t.rev.ideas++;state.modal=null;toast(T("提案已加入未排期池","Proposal added to the unscheduled pool"));return;}
+  if(a==="select"){return;}
+  act(a,arg);
+});
+document.addEventListener("keydown",e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();state.palette=state.palette?null:{q:"",sel:0};render();return;}
+  if(e.key==="Escape"){if(state.palette||state.modal||state.drawer){state.palette=null;state.modal=null;state.drawer=null;render();}return;}
+  if(state.palette&&(e.key==="ArrowDown"||e.key==="ArrowUp")){
+    e.preventDefault();const q=(state.palette.q||"").toLowerCase();
+    const n=paletteItems().filter(i=>!q||i.x.toLowerCase().includes(q)).length;
+    state.palette.sel=((state.palette.sel||0)+(e.key==="ArrowDown"?1:-1)+n)%n;render();return;}
+  if(state.palette&&e.key==="Enter"){
+    const q=(state.palette.q||"").toLowerCase();
+    const list=paletteItems().filter(i=>!q||i.x.toLowerCase().includes(q));
+    const it=list[state.palette.sel||0];if(it){state.palette=null;if(it.a==="oi")act("oi",it.g);else act(it.a,it.g);}}
+});
+document.addEventListener("input",e=>{if(e.target.id==="palin"){state.palette.q=e.target.value;state.palette.sel=0;render();}});
+document.addEventListener("change",e=>{const el=e.target.closest("select[data-act]");if(el)act(el.dataset.act,el.value);});
+render();
+</script>
+</html>

@@ -29,7 +29,7 @@ print("PASS 25 SQL table declarations and foreign key targets")
 
 spec = json.loads(read("openapi.json"))
 schemas = spec["components"]["schemas"]
-require(len(schemas) == 67 and set(re.findall(r'#/components/schemas/(\w+)', read("openapi.json"))) <= set(schemas),
+require(len(schemas) == 69 and set(re.findall(r'#/components/schemas/(\w+)', read("openapi.json"))) <= set(schemas),
         "Schema references")
 operations = {}
 for path, methods in spec["paths"].items():
@@ -42,8 +42,8 @@ for path, methods in spec["paths"].items():
         if method != "get":
             require(any(p["name"] == "X-CSRF-Token" for p in params), op)
         operations[op] = [item["tags"][0], method.upper() + " " + path, item["x-access"]]
-require(len(operations) == 82, "Operation count")
-print("PASS 82 operation IDs, path parameters, CSRF declarations and 67 schema references")
+require(len(operations) == 84, "Operation count")
+print("PASS 84 operation IDs, path parameters, CSRF declarations and 69 schema references")
 
 for suffix in ["", ".zh-CN"]:
     def page(name):

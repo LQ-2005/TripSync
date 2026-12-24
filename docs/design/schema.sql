@@ -10,6 +10,7 @@ CREATE TABLE account (
   disabled BOOLEAN NOT NULL,
   registered_at DATETIME(6) NOT NULL,
   rev BIGINT NOT NULL,
+  avatar BIGINT NULL,
   UNIQUE (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -135,6 +136,7 @@ CREATE TABLE proposal (
   cover BIGINT NULL,
   description TEXT NULL,
   link TEXT NULL,
+  opening_hours TEXT NULL,
   duration_min INT NOT NULL,
   period VARCHAR(48) NOT NULL,
   origin VARCHAR(48) NOT NULL,
@@ -336,6 +338,13 @@ CREATE TABLE admin_action (
   happened_at DATETIME(6) NOT NULL,
   FOREIGN KEY (actor) REFERENCES account (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE account
+  ADD CONSTRAINT fk_account_avatar FOREIGN KEY (avatar) REFERENCES media_asset (id);
+
+-- V007: opening hours reported by the place service (JSON array of weekday descriptions).
+ALTER TABLE proposal
+  ADD COLUMN opening_hours TEXT NULL;
 
 CREATE TABLE request_receipt (
   id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,

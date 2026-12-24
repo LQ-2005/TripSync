@@ -1,0 +1,9 @@
+# Local port overrides for this machine only (8080 and 9080 are taken by other processes).
+# Usage: docker compose -f compose.yaml -f compose.local.yaml up -d
+services:
+  backend:
+    ports:
+      - "9081:9080"
+  web:
+    ports:
+      - "8081:80"
