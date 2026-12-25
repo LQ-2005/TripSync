@@ -32,6 +32,9 @@
                 serverTimezone="UTC"/>
   </dataSource>
 
+  <!-- appSecurity (pulled in by jakartaee-10.0) requires a registry for the ORB; the app keeps its own account system. -->
+  <basicRegistry id="basic"/>
+
   <applicationManager autoExpand="true"/>
 
   <!--
