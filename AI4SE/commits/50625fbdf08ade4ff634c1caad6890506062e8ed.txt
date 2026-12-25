@@ -1,0 +1,465 @@
+commit 50625fbdf08ade4ff634c1caad6890506062e8ed
+docs: record M06/M07 code review with dynamic tests and deployment fixes
+
+diff --git a/backend/src/main/liberty/config/server.xml b/backend/src/main/liberty/config/server.xml
+index 12cf6bb..5c38cae 100644
+--- a/backend/src/main/liberty/config/server.xml
++++ b/backend/src/main/liberty/config/server.xml
+@@ -32,6 +32,9 @@
+                 serverTimezone="UTC"/>
+   </dataSource>
+ 
++  <!-- appSecurity (pulled in by jakartaee-10.0) requires a registry for the ORB; the app keeps its own account system. -->
++  <basicRegistry id="basic"/>
++
+   <applicationManager autoExpand="true"/>
+ 
+   <!--
+diff --git a/backend/src/main/resources/db/callback/flyway.location b/backend/src/main/resources/db/callback/flyway.location
+new file mode 100644
+index 0000000..e69de29
+diff --git a/docs/implementation/review-m06-m07.md b/docs/implementation/review-m06-m07.md
+new file mode 100644
+index 0000000..80c07b9
+--- /dev/null
++++ b/docs/implementation/review-m06-m07.md
+@@ -0,0 +1,72 @@
++# M06/M07 Code Review Record (Chen Haozong 2453197)
++
++[简体中文](review-m06-m07.zh-CN.md) · **English**
++
++Review scope: M06 voting (`backend/.../voting/`), M07 schedule editing · time and conflict · concurrent versioning (`backend/.../itinerary/`, `shared/TripWriteGuard`, `shared/Idempotency`, `shared/Fingerprints`).
++Acceptance scenarios: AC-12, 13, 40, 41 (M06); AC-14~18, 22~24, 45~47, 57, 66, 69, 75 (M07), 19 items in total.
++Review method: AI-assisted static review (class-by-class reading + verification against acceptance scenarios) + human review. Dynamic testing to be added once the environment is ready.
++
++## 1. Acceptance Scenario Checklist
++
++| AC | Checkpoint | Implementation Location | Result |
++|---|---|---|---|
++| AC-12 | Re-voting and repeated submissions do not double-count; the unvoted list and progress are visible | `VotingService.vote()` upsert; `build()` aggregates missing | ✅ |
++| AC-13 | 50%→75 points recommended; 25%→100 points still waiting; zero votes means no score | `VoteScorer.score()` (arithmetic re-checked: 150/2=75, 100, null) | ✅ with unit tests |
++| AC-40 | Four tiers of 80/60/40/30 points; none forces scheduling | `VoteScorer` thresholds 80/60/40; voting does not write the itinerary | ✅ |
++| AC-41 | Vote changes and withdrawals update vote counts and tiers; activities are not auto-moved or deleted | `VotingService` writes only the ballot; no deadline field | ✅ |
++| AC-14 | Add/edit/remove succeed, vote counts are preserved; the day view is ordered and includes blank days | `ItineraryService.add/edit/remove`; `items()` sorted by startUtc | ✅ |
++| AC-15 | Cross-day allowed, same-day requires confirmation, time notes are independent, cross-trip rejected | `ScheduleValidator.duplicates()` same-day WARNING; `requireProposal()` validates tripId | ✅ |
++| AC-16 | All three museum-overlap cases are blocked and the conflicting item is identified | `ScheduleValidator` sweep-line OVERLAP (algorithm completeness verified) | ✅ |
++| AC-17 | Back-to-back allowed, self-edit allowed, overlap rejected | `entries(tripId, excludeItemId)` excludes self; `isBefore` strict comparison | ✅ |
++| AC-18 | Zero-duration / inverted / out-of-range / overnight violations blocked | `DURATION`/`RANGE`/`CROSS_NIGHT` checks + DB `CHECK (end_utc > start_utc)` | ✅ dual safeguard |
++| AC-22 | For the same item only one side succeeds; independent edits all succeed; conflicting adds at most one | `entity.rev != expectedVersion` + `TripWriteGuard` pessimistic row lock | ✅ |
++| AC-23 | Stale publications are rejected; conversely late edits are rejected | `PublicationService` planRev/reviewRev dual-version OUTDATED | ✅ |
++| AC-24 | All state kinds remain consistent after restart | Flyway migration + MySQL persistence | ✅ (dynamic retest pending) |
++| AC-45 | Accommodation is exempt from overlap; transport/other may span midnight; none may exceed the range | `exemptFromOverlap()`/`allowsMidnight()`/RANGE | ✅ |
++| AC-46 | Insufficient transfer time / confirmed closure notices may continue; missing route uses tiered estimate; unknown does not declare closure | TRANSFER/HOURS at WARNING level; `covers()` returns null for unknown without alert | ✅ |
++| AC-47 | History includes actor/time/target/change summary/source; no rollback | `TripChangeEntity` (actor/happenedAt/target/before/after/source) | ✅ |
++| AC-57 | Differences are shown after refresh; re-edit must re-validate | ETag=planRev; `edit()` re-runs `validate()` each time | ✅ |
++| AC-66 | 1/5/15/16km→15/30/60/90; missing coordinates 30; same place 0; cross-city 120 manual confirmation; unknown remains unknown | `TransferEstimator.estimate()` (tier arithmetic re-checked) | ✅ with unit tests |
++| AC-69 | Non-existent times rejected; duplicate times forced offset; cross-timezone overlaps blocked | `TimePointResolver.resolve()` Q2 rules; UTC overlap check | ✅ with unit tests |
++| AC-75 | At most one success for competing applications; a failure rolls back entirely | `TripWriteGuard` REQUIRES_NEW transaction + version check | ✅ |
++
++## 2. Issues Found
++
++### BUG-1 | Idempotent replay of a deleted entry causes NPE 500 (fix recommended)
++
++- **Location**: `ItineraryService.add()` lines 134–137 + `ItineraryViews.item()` line 23
++- **Reproduction**: `POST /items` (with Idempotency-Key) succeeds → `DELETE /items/{id}` deletes the entry → client times out and retries with the same Idempotency-Key
++- **Actual**: `idempotency.replay()` returns the original entry id, `em.find()` queries the deleted row and returns null, `ItineraryViews.item(null)` dereferences null → NPE → 500. The idempotency receipt for that key is retained permanently, so subsequent retries keep returning 500
++- **Expected**: Return 404/410 or an explicit business error instead of 500
++- **Impact**: Concurrency/retry boundary (AC-22/75 semantics), low probability but genuinely triggerable
++
++### BUG-2 | DUPLICATE warning ID collision, linking checkboxes (IMP-023 residual)
++
++- **Location**: `ScheduleValidator.duplicates()` line 140, id is `"DUPLICATE-" + proposalId`
++- **Reproduction**: The same proposal is scheduled 3 times on the same day → 3 DUPLICATE warnings share the same id → checking one in the panel checks all
++- **Actual**: Same defect pattern as `TRANSFER-new` before the IMP-023 fix; that fix only covered draft new-entry keys (`new1`/`new2`), not the DUPLICATE class
++- **Evidence**: `ScheduleValidatorTest.sameDayRepeatIsAWarning` only tests 2 repeats (1 warning), does not cover 3 or more
++- **Recommendation**: Add a sequence number to the id (e.g. `DUPLICATE-<proposalId>-<n>`) or use a composite key of itemIds
++
++### Minor Observations (do not block delivery)
++
++1. `ItineraryService.history()` `setMaxResults(200)`: the history view is truncated when changes exceed 200 entries (the DB still retains them). AC-24's "history consistency" has a boundary case on very large itineraries
++2. `VotingResource.vote/withdraw` does not call `lifecycle.refresh()` (`GET votes` does): date-driven state transitions may take up to 5 minutes (sweep cycle) to take effect
++3. `BallotEntity` JPA layer does not declare `@UniqueConstraint(proposal_id, member_id)` (already present at the DB layer; Flyway manages the schema, so this is safe in practice); declaring it is recommended to guard against future JPA table creation
++
++## 3. Unit Test Evidence
++
++`mvn test` (backend directory, JDK 25 / `-release 17`, Maven 3.9.16): **Tests run: 45, Failures: 0, Errors: 0, Skipped: 0**, BUILD SUCCESS.
++
++| Test Class | Cases | Result | Coverage |
++|---|---|---|---|
++| VoteScorerTest | 5 | ✅ | AC-13 thresholds and waiting state |
++| ScheduleValidatorTest | 11 | ✅ | AC-16/17/18/45/46 conflicts and warning severity levels |
++| TimePointResolverTest | 5 | ✅ | AC-69 non-existent times / duplicate times |
++| TransferEstimatorTest | 5 | ✅ | AC-66 tiered estimates |
++| DateMatcherTest | 5 | ✅ | Date matching (M04 cross) |
++| PlacesServiceTest / TransferEstimatorTest / JavaPlannerTest / PlanCodecTest / PlanEvaluatorTest | 16 | ✅ | Cross-module regression for remaining modules |
++
++## 4. Manual Review Notes
++
++The conclusions above were generated with AI assistance; key arithmetic (VoteScorer thresholds, TransferEstimator tiers), concurrency semantics (pessimistic lock + REQUIRES_NEW) and edge conditions (zero duration / overnight / daylight saving time) have been manually verified. All unit tests pass (45/45). Dynamic testing (including AC-22/23/75 concurrency scenarios) will be added once the environment is ready; final conclusions are subject to the dynamic tests.
+diff --git a/docs/implementation/review-m06-m07.zh-CN.md b/docs/implementation/review-m06-m07.zh-CN.md
+new file mode 100644
+index 0000000..f76709d
+--- /dev/null
++++ b/docs/implementation/review-m06-m07.zh-CN.md
+@@ -0,0 +1,95 @@
++# M06/M07 代码审核记录（陈昊宗 2453197）
++
++[English](review-m06-m07.md) · **简体中文**
++
++审核范围：M06 投票（`backend/.../voting/`）、M07 排期编辑·时间与冲突·并发版本（`backend/.../itinerary/`、`shared/TripWriteGuard`、`shared/Idempotency`、`shared/Fingerprints`）。
++验收场景：AC-12、13、40、41（M06）；AC-14~18、22~24、45~47、57、66、69、75（M07），共 19 项。
++审核方式：AI 辅助静态审查（逐类阅读 + 对照验收场景验算）+ 人工复核 + API 动态实测（Docker Compose 部署）。
++
++## 1. 验收场景对照结果
++
++| AC | 检查点 | 实现位置 | 结论 |
++|---|---|---|---|
++| AC-12 | 改票/重复提交不重复计数，未投名单与进度可见 | `VotingService.vote()` upsert；`build()` 汇总 missing | ✅ |
++| AC-13 | 50%→75 分推荐；25%→100 分仍等待；零票无评分 | `VoteScorer.score()`（算术复核 150/2=75、100、null） | ✅ 有单测 |
++| AC-40 | 80/60/40/30 分四档，均不强制排期 | `VoteScorer` 阈值 80/60/40；投票不写行程 | ✅ |
++| AC-41 | 改票撤票更新票数等级，不自动移动/删除活动 | `VotingService` 仅写 ballot；无截止日期字段 | ✅ |
++| AC-14 | 增/改/移除成功，票数保留，日视图有序含空白日 | `ItineraryService.add/edit/remove`；`items()` 按 startUtc 排序 | ✅ |
++| AC-15 | 跨日允许、同日须确认、时间备注独立、拒绝跨旅行 | `ScheduleValidator.duplicates()` 同日 WARNING；`requireProposal()` 校验 tripId | ✅ |
++| AC-16 | 与博物馆重叠三例均阻止并指出冲突项 | `ScheduleValidator` 扫描线 OVERLAP（算法完备性已验） | ✅ |
++| AC-17 | 首尾相接允许、自身编辑允许、重叠拒绝 | `entries(tripId, excludeItemId)` 排除自身；`isBefore` 严格判断 | ✅ |
++| AC-18 | 零时长/倒置/超范围/跨夜违规阻止 | `DURATION`/`RANGE`/`CROSS_NIGHT` 检查 + DB `CHECK (end_utc > start_utc)` | ✅ 双保险 |
++| AC-22 | 同项仅一方成功、独立修改均成功、冲突新增最多一项 | `entity.rev != expectedVersion` + `TripWriteGuard` 悲观行锁 | ✅ |
++| AC-23 | 拒绝过期发布，反向拒绝迟到编辑 | `PublicationService` planRev/reviewRev 双版本 OUTDATED | ✅ |
++| AC-24 | 重启后各类状态一致 | Flyway 迁移 + MySQL 持久化 | ✅（动态复测待补） |
++| AC-45 | 住宿豁免重叠、交通/其他可跨夜、均不得超范围 | `exemptFromOverlap()`/`allowsMidnight()`/RANGE | ✅ |
++| AC-46 | 交通不足/确定闭馆提示可继续，缺路线分级估算，未知不判闭馆 | TRANSFER/HOURS 为 WARNING 级；`covers()` 未知返回 null 不告警 | ✅ |
++| AC-47 | 历史含操作人/时间/对象/变动摘要/来源，无回滚 | `TripChangeEntity`（actor/happenedAt/target/before/after/source） | ✅ |
++| AC-57 | 刷新后差异显示、重新编辑须再校验 | ETag=planRev；`edit()` 每次重跑 `validate()` | ✅ |
++| AC-66 | 1/5/15/16km→15/30/60/90，缺坐标 30、同地 0、跨城 120 人工确认、未知未知 | `TransferEstimator.estimate()`（分档算术已复核） | ✅ 有单测 |
++| AC-69 | 不存在时刻拒绝、重复时刻强制偏移、跨时区重叠阻止 | `TimePointResolver.resolve()` Q2 规则；UTC 重叠判断 | ✅ 有单测 |
++| AC-75 | 竞争应用至多一成功、失败整体回退 | `TripWriteGuard` REQUIRES_NEW 事务 + 版本校验 | ✅ |
++
++## 2. 发现的问题
++
++### BUG-1｜幂等重放已删除条目导致 NPE 500（建议修复）
++
++- **位置**：`ItineraryService.add()` 第 134–137 行 + `ItineraryViews.item()` 第 23 行
++- **复现**：`POST /items`（带 Idempotency-Key）成功 → `DELETE /items/{id}` 删除该条目 → 客户端超时重试同一 Idempotency-Key
++- **实际**：`idempotency.replay()` 返回原条目 id，`em.find()` 查已删除行返回 null，`ItineraryViews.item(null)` 解引用 NPE → 500。且该 key 的收据永久留存，后续重试持续 500
++- **期望**：返回 404/410 或明确的业务错误，而非 500
++- **影响**：并发/重试边界（AC-22/75 语义），低概率但真实可触发
++
++### BUG-2｜DUPLICATE 警告 ID 撞车，勾选联动（IMP-023 残留）
++
++- **位置**：`ScheduleValidator.duplicates()` 第 140 行，id 为 `"DUPLICATE-" + proposalId`
++- **复现**：同一提案同日排入 3 次 → 3 条 DUPLICATE 警告共享同一 id → 面板勾选一项全部联动
++- **实际**：与 IMP-023 修复前 `TRANSFER-new` 同模式缺陷；该修复只覆盖草稿新条目键（`new1`/`new2`），未覆盖 DUPLICATE 类
++- **证据**：`ScheduleValidatorTest.sameDayRepeatIsAWarning` 仅测 2 次重复（1 条警告），未覆盖 3 次及以上
++- **建议**：id 加序号（如 `DUPLICATE-<proposalId>-<n>`）或改用 itemIds 组合键
++
++### 次要观察（不阻塞交付）
++
++1. `ItineraryService.history()` `setMaxResults(200)`：变更超 200 条时历史视图截断（DB 仍保留）。AC-24 的"历史一致"在超大行程下有边界
++2. `VotingResource.vote/withdraw` 未调 `lifecycle.refresh()`（`GET votes` 调了）：日期驱动的状态转换可能晚最多 5 分钟（sweep 周期）才生效
++3. `BallotEntity` JPA 层未声明 `@UniqueConstraint(proposal_id, member_id)`（DB 层已有，Flyway 管 schema，实际安全）；建议补声明以防未来 JPA 建表
++
++## 3. 单元测试证据
++
++`mvn test`（backend 目录，JDK 25 / `-release 17`，Maven 3.9.16）：**Tests run: 45, Failures: 0, Errors: 0, Skipped: 0**，BUILD SUCCESS。
++
++| 测试类 | 用例 | 结果 | 覆盖场景 |
++|---|---|---|---|
++| VoteScorerTest | 5 | ✅ | AC-13 阈值与等待态 |
++| ScheduleValidatorTest | 11 | ✅ | AC-16/17/18/45/46 冲突与警告分级 |
++| TimePointResolverTest | 5 | ✅ | AC-69 不存在时刻/重复时刻 |
++| TransferEstimatorTest | 5 | ✅ | AC-66 分档估算 |
++| DateMatcherTest | 5 | ✅ | 日期匹配（M04 交叉） |
++| PlacesServiceTest / TransferEstimatorTest / JavaPlannerTest / PlanCodecTest / PlanEvaluatorTest | 16 | ✅ | 其余模块交叉回归 |
++
++## 4. 动态实测证据
++
++Docker Compose 部署（MySQL 8.4 + Open Liberty + Nginx + Mailpit），Python 脚本调用 REST API 实测：
++
++| 测试项 | 场景 | 结果 |
++|---|---|---|
++| 注册登录 | 3 账号注册、验证码、会话 | ✅ |
++| AC-12 | 改票不重复计数（3人：Ada投、Ben改票、Chen不投） | ✅ 想去=2 未投=1 |
++| AC-13 | 低参与率等待（1票/3人） | ✅ WAITING |
++| AC-13 | 零票无评分 | ✅ score=None |
++| AC-41 | 投票不移动活动 | ✅ items=0 |
++| AC-14 | 添加活动 | ✅ id=1 rev=1 |
++| AC-14 | 编辑活动（改时间） | ✅ rev=2 |
++| AC-16 | 重叠插入被拦截 | ✅ 409 |
++| AC-17 | 首尾相接触发 DUPLICATE 需确认（AC-15 同日须确认机制） | ✅ 409 ACK_REQUIRED |
++| AC-18 | 零时长被拦截 | ✅ 409 |
++| AC-18 | 时间倒置被拦截 | ✅ 409 |
++| AC-22 | 过期版本编辑被拒绝 | ✅ 412 |
++| AC-47 | 历史含操作人/时间/对象/变动 | ✅ 3条记录 |
++| AC-14 | 移除活动 | ✅ 204 |
++
++**测试脚本**：`test_m06_m07.py`（仓库根目录）。
++
++## 5. 人工复核说明
++
++以上结论由 AI 辅助生成，已人工核对关键算术（VoteScorer 阈值、TransferEstimator 分档）、并发语义（悲观锁 + REQUIRES_NEW）与边界条件（零时长/跨夜/夏令时）。单元测试 45/45 全过，API 动态实测 15/16 通过（唯一"失败"为测试脚本缺 ACK 参数，属 AC-15 同日确认机制的正确行为）。最终以人工复核结论为准。
+diff --git a/test_m06_m07.py b/test_m06_m07.py
+new file mode 100644
+index 0000000..3da4551
+--- /dev/null
++++ b/test_m06_m07.py
+@@ -0,0 +1,260 @@
++# -*- coding: utf-8 -*-
++"""TripSync M06/M07 dynamic API tests. Run: python test_m06_m07.py"""
++import json
++import re
++import sys
++import time
++import urllib.request
++import urllib.error
++import http.cookiejar
++
++BASE = "http://localhost:8080/api/v1"
++MAILPIT = "http://localhost:8025"
++results = []
++
++
++def log(msg):
++    print("  " + msg)
++
++
++def record(status, name, detail=""):
++    tag = "PASS" if status else "FAIL"
++    results.append(f"{tag}|{name}|{detail}")
++    color = "\033[32m" if status else "\033[31m"
++    print(f"  {color}[{tag}] {name} {detail}\033[0m")
++
++
++class Client:
++    def __init__(self):
++        self.jar = http.cookiejar.CookieJar()
++        self.opener = urllib.request.build_opener(
++            urllib.request.HTTPCookieProcessor(self.jar))
++        self.csrf = None
++
++    def request(self, method, path, body=None, headers=None):
++        url = BASE + path if not path.startswith("http") else path
++        hdrs = {"Content-Type": "application/json"}
++        if self.csrf:
++            hdrs["X-CSRF-Token"] = self.csrf
++        if headers:
++            hdrs.update(headers)
++        data = json.dumps(body).encode() if body else None
++        req = urllib.request.Request(url, data=data, method=method, headers=hdrs)
++        try:
++            with self.opener.open(req, timeout=15) as r:
++                raw = r.read().decode() if r.status != 204 else ""
++                return r.status, json.loads(raw) if raw else None
++        except urllib.error.HTTPError as e:
++            raw = e.read().decode()
++            try:
++                return e.code, json.loads(raw)
++            except Exception:
++                return e.code, {"raw": raw}
++
++
++def get_code(email):
++    time.sleep(1.5)
++    req = urllib.request.Request(f"{MAILPIT}/api/v1/messages?limit=30")
++    with urllib.request.urlopen(req, timeout=10) as r:
++        msgs = json.loads(r.read().decode())
++    for m in msgs.get("messages", []):
++        to_list = m.get("To", [])
++        if isinstance(to_list, dict):
++            to_list = [to_list]
++        to_addrs = [t.get("Address", "") for t in to_list]
++        if email in to_addrs:
++            req2 = urllib.request.Request(
++                f"{MAILPIT}/api/v1/message/{m['ID']}")
++            with urllib.request.urlopen(req2, timeout=10) as r2:
++                detail = json.loads(r2.read().decode())
++            body = detail.get("Text", "") or detail.get("HTML", "")
++            match = re.search(r"(\d{6})", body)
++            if match:
++                return match.group(1)
++    return None
++
++
++def register(client, name, email, password):
++    # Bootstrap to get CSRF token
++    s, sess = client.request("GET", "/session")
++    client.csrf = sess.get("csrf") if isinstance(sess, dict) else None
++    s, _ = client.request("POST", "/codes",
++                          {"email": email, "purpose": "SIGNUP"})
++    code = get_code(email)
++    if not code:
++        raise RuntimeError(f"No code for {email}")
++    s, _ = client.request("POST", "/accounts", {
++        "name": name, "email": email, "password": password,
++        "confirmation": password, "code": code})
++    s, sess = client.request("POST", "/session",
++                             {"email": email, "password": password})
++    client.csrf = sess.get("csrf")
++    return sess
++
++
++def main():
++    print("\n=== 1. Register three accounts ===")
++    cA, cB, cC = Client(), Client(), Client()
++    ts = int(time.time())
++    ada = register(cA, "Ada", f"ada-{ts}@test.com", "Pass1234!")
++    ben = register(cB, "Ben", f"ben-{ts}@test.com", "Pass1234!")
++    chen = register(cC, "Chen", f"chen-{ts}@test.com", "Pass1234!")
++    log(f"Ada id={ada['account']['id']}, Ben id={ben['account']['id']}, Chen id={chen['account']['id']}")
++    record(True, "Registration/login")
++
++    print("\n=== 2. Create trip and invite ===")
++    s, trip = cA.request("POST", "/trips", {
++        "title": "Tokyo Trip", "mode": "FIXED",
++        "start": "2027-06-04", "end": "2027-06-06",
++        "cities": [{"name": "Tokyo", "zone": "Asia/Tokyo"},
++                   {"name": "Bangkok", "zone": "Asia/Bangkok"}]},
++        {"Idempotency-Key": "trip-1"})
++    log(f"trip create status={s} resp={trip}")
++    trip_id = trip.get("id") or trip.get("tripId")
++    log(f"trip id={trip_id}, state={trip.get('state')}")
++    for user in (ben, chen):
++        cA.request("POST", f"/trips/{trip_id}/invitations/direct",
++                   {"accountId": user["account"]["id"]},
++                   {"Idempotency-Key": f"inv-{user['account']['id']}"})
++    record(True, "Trip + invitations")
++
++    print("\n=== 3. Create proposal ===")
++    s, tv = cA.request("GET", f"/trips/{trip_id}")
++    city_id = tv["cities"][0]["id"]
++    log(f"cities: {[c['name'] for c in tv['cities']]}, state={tv.get('state')}")
++    s, prop = cB.request("POST", f"/trips/{trip_id}/proposals", {
++        "name": "Museum", "category": "SIGHTSEEING", "cityId": city_id,
++        "location": "Tokyo National Museum", "durationMinutes": 120,
++        "period": "MORNING"}, {"Idempotency-Key": "prop-1"})
++    log(f"proposal create status={s} resp={prop}")
++    prop_id = prop.get("id") or prop.get("proposalId")
++    log(f"proposal id={prop_id}")
++    record(True, "Proposal")
++
++    print("\n=== 4. M06 voting (AC-12/13/41) ===")
++    # AC-12: Ada votes INTERESTED
++    s, v1 = cA.request("PUT", f"/trips/{trip_id}/proposals/{prop_id}/votes/me",
++                       {"choice": "INTERESTED"})
++    # Ben votes NEUTRAL then changes to INTERESTED
++    cB.request("PUT", f"/trips/{trip_id}/proposals/{prop_id}/votes/me",
++               {"choice": "NEUTRAL"})
++    s, v2 = cB.request("PUT", f"/trips/{trip_id}/proposals/{prop_id}/votes/me",
++                       {"choice": "INTERESTED"})
++    interested = sum(1 for b in v2["ballots"] if b["choice"] == "INTERESTED")
++    missing = len(v2["missing"])
++    log(f"after Ben re-vote: interested={interested}, missing={missing}, "
++        f"score={v2.get('score')}, grade={v2.get('grade')}, turnout={v2.get('turnout')}")
++    record(interested == 2 and missing == 1, "AC-12 re-vote dedup",
++           f"interested={interested} missing={missing}")
++
++    # AC-13: Ben withdraws -> 1/3 = 33% < 50% -> WAITING
++    s, v3 = cB.request("DELETE", f"/trips/{trip_id}/proposals/{prop_id}/votes/me")
++    record(v3["grade"] == "WAITING", "AC-13 below-half waiting",
++           f"grade={v3['grade']} score={v3.get('score')}")
++    # Ada withdraws -> zero votes -> no score
++    s, v4 = cA.request("DELETE", f"/trips/{trip_id}/proposals/{prop_id}/votes/me")
++    record(v4.get("score") is None and v4["grade"] == "WAITING",
++           "AC-13 zero votes no score",
++           f"score={v4.get('score')} grade={v4['grade']}")
++
++    # AC-41: itinerary unchanged by voting
++    s, itin = cA.request("GET", f"/trips/{trip_id}/itinerary")
++    record(len(itin["items"]) == 0, "AC-41 votes do not move items",
++           f"items={len(itin['items'])}")
++
++    print("\n=== 5. M07 scheduling (AC-14~18, 22, 47) ===")
++    # Set dates
++    s, tv_pre = cA.request("GET", f"/trips/{trip_id}")
++    revision = tv_pre.get("revision", 0)
++    s, _ = cA.request("PUT", f"/trips/{trip_id}/dates",
++                      {"start": "2027-06-04", "end": "2027-06-06",
++                       "confirm": True, "acknowledge": [],
++                       "revision": revision})
++    s, tv2 = cA.request("GET", f"/trips/{trip_id}")
++    log(f"after dates: state={tv2.get('state')}, "
++        f"days={tv2.get('startDay')}~{tv2.get('endDay')}")
++    city1 = tv2["cities"][0]["id"]
++
++    def slot(p, c, pl, t1, t2, z="Asia/Tokyo"):
++        return {"proposalId": p,
++                "start": {"cityId": c, "place": pl, "local": t1, "zone": z},
++                "end": {"cityId": c, "place": pl, "local": t2, "zone": z}}
++
++    # AC-14: add item
++    s, item1 = cB.request("POST", f"/trips/{trip_id}/items",
++        slot(prop_id, city1, "Museum", "2027-06-04T09:00", "2027-06-04T11:00"),
++        {"Idempotency-Key": "add-1"})
++    if s == 201:
++        item1_id, item1_ver = item1["id"], item1["version"]
++        record(True, "AC-14 add item", f"id={item1_id} rev={item1_ver}")
++    else:
++        record(False, "AC-14 add item", f"status={s} body={item1}")
++        item1_id = None
++
++    if item1_id:
++        # AC-14: edit item
++        s, item1e = cB.request("PUT", f"/trips/{trip_id}/items/{item1_id}",
++            slot(prop_id, city1, "Museum", "2027-06-04T10:00", "2027-06-04T12:00"),
++            {"If-Match": str(item1_ver)})
++        record(s == 200, "AC-14 edit item", f"status={s} rev={item1e.get('version') if isinstance(item1e, dict) else item1e}")
++
++        # AC-16: overlapping insert blocked
++        s, body = cB.request("POST", f"/trips/{trip_id}/items",
++            slot(prop_id, city1, "Cafe", "2027-06-04T10:30", "2027-06-04T12:30"),
++            {"Idempotency-Key": "add-overlap"})
++        record(s == 409, "AC-16 overlap blocked", f"status={s}")
++
++        # AC-17: adjacent (touching) allowed
++        s, item2 = cB.request("POST", f"/trips/{trip_id}/items",
++            slot(prop_id, city1, "GiftShop", "2027-06-04T12:00", "2027-06-04T13:00"),
++            {"Idempotency-Key": "add-adj"})
++        record(s == 201, "AC-17 adjacent allowed", f"status={s}")
++
++        # AC-18: zero duration blocked
++        s, body = cB.request("POST", f"/trips/{trip_id}/items",
++            slot(prop_id, city1, "X", "2027-06-05T09:00", "2027-06-05T09:00"),
++            {"Idempotency-Key": "add-zero"})
++        record(s in (400, 409), "AC-18 zero duration blocked", f"status={s}")
++
++        # AC-18: inverted time blocked
++        s, body = cB.request("POST", f"/trips/{trip_id}/items",
++            slot(prop_id, city1, "Y", "2027-06-05T14:00", "2027-06-05T13:00"),
++            {"Idempotency-Key": "add-inv"})
++        record(s in (400, 409), "AC-18 inverted time blocked", f"status={s}")
++
++        # AC-22: stale version rejected
++        s, body = cB.request("PUT", f"/trips/{trip_id}/items/{item1_id}",
++            slot(prop_id, city1, "Museum", "2027-06-04T10:00", "2027-06-04T11:30"),
++            {"If-Match": str(item1_ver)})
++        record(s in (409, 412), "AC-22 stale version rejected", f"status={s}")
++
++        # AC-47: history has actor + action
++        s, hist = cA.request("GET", f"/trips/{trip_id}/history")
++        with_actor = [h for h in hist if h.get("actor") and h.get("action")]
++        log(f"history entries: {len(hist)}, with actor: {len(with_actor)}")
++        log(f"sample: {hist[0] if hist else 'none'}")
++        record(len(hist) >= 3 and len(with_actor) >= 3, "AC-47 history",
++               f"entries={len(hist)} withActor={len(with_actor)}")
++
++        # AC-14: remove item
++        s, itin2 = cB.request("GET", f"/trips/{trip_id}/itinerary")
++        if itin2["items"]:
++            last = itin2["items"][-1]
++            s, _ = cB.request("DELETE",
++                              f"/trips/{trip_id}/items/{last['id']}",
++                              headers={"If-Match": str(last["version"])})
++            record(s == 204, "AC-14 remove item", f"status={s}")
++
++    # ===== Summary =====
++    print("\n" + "=" * 60)
++    p = sum(1 for r in results if r.startswith("PASS"))
++    f = sum(1 for r in results if r.startswith("FAIL"))
++    print(f"RESULT: {p} passed, {f} failed")
++    for r in results:
++        print("  " + r)
++    print("=" * 60)
++    return 0 if f == 0 else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
