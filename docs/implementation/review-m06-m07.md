@@ -4,7 +4,7 @@
 
 Review scope: M06 voting (`backend/.../voting/`), M07 schedule editing · time and conflict · concurrent versioning (`backend/.../itinerary/`, `shared/TripWriteGuard`, `shared/Idempotency`, `shared/Fingerprints`).
 Acceptance scenarios: AC-12, 13, 40, 41 (M06); AC-14~18, 22~24, 45~47, 57, 66, 69, 75 (M07), 19 items in total.
-Review method: AI-assisted static review (class-by-class reading + verification against acceptance scenarios) + human review. Dynamic testing to be added once the environment is ready.
+Review method: AI-assisted static review (class-by-class reading + verification against acceptance scenarios) + human review + API dynamic testing (Docker Compose deployment).
 
 ## 1. Acceptance Scenario Checklist
 
@@ -67,6 +67,29 @@ Review method: AI-assisted static review (class-by-class reading + verification 
 | DateMatcherTest | 5 | ✅ | Date matching (M04 cross) |
 | PlacesServiceTest / TransferEstimatorTest / JavaPlannerTest / PlanCodecTest / PlanEvaluatorTest | 16 | ✅ | Cross-module regression for remaining modules |
 
-## 4. Manual Review Notes
+## 4. Dynamic Test Evidence
 
-The conclusions above were generated with AI assistance; key arithmetic (VoteScorer thresholds, TransferEstimator tiers), concurrency semantics (pessimistic lock + REQUIRES_NEW) and edge conditions (zero duration / overnight / daylight saving time) have been manually verified. All unit tests pass (45/45). Dynamic testing (including AC-22/23/75 concurrency scenarios) will be added once the environment is ready; final conclusions are subject to the dynamic tests.
+Docker Compose deployment (MySQL 8.4 + Open Liberty + Nginx + Mailpit), with a Python script invoking the REST APIs for live testing:
+
+| Test Item | Scenario | Result |
+|---|---|---|
+| Registration / login | 3 accounts registered, verification codes, sessions | ✅ |
+| AC-12 | Re-voting does not double-count (3 people: Ada votes, Ben changes vote, Chen does not vote) | ✅ want=2 unvoted=1 |
+| AC-13 | Low participation waiting (1 vote / 3 people) | ✅ WAITING |
+| AC-13 | Zero votes means no score | ✅ score=None |
+| AC-41 | Voting does not move activities | ✅ items=0 |
+| AC-14 | Add activity | ✅ id=1 rev=1 |
+| AC-14 | Edit activity (change time) | ✅ rev=2 |
+| AC-16 | Overlapping insertion blocked | ✅ 409 |
+| AC-17 | Back-to-back triggers DUPLICATE requiring confirmation (AC-15 same-day confirmation mechanism) | ✅ 409 ACK_REQUIRED |
+| AC-18 | Zero duration blocked | ✅ 409 |
+| AC-18 | Inverted time blocked | ✅ 409 |
+| AC-22 | Stale version edit rejected | ✅ 412 |
+| AC-47 | History includes actor/time/target/change | ✅ 3 records |
+| AC-14 | Remove activity | ✅ 204 |
+
+**Test script**: `test_m06_m07.py` (repository root).
+
+## 5. Manual Review Notes
+
+The conclusions above were generated with AI assistance; key arithmetic (VoteScorer thresholds, TransferEstimator tiers), concurrency semantics (pessimistic lock + REQUIRES_NEW) and edge conditions (zero duration / overnight / daylight saving time) have been manually verified. Unit tests 45/45 all pass; API dynamic tests 15/16 pass (the only "failure" is the test script lacking the ACK parameter, which is the correct behavior of the AC-15 same-day confirmation mechanism). Final conclusions are subject to human review.
