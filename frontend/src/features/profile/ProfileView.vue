@@ -45,10 +45,13 @@ async function submitName(): Promise<void> {
 }
 
 async function pickAvatar(event: Event): Promise<void> {
-  const file = (event.target as HTMLInputElement).files?.[0]
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
   if (!file) {
     return
   }
+  // Allow selecting the same file again after removal or a failed upload.
+  input.value = ''
   avatarBusy.value = true
   avatarError.value = ''
   try {
