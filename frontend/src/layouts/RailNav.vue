@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { ElAvatar } from 'element-plus/es/components/avatar/index'
+import 'element-plus/theme-chalk/el-avatar.css'
 import { navEntries, type NavEntry } from '../app/modules'
 import { useSession } from '../app/stores/session'
 import { useUi } from '../app/stores/ui'
@@ -23,6 +25,7 @@ const ui = useUi()
 
 const tripId = computed(() => (route.name === 'trip' ? Number(route.params.id) : null))
 const tripItems = computed(() => props.trips.slice(0, 8))
+const avatarSrc = computed(() => session.account?.avatarId ? `/api/v1/media/${session.account.avatarId}` : '')
 const initial = computed(() => (session.account?.name ?? '?').slice(0, 1).toUpperCase())
 
 /** The trip list itself is shell navigation, not a module entry. */
@@ -147,7 +150,7 @@ async function signOut(): Promise<void> {
 
   <div class="foot">
     <div class="me">
-      <span class="av" aria-hidden="true">{{ initial }}</span>
+      <ElAvatar class="av" :src="avatarSrc" alt="" aria-hidden="true">{{ initial }}</ElAvatar>
       <span class="tripname">{{ session.account?.name }}</span>
     </div>
     <button type="button" @click="ui.palette = true">
