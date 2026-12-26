@@ -114,6 +114,23 @@ class ScheduleValidatorTest {
     }
 
     @Test
+    @DisplayName("The same proposal three times on one day gets three distinct duplicate warning ids")
+    void sameDayRepeatThreeTimesGetsDistinctIds() {
+        List<ScheduleValidator.Warning> warnings = validate(List.of(
+                entry(1L, 10L, ProposalCategory.SIGHTSEEING, "2027-06-04T09:00", "2027-06-04T10:00", "Museum", "Museum"),
+                entry(2L, 10L, ProposalCategory.SIGHTSEEING, "2027-06-04T12:00", "2027-06-04T13:00", "Museum", "Museum"),
+                entry(3L, 10L, ProposalCategory.SIGHTSEEING, "2027-06-04T15:00", "2027-06-04T16:00", "Museum", "Museum")));
+
+        List<String> duplicateIds = warnings.stream()
+                .map(ScheduleValidator.Warning::id)
+                .filter(id -> id.startsWith("DUPLICATE-"))
+                .toList();
+        assertEquals(3, duplicateIds.size());
+        assertEquals(3, new java.util.HashSet<>(duplicateIds).size());
+        assertFalse(ScheduleValidator.hasErrors(warnings));
+    }
+
+    @Test
     @DisplayName("An insufficient transfer time is a warning that can be acknowledged")
     void shortTransferIsAWarning() {
         List<ScheduleValidator.Warning> warnings = validate(List.of(
