@@ -70,7 +70,7 @@ watch(query, (value) => {
   const term = value.trim()
   searchError.value = ''
   inviteDirect.reset()
-  if (term.length < 2) {
+  if (term.length < 1) {
     searchSeq++
     suggestions.value = []
     searching.value = false
@@ -268,7 +268,7 @@ async function quit(): Promise<void> {
           :placeholder="t('drawer.inviteSearchPlaceholder')"
           :aria-label="t('drawer.directInvite')"
         />
-        <div v-if="query.trim().length < 2" class="ts-sub">{{ t('drawer.inviteSearchStart') }}</div>
+        <div v-if="query.trim().length < 1" class="ts-sub">{{ t('drawer.inviteSearchStart') }}</div>
         <div v-else-if="searching" class="ts-sub">{{ t('common.loading') }}</div>
         <div v-else-if="searchError" class="ts-err-text">{{ searchError }}</div>
         <div v-else-if="searched && suggestions.length === 0" class="ts-sub">
