@@ -562,7 +562,33 @@ Codex ran the design, requirements and bilingual checks. The 75 cases specify ex
 
 ## 4. Testing and review
 
-No entry yet. Link the test cases, actual results, defects and retest evidence where applicable.
+### REV-001 · M06/M07 code review and unit tests · 2026-12-25
+
+**Task source**　Team lead asked everyone to review the implemented code: "submit through PRs instead of pushing and merging directly … and do not rely on AI alone when reviewing, because many bugs cannot be found by AI; record truthfully when there is no bug, and record only what is valuable."
+
+**Goal**　Review the implementations of M06 voting and M07 schedule editing, time and conflicts, and concurrent versions, check them against the 19 acceptance scenarios, and record valuable findings.
+
+**Related requirements or work items**　AC-12, 13, 40, 41 (M06); AC-14~18, 22~24, 45~47, 57, 66, 69, 75 (M07); FR-07~09, NFR-02, NFR-03, BR-16~BR-23.
+
+#### Key dialogue (in order)
+
+1. **User question**　"I own voting, schedule editing, time and conflicts, and concurrent versions … can you do as much as possible of the static review and the dynamic deployment work?"
+
+   **AI reply**　Presented the review workflow (tools, static review, dynamic testing, recording and submission), then read through the five `voting/` classes, the seven `itinerary/` classes and the three concurrency helpers in `shared/`, verifying score thresholds, transfer tiers, the overlap sweep-line algorithm and lock semantics against the 19 acceptance scenarios.
+
+#### Team decisions and rationale
+
+- Accepted　AI static findings were treated only as a draft and manually rechecked before recording, as the team lead required: the VoteScorer threshold arithmetic (75/100 scores and the waiting state), the TransferEstimator tiers (15/30/60/90/30/0/120 minutes), sweep-line completeness and the pessimistic lock plus REQUIRES_NEW semantics were rechecked by hand.
+- Recorded　Following the "record only what is valuable" rule: all 19 acceptance scenarios have implementation evidence and unit tests cover the key boundaries, so they are not listed one by one; two defects and three minor observations are kept.
+
+#### Outcome and verification
+
+- Outcome　[Review record](../docs/implementation/review-m06-m07.md)
+- Check　`mvn test` (backend, Maven 3.9.16 / JDK 25 `-release 17`)
+- Actual result　Tests run: 45, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS. Found BUG-1 idempotent replay of a deleted item causes an NPE 500, BUG-2 colliding DUPLICATE warning ids (residual from IMP-023: acknowledging one checks all when the same proposal is scheduled three times on one day), plus three minor observations such as history truncation and delayed state refresh. Dynamic tests (AC-22/23/75 concurrency scenarios) will follow once the deployment environment is ready.
+- Evidence　[Review record](../docs/implementation/review-m06-m07.md); [commit export](commits/50625fbdf08ade4ff634c1caad6890506062e8ed.txt)
+- Related work commit　`50625fbdf08ade4ff634c1caad6890506062e8ed`
+- Saved changes　[commits/50625fbdf08ade4ff634c1caad6890506062e8ed.txt](commits/50625fbdf08ade4ff634c1caad6890506062e8ed.txt)
 
 ## 5. Delivery
 
