@@ -1,7 +1,6 @@
 name: tripsync
 
-# One Compose project runs one backend instance. Order: MySQL, Flyway inside the application,
-# Open Liberty, then Nginx. Secrets come from the environment, never from source.
+# One Compose project runs one backend instance. Secrets come from the environment, never from source.
 services:
   db:
     image: mysql:8.4
@@ -32,6 +31,22 @@ services:
     ports:
       - "8025:8025"
 
+  # The volume hides image-layer permissions. Prepare only its root for Open Liberty (1001:0).
+  media-init:
+    image: nginx:1.27-alpine
+    user: "0:0"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER]
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        chown 1001:0 /config/media
+        chmod 0750 /config/media
+    volumes:
+      - media-data:/config/media
+
   backend:
     build:
       context: ../backend
@@ -39,6 +54,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      media-init:
+        condition: service_completed_successfully
     environment:
       TRIPSYNC_HTTP_PORT: "9080"
       TRIPSYNC_DB_HOST: db

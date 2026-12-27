@@ -26,6 +26,7 @@ import java.util.Base64;
 import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -104,8 +105,8 @@ public class MembershipService {
 
     /**
      * Searches accounts the organiser may invite directly, like a user picker. Only the organiser
-     * sees this list; active members of the trip and the organiser are excluded, emails are masked
-     * so the lookup cannot be used to harvest addresses, and at least two characters are required.
+     * sees this list. Active members are excluded and emails are masked. A single character
+     * matches a complete display name only, so it cannot be used to browse email addresses.
      */
     public List<Suggestion> suggestAccounts(long tripId, long accountId, String query) {
         TripEntity trip = em.find(TripEntity.class, tripId);
@@ -113,8 +114,8 @@ public class MembershipService {
             throw ApiException.notFound("TRIP_NOT_FOUND", "The trip is not available.");
         }
         requireOrganiser(trip, accountId);
-        String term = query == null ? "" : query.trim().toLowerCase();
-        if (term.length() < 2) {
+        String term = query == null ? "" : query.strip();
+        if (term.isEmpty()) {
             return List.of();
         }
         Set<Long> activeUsers = new HashSet<>();
@@ -128,10 +129,15 @@ public class MembershipService {
                 activeUsers.add(membership.userId);
             }
         }
+        boolean singleCharacter = term.codePointCount(0, term.length()) == 1;
+        String match = singleCharacter
+                ? "lower(a.displayName) = :q"
+                : "(lower(a.displayName) like :q or lower(a.email) like :q)";
+        String keyword = term.toLowerCase(Locale.ROOT);
         List<AccountEntity> accounts = em.createQuery("select a from AccountEntity a "
-                        + "where a.disabled = false and (lower(a.displayName) like :q or lower(a.email) like :q) "
+                        + "where a.disabled = false and " + match + " "
                         + "order by a.displayName, a.id", AccountEntity.class)
-                .setParameter("q", "%" + term + "%")
+                .setParameter("q", singleCharacter ? keyword : "%" + keyword + "%")
                 .setMaxResults(40)
                 .getResultList();
         List<Suggestion> found = new ArrayList<>();
