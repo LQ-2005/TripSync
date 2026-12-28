@@ -620,4 +620,20 @@ Codex ran the design, requirements and bilingual checks. The 75 cases specify ex
 
 ## 5. Delivery
 
-No entry yet. Record deployment instructions, the environment and actual smoke-test results.
+### DEL-001 · Deployment verification and source packaging · 2026-12-28
+
+- **User request** “进入交付阶段”
+- **AI response summary** Exported the application from a clean commit, tested the standard Docker build and a locally built WAR in separate environments, and prepared the [delivery record](../docs/delivery/README.md) and [acceptance matrix](../docs/delivery/acceptance-matrix.md).
+- **Decisions for review** Kept the standard build as the default. Added a prebuilt WAR option for slow dependency downloads and corrected the local port overrides. Documented the existing organiser-only GET /trips/{trip}/restrictions endpoint without changing permissions.
+- **Verification** The frontend built and 63/63 backend tests passed. Each deployment passed the same 15/15 smoke checks with fresh databases migrated through V008. The organiser received HTTP 200 and a member received HTTP 403. All 85 method and path pairs matched after correction. Schema equivalence was outside this check.
+- **Limits** The tests used Mailpit and verified fallback behaviour without live model or map keys. Team sign-off on all 75 cases and the final submission are pending.
+
+#### Five-stage evidence index
+
+| Stage | Selected work | Commit and saved changes |
+| --- | --- | --- |
+| Requirements | Business rules and acceptance criteria | [2a9830b](commits/2a9830b739281c5b4f50bed418a19ae7951ce7ee.txt) |
+| Design | Detailed design review | [d308819](commits/d3088190c0a31a556e9c70657f0d2d08e596d927.txt) |
+| Implementation | Application and deployment files | [575c11c](commits/575c11cc334b4684429f63b476a538e776d7aaf5.txt) |
+| Testing | Five fixes and regression evidence, used as the delivery baseline | [545420c](commits/545420c3f08a6b265a06ecd475593091613c05f4.txt) |
+| Delivery | Build options, smoke script, API catalogue and verification results | [259dccb](commits/259dccba08ea270fcd8ba05f31b22439242abdba.txt) |
