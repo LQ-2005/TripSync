@@ -585,10 +585,16 @@ Codex 已运行设计、需求及双语检查。75 个场景为验收预期，�
 
 - 成果　[审查记录](../docs/implementation/review-m06-m07.zh-CN.md)
 - 检查　`mvn test`（backend，Maven 3.9.16 / JDK 25 `-release 17`）
-- 实际结果　Tests run: 45, Failures: 0, Errors: 0, Skipped: 0，BUILD SUCCESS。发现 BUG-1 幂等重放已删除条目致 NPE 500、BUG-2 DUPLICATE 警告 ID 撞车（IMP-023 残留，同提案同日排 3 次时勾选联动），另有历史截断、状态刷新不及时等 3 项次要观察。动态实测（AC-22/23/75 并发场景）待部署环境就绪后补充。
+- 实际结果　Tests run: 45, Failures: 0, Errors: 0, Skipped: 0，BUILD SUCCESS。发现 BUG-1 幂等重放已删除条目致 NPE 500、BUG-2 DUPLICATE 警告 ID 撞车（IMP-023 残留，同提案同日排 3 次时勾选联动），另有历史截断、状态刷新不及时等 3 项次要观察。原 API 脚本通过 15/16 项，AC-17 缺少重复活动确认。AC-22 仅验证旧版本。AC-22、23、75 的并发测试及 AC-24 的重启复测仍待执行。
 - 证据　[审查记录](../docs/implementation/review-m06-m07.zh-CN.md)；[提交导出](commits/50625fbdf08ade4ff634c1caad6890506062e8ed.txt)
 - 相关工作提交　`50625fbdf08ade4ff634c1caad6890506062e8ed`
 - 已保存的改动　[commits/50625fbdf08ade4ff634c1caad6890506062e8ed.txt](commits/50625fbdf08ade4ff634c1caad6890506062e8ed.txt)
+
+#### 合并前补记 · 2026-12-28
+
+- **请求原文**　“现在先把组员的审查以及修改检查一下，没有问题就合并”
+- **复核和调整**　对照 [#1 的评审意见](https://github.com/LQ-2005/TripSync/pull/1)复现失败，修正单测分类重复和 API 表漏项。保留原始结果。补充 AC-17 确认、AC-41 已排期改票和 AC-47 历史断言。
+- **验证**　在 #1、[#11](https://github.com/LQ-2005/TripSync/pull/11)、[#12](https://github.com/LQ-2005/TripSync/pull/12) 的合并副本中，后端 60/60、API 脚本 16/16、Edge 模拟接口测试 6/6 通过。另用 Docker 实测 #2、#4、#6、#7、#8 的核心路径。#5 跨标签页验证使用模拟接口。[复测范围](../docs/implementation/review-m06-m07.zh-CN.md)
 
 ## 5. 交付
 

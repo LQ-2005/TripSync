@@ -8,7 +8,9 @@ Review method: AI-assisted static review (class-by-class reading + verification 
 
 ## 1. Acceptance Scenario Checklist
 
-| AC | Checkpoint | Implementation Location | Result |
+The table records the original code review. A check mark indicates implementation evidence. Sections 4 and 6 identify the checks actually run.
+
+| AC | Checkpoint | Implementation Location | Static review |
 |---|---|---|---|
 | AC-12 | Re-voting and repeated submissions do not double-count; the unvoted list and progress are visible | `VotingService.vote()` upsert; `build()` aggregates missing | ✅ |
 | AC-13 | 50%→75 points recommended; 25%→100 points still waiting; zero votes means no score | `VoteScorer.score()` (arithmetic re-checked: 150/2=75, 100, null) | ✅ with unit tests |
@@ -65,31 +67,41 @@ Review method: AI-assisted static review (class-by-class reading + verification 
 | TimePointResolverTest | 5 | ✅ | AC-69 non-existent times / duplicate times |
 | TransferEstimatorTest | 5 | ✅ | AC-66 tiered estimates |
 | DateMatcherTest | 5 | ✅ | Date matching (M04 cross) |
-| PlacesServiceTest / TransferEstimatorTest / JavaPlannerTest / PlanCodecTest / PlanEvaluatorTest | 16 | ✅ | Cross-module regression for remaining modules |
+| PlacesServiceTest / JavaPlannerTest / PlanCodecTest / PlanEvaluatorTest | 14 | ✅ | Cross-module regression for remaining modules |
 
-## 4. Dynamic Test Evidence
+## 4. Original API run (15/16)
 
 Docker Compose deployment (MySQL 8.4 + Open Liberty + Nginx + Mailpit), with a Python script invoking the REST APIs for live testing:
 
 | Test Item | Scenario | Result |
 |---|---|---|
 | Registration / login | 3 accounts registered, verification codes, sessions | ✅ |
+| Trip and invitations | Create a fixed trip and invite two members | ✅ |
+| Proposal | Create the museum proposal | ✅ |
 | AC-12 | Re-voting does not double-count (3 people: Ada votes, Ben changes vote, Chen does not vote) | ✅ want=2 unvoted=1 |
 | AC-13 | Low participation waiting (1 vote / 3 people) | ✅ WAITING |
 | AC-13 | Zero votes means no score | ✅ score=None |
-| AC-41 | Voting does not move activities | ✅ items=0 |
+| AC-41 | Voting leaves an empty itinerary empty | ✅ items=0 |
 | AC-14 | Add activity | ✅ id=1 rev=1 |
 | AC-14 | Edit activity (change time) | ✅ rev=2 |
 | AC-16 | Overlapping insertion blocked | ✅ 409 |
-| AC-17 | Back-to-back triggers DUPLICATE requiring confirmation (AC-15 same-day confirmation mechanism) | ✅ 409 ACK_REQUIRED |
+| AC-17 | Back-to-back triggers DUPLICATE requiring confirmation (AC-15 same-day confirmation mechanism) | ❌ Expected 201, received 409 ACK_REQUIRED |
 | AC-18 | Zero duration blocked | ✅ 409 |
 | AC-18 | Inverted time blocked | ✅ 409 |
 | AC-22 | Stale version edit rejected | ✅ 412 |
-| AC-47 | History includes actor/time/target/change | ✅ 3 records |
+| AC-47 | History contains actor and action | ✅ 3 records |
 | AC-14 | Remove activity | ✅ 204 |
 
-**Test script**: `test_m06_m07.py` (repository root).
+**Test script**: `50625fb:test_m06_m07.py` (original version).
 
 ## 5. Manual Review Notes
 
-The conclusions above were generated with AI assistance; key arithmetic (VoteScorer thresholds, TransferEstimator tiers), concurrency semantics (pessimistic lock + REQUIRES_NEW) and edge conditions (zero duration / overnight / daylight saving time) have been manually verified. Unit tests 45/45 all pass; API dynamic tests 15/16 pass (the only "failure" is the test script lacking the ACK parameter, which is the correct behavior of the AC-15 same-day confirmation mechanism). Final conclusions are subject to human review.
+The conclusions above were generated with AI assistance; key arithmetic (VoteScorer thresholds, TransferEstimator tiers), concurrency semantics (pessimistic lock + REQUIRES_NEW) and edge conditions (zero duration / overnight / daylight saving time) have been manually verified. Unit tests 45/45 all pass; API dynamic tests 15/16 pass (AC-17 failed because the script omitted the same-day confirmation required by AC-15). Final conclusions are subject to human review.
+
+## 6. Pre-merge retest · 2026-12-28
+
+The isolated integration of #1, #11 and #12 used a JDK 17 WAR and a dedicated Docker Compose stack. The original script reproduced 15/16. The [revised API script](../../test_m06_m07.py) passed 16/16 including setup. AC-17 scheduled the same proposal in adjacent slots at the same place, checked the single duplicate warning, acknowledged it and verified HTTP 201. AC-41 changed and withdrew a vote on a scheduled low-scoring proposal and checked both the score changes and unchanged item. AC-47 checked actor, action, time, source, object and changes.
+
+The combined backend passed 60 unit tests. Separate live API checks verified HTTP 404 for replay after deletion (#7). Three same-day occurrences produced three distinct warning IDs (#8). Acknowledging one was insufficient and acknowledging all allowed the save.
+
+The 19 scenarios still require individual acceptance. AC-22 only verified HTTP 412 for a stale version. Concurrent edits, publication races, full state verification across restart, competing applications and rollback under injected failure (AC-22, 23, 24, 75) and Testcontainers integration tests remain pending.

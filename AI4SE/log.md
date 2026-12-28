@@ -585,10 +585,16 @@ Codex ran the design, requirements and bilingual checks. The 75 cases specify ex
 
 - Outcome　[Review record](../docs/implementation/review-m06-m07.md)
 - Check　`mvn test` (backend, Maven 3.9.16 / JDK 25 `-release 17`)
-- Actual result　Tests run: 45, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS. Found BUG-1 idempotent replay of a deleted item causes an NPE 500, BUG-2 colliding DUPLICATE warning ids (residual from IMP-023: acknowledging one checks all when the same proposal is scheduled three times on one day), plus three minor observations such as history truncation and delayed state refresh. Dynamic tests (AC-22/23/75 concurrency scenarios) will follow once the deployment environment is ready.
+- Actual result　Tests run: 45, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS. Found BUG-1 idempotent replay of a deleted item causes an NPE 500, BUG-2 colliding DUPLICATE warning ids (residual from IMP-023: acknowledging one checks all when the same proposal is scheduled three times on one day), plus three minor observations such as history truncation and delayed state refresh. The original API script passed 15/16 checks. AC-17 omitted duplicate confirmation. AC-22 checked only a stale version. Concurrency tests for AC-22, 23 and 75 and the AC-24 restart test remain pending.
 - Evidence　[Review record](../docs/implementation/review-m06-m07.md); [commit export](commits/50625fbdf08ade4ff634c1caad6890506062e8ed.txt)
 - Related work commit　`50625fbdf08ade4ff634c1caad6890506062e8ed`
 - Saved changes　[commits/50625fbdf08ade4ff634c1caad6890506062e8ed.txt](commits/50625fbdf08ade4ff634c1caad6890506062e8ed.txt)
+
+#### Pre-merge addendum · 2026-12-28
+
+- **Original request** “现在先把组员的审查以及修改检查一下，没有问题就合并”
+- **Review and changes** Reproduced the failure raised in the [#1 review](https://github.com/LQ-2005/TripSync/pull/1), corrected duplicate unit-test counts and missing API rows, and preserved the original results. Added AC-17 acknowledgement, AC-41 voting on a scheduled item and AC-47 history assertions.
+- **Verification** The integration of #1, [#11](https://github.com/LQ-2005/TripSync/pull/11) and [#12](https://github.com/LQ-2005/TripSync/pull/12) passed 60/60 backend tests, 16/16 API script checks and 6/6 mocked Edge tests. Separate Docker checks covered core paths for #2, #4, #6, #7 and #8. Cross-tab checks for #5 used mocked APIs. [Retest scope](../docs/implementation/review-m06-m07.md)
 
 ## 5. Delivery
 

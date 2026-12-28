@@ -112,11 +112,13 @@ def main():
     log(f"trip create status={s} resp={trip}")
     trip_id = trip.get("id") or trip.get("tripId")
     log(f"trip id={trip_id}, state={trip.get('state')}")
+    setup_ok = s == 201 and bool(trip_id)
     for user in (ben, chen):
-        cA.request("POST", f"/trips/{trip_id}/invitations/direct",
+        status, _ = cA.request("POST", f"/trips/{trip_id}/invitations/direct",
                    {"accountId": user["account"]["id"]},
                    {"Idempotency-Key": f"inv-{user['account']['id']}"})
-    record(True, "Trip + invitations")
+        setup_ok = setup_ok and status == 201
+    record(setup_ok, "Trip + invitations")
 
     print("\n=== 3. Create proposal ===")
     s, tv = cA.request("GET", f"/trips/{trip_id}")
@@ -129,7 +131,7 @@ def main():
     log(f"proposal create status={s} resp={prop}")
     prop_id = prop.get("id") or prop.get("proposalId")
     log(f"proposal id={prop_id}")
-    record(True, "Proposal")
+    record(s == 201 and bool(prop_id), "Proposal")
 
     print("\n=== 4. M06 voting (AC-12/13/41) ===")
     # AC-12: Ada votes INTERESTED
@@ -157,23 +159,12 @@ def main():
            "AC-13 zero votes no score",
            f"score={v4.get('score')} grade={v4['grade']}")
 
-    # AC-41: itinerary unchanged by voting
-    s, itin = cA.request("GET", f"/trips/{trip_id}/itinerary")
-    record(len(itin["items"]) == 0, "AC-41 votes do not move items",
-           f"items={len(itin['items'])}")
-
-    print("\n=== 5. M07 scheduling (AC-14~18, 22, 47) ===")
-    # Set dates
-    s, tv_pre = cA.request("GET", f"/trips/{trip_id}")
-    revision = tv_pre.get("revision", 0)
-    s, _ = cA.request("PUT", f"/trips/{trip_id}/dates",
-                      {"start": "2027-06-04", "end": "2027-06-06",
-                       "confirm": True, "acknowledge": [],
-                       "revision": revision})
-    s, tv2 = cA.request("GET", f"/trips/{trip_id}")
-    log(f"after dates: state={tv2.get('state')}, "
-        f"days={tv2.get('startDay')}~{tv2.get('endDay')}")
-    city1 = tv2["cities"][0]["id"]
+    print("\n=== 5. M07 scheduling and AC-41 ===")
+    # A fixed trip already has dates. Schedule a low-scoring proposal.
+    vote_path = f"/trips/{trip_id}/proposals/{prop_id}/votes/me"
+    cA.request("PUT", vote_path, {"choice": "AGAINST"})
+    _, low = cB.request("PUT", vote_path, {"choice": "AGAINST"})
+    city1 = city_id
 
     def slot(p, c, pl, t1, t2, z="Asia/Tokyo"):
         return {"proposalId": p,
@@ -192,6 +183,16 @@ def main():
         item1_id = None
 
     if item1_id:
+        # AC-41: check a real scheduled item after changing and withdrawing a vote.
+        _, changed = cB.request("PUT", vote_path, {"choice": "INTERESTED"})
+        _, after_change = cA.request("GET", f"/trips/{trip_id}/itinerary")
+        _, withdrawn = cB.request("DELETE", vote_path)
+        _, after_withdraw = cA.request("GET", f"/trips/{trip_id}/itinerary")
+        record(low["grade"] == "LOW" and changed["score"] == 50
+               and withdrawn["grade"] == "WAITING"
+               and after_change["items"] == after_withdraw["items"] == [item1],
+               "AC-41 re-vote and withdrawal preserve scheduled item")
+
         # AC-14: edit item
         s, item1e = cB.request("PUT", f"/trips/{trip_id}/items/{item1_id}",
             slot(prop_id, city1, "Museum", "2027-06-04T10:00", "2027-06-04T12:00"),
@@ -202,13 +203,21 @@ def main():
         s, body = cB.request("POST", f"/trips/{trip_id}/items",
             slot(prop_id, city1, "Cafe", "2027-06-04T10:30", "2027-06-04T12:30"),
             {"Idempotency-Key": "add-overlap"})
-        record(s == 409, "AC-16 overlap blocked", f"status={s}")
+        record(s == 409 and body.get("code") == "SCHEDULE_CONFLICT", "AC-16 overlap blocked", f"status={s}")
 
-        # AC-17: adjacent (touching) allowed
-        s, item2 = cB.request("POST", f"/trips/{trip_id}/items",
-            slot(prop_id, city1, "GiftShop", "2027-06-04T12:00", "2027-06-04T13:00"),
-            {"Idempotency-Key": "add-adj"})
-        record(s == 201, "AC-17 adjacent allowed", f"status={s}")
+        # AC-17: touching slots at the same place must not conflict.
+        # AC-15 still requires explicit confirmation for the repeated proposal.
+        adjacent = slot(prop_id, city1, "Museum", "2027-06-04T12:00", "2027-06-04T13:00")
+        path = f"/trips/{trip_id}/items"
+        s, prompt = cB.request("POST", path, adjacent, {"Idempotency-Key": "add-adj"})
+        warnings = prompt.get("warnings") or []
+        expected = (s == 409 and prompt.get("code") == "ACK_REQUIRED"
+                    and len(warnings) == 1 and warnings[0].startswith(f"DUPLICATE-{prop_id}"))
+        if expected:
+            adjacent["acknowledge"] = warnings
+            s, item2 = cB.request("POST", path, adjacent, {"Idempotency-Key": "confirm-adj"})
+        record(expected and s == 201 and item2["id"] != item1_id,
+               "AC-17 adjacent allowed after AC-15 confirmation", f"status={s} warnings={warnings}")
 
         # AC-18: zero duration blocked
         s, body = cB.request("POST", f"/trips/{trip_id}/items",
@@ -226,11 +235,12 @@ def main():
         s, body = cB.request("PUT", f"/trips/{trip_id}/items/{item1_id}",
             slot(prop_id, city1, "Museum", "2027-06-04T10:00", "2027-06-04T11:30"),
             {"If-Match": str(item1_ver)})
-        record(s in (409, 412), "AC-22 stale version rejected", f"status={s}")
+        record(s == 412, "AC-22 stale version rejected", f"status={s}")
 
         # AC-47: history has actor + action
         s, hist = cA.request("GET", f"/trips/{trip_id}/history")
-        with_actor = [h for h in hist if h.get("actor") and h.get("action")]
+        with_actor = [h for h in hist if all(h.get(k) for k in
+                      ("actor", "action", "at", "source", "objectId", "changes"))]
         log(f"history entries: {len(hist)}, with actor: {len(with_actor)}")
         log(f"sample: {hist[0] if hist else 'none'}")
         record(len(hist) >= 3 and len(with_actor) >= 3, "AC-47 history",
@@ -238,7 +248,9 @@ def main():
 
         # AC-14: remove item
         s, itin2 = cB.request("GET", f"/trips/{trip_id}/itinerary")
-        if itin2["items"]:
+        if not itin2["items"]:
+            record(False, "AC-14 remove item", "No scheduled item to remove")
+        else:
             last = itin2["items"][-1]
             s, _ = cB.request("DELETE",
                               f"/trips/{trip_id}/items/{last['id']}",
