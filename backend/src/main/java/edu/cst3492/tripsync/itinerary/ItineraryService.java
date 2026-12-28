@@ -133,7 +133,9 @@ public class ItineraryService {
 
             String replay = idempotency.replay(accountId, "addItem", key, fingerprint);
             if (replay != null) {
-                return em.find(OccurrenceEntity.class, Long.parseLong(replay));
+                // The receipt may outlive the item it points at (for example after a delete).
+                // Resolve it through the same guard so a missing item becomes a clear 404.
+                return requireItem(tripId, Long.parseLong(replay));
             }
 
             ProposalEntity proposal = requireProposal(tripId, slot.proposalId());

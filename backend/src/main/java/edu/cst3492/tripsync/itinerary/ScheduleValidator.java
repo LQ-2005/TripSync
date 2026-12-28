@@ -100,7 +100,7 @@ public final class ScheduleValidator {
             }
         }
 
-        warnings.addAll(duplicates(entries));
+        warnings.addAll(duplicates(entries, keys));
         warnings.addAll(transfers(overlapping, keys));
         warnings.addAll(openingHours(entries, keys));
         return List.copyOf(warnings);
@@ -126,7 +126,7 @@ public final class ScheduleValidator {
                 || category == ProposalCategory.OTHER;
     }
 
-    private static List<Warning> duplicates(List<Entry> entries) {
+    private static List<Warning> duplicates(List<Entry> entries, Map<Entry, String> keys) {
         List<Warning> warnings = new ArrayList<>();
         for (int i = 0; i < entries.size(); i++) {
             for (int j = i + 1; j < entries.size(); j++) {
@@ -137,7 +137,11 @@ public final class ScheduleValidator {
                     List<Long> involved = new ArrayList<>();
                     addId(involved, first.itemId());
                     addId(involved, second.itemId());
-                    warnings.add(new Warning("DUPLICATE-" + first.proposalId(), LEVEL_WARNING,
+                    // A proposal repeated 3+ times on one day creates one warning per pair; the
+                    // pair keys keep every acknowledgement checkbox independent.
+                    warnings.add(new Warning(
+                            "DUPLICATE-" + first.proposalId() + "-" + keys.get(first) + "-" + keys.get(second),
+                            LEVEL_WARNING,
                             "The same proposal is scheduled twice on one day.", List.copyOf(involved)));
                 }
             }

@@ -683,6 +683,14 @@ public class PlanningService {
         return id != null && id.matches(".*-new\\d+$") ? id.replaceFirst("new\\d+$", "new") : id;
     }
 
+    private static String legacyDuplicateId(String id) {
+        if (id == null || !id.startsWith("DUPLICATE-")) {
+            return id;
+        }
+        int second = id.indexOf('-', "DUPLICATE-".length());
+        return second > 0 ? id.substring(0, second) : id;
+    }
+
     private void applyDraft(TripEntity trip, MembershipEntity membership, long accountId,
                             PlanningViews.Draft draft, List<String> acknowledge, String source) {
         PlanContext ctx = buildContext(trip, membership);
@@ -699,13 +707,19 @@ public class PlanningService {
         // Candidates saved before draft items got positional warning ids stored every new entry
         // as "…-new". Accept that acknowledgement for their recomputed "…-new1" style ids so an
         // existing candidate stays applicable; fresh candidates only accept their exact ids.
+        // The same applies to old DUPLICATE-<proposalId> acknowledgements now that each repeated
+        // pair carries its own id.
         boolean legacyDraftIds = draft.warnings != null && draft.warnings.stream()
                 .anyMatch(warning -> warning.id != null && warning.id.matches(".*-new$"));
+        boolean legacyDuplicateIds = draft.warnings != null && draft.warnings.stream()
+                .anyMatch(warning -> warning.id != null && warning.id.matches("^DUPLICATE-\\d+$"));
         List<String> missing = warnings.stream()
                 .filter(warning -> ScheduleValidator.LEVEL_WARNING.equals(warning.level))
                 .map(warning -> warning.id)
                 .filter(id -> !acknowledged.contains(id)
-                        && !(legacyDraftIds && acknowledged.contains(legacyNewId(id))))
+                        && !(legacyDraftIds && acknowledged.contains(legacyNewId(id)))
+                        && !(legacyDuplicateIds && id.startsWith("DUPLICATE-")
+                                && acknowledged.contains(legacyDuplicateId(id))))
                 .toList();
         if (!missing.isEmpty()) {
             throw ApiException.conflict("ACK_REQUIRED", "Acknowledge the warnings before applying.", null, missing);
