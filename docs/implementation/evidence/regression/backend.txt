@@ -1,0 +1,36 @@
+[INFO] Running edu.cst3492.tripsync.availability.DateMatcherTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.060 s -- in edu.cst3492.tripsync.availability.DateMatcherTest
+[INFO] Running edu.cst3492.tripsync.geography.PlacesServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in edu.cst3492.tripsync.geography.PlacesServiceTest
+[INFO] Running edu.cst3492.tripsync.geography.TransferEstimatorTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in edu.cst3492.tripsync.geography.TransferEstimatorTest
+[INFO] Running edu.cst3492.tripsync.itinerary.ItineraryServiceReplayTest
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.939 s -- in edu.cst3492.tripsync.itinerary.ItineraryServiceReplayTest
+[INFO] Running edu.cst3492.tripsync.itinerary.ScheduleValidatorTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.113 s -- in edu.cst3492.tripsync.itinerary.ScheduleValidatorTest
+[INFO] Running edu.cst3492.tripsync.itinerary.TimePointResolverTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in edu.cst3492.tripsync.itinerary.TimePointResolverTest
+[INFO] Running edu.cst3492.tripsync.membership.MembershipServiceTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.454 s -- in edu.cst3492.tripsync.membership.MembershipServiceTest
+[INFO] Running edu.cst3492.tripsync.planning.JavaPlannerTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in edu.cst3492.tripsync.planning.JavaPlannerTest
+[INFO] Running edu.cst3492.tripsync.planning.PlanCodecTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in edu.cst3492.tripsync.planning.PlanCodecTest
+[INFO] Running edu.cst3492.tripsync.planning.PlanEvaluatorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in edu.cst3492.tripsync.planning.PlanEvaluatorTest
+[INFO] Running edu.cst3492.tripsync.planning.PlanningDeadlineTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.128 s -- in edu.cst3492.tripsync.planning.PlanningDeadlineTest
+[INFO] Running edu.cst3492.tripsync.voting.VoteScorerTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in edu.cst3492.tripsync.voting.VoteScorerTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 63, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.040 s
+[INFO] Finished at: 2026-12-28T15:11:10+08:00
+[INFO] ------------------------------------------------------------------------

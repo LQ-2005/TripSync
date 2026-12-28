@@ -368,6 +368,7 @@ const zh = {
     transferManual: '跨城，需人工确认',
     conflicts: '冲突',
     noConflict: '无冲突',
+    overlapWith: '与以下活动时间重叠',
     mapPlaceholder: '位置示意图',
     calendarNote: '时间按各行程项自身的时区显示。',
     tableTitle: '全部行程项'
@@ -1043,6 +1044,7 @@ const en: Messages = {
     transferManual: 'Inter-city — confirm manually',
     conflicts: 'Conflicts',
     noConflict: 'No conflicts',
+    overlapWith: 'Overlaps the following activities',
     mapPlaceholder: 'Position schematic',
     calendarNote: 'Times are shown in each item’s own time zone.',
     tableTitle: 'All itinerary items'

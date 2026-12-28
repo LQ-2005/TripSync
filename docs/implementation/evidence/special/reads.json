@@ -1,0 +1,632 @@
+[
+ {
+  "n": 1,
+  "phase": "warmup",
+  "http": 200,
+  "ms": 10.061
+ },
+ {
+  "n": 2,
+  "phase": "warmup",
+  "http": 200,
+  "ms": 10.523
+ },
+ {
+  "n": 3,
+  "phase": "warmup",
+  "http": 200,
+  "ms": 8.708
+ },
+ {
+  "n": 4,
+  "phase": "warmup",
+  "http": 200,
+  "ms": 8.7
+ },
+ {
+  "n": 5,
+  "phase": "warmup",
+  "http": 200,
+  "ms": 8.623
+ },
+ {
+  "n": 6,
+  "phase": "read",
+  "http": 200,
+  "ms": 10.223
+ },
+ {
+  "n": 7,
+  "phase": "read",
+  "http": 200,
+  "ms": 10.41
+ },
+ {
+  "n": 8,
+  "phase": "read",
+  "http": 200,
+  "ms": 11.7
+ },
+ {
+  "n": 9,
+  "phase": "read",
+  "http": 200,
+  "ms": 10.342
+ },
+ {
+  "n": 10,
+  "phase": "read",
+  "http": 200,
+  "ms": 12.032
+ },
+ {
+  "n": 11,
+  "phase": "read",
+  "http": 200,
+  "ms": 11.965
+ },
+ {
+  "n": 12,
+  "phase": "read",
+  "http": 200,
+  "ms": 10.296
+ },
+ {
+  "n": 13,
+  "phase": "read",
+  "http": 200,
+  "ms": 11.289
+ },
+ {
+  "n": 14,
+  "phase": "read",
+  "http": 200,
+  "ms": 11.993
+ },
+ {
+  "n": 15,
+  "phase": "read",
+  "http": 200,
+  "ms": 31.656
+ },
+ {
+  "n": 16,
+  "phase": "read",
+  "http": 200,
+  "ms": 10.471
+ },
+ {
+  "n": 17,
+  "phase": "read",
+  "http": 200,
+  "ms": 9.776
+ },
+ {
+  "n": 18,
+  "phase": "read",
+  "http": 200,
+  "ms": 25.717
+ },
+ {
+  "n": 19,
+  "phase": "read",
+  "http": 200,
+  "ms": 12.351
+ },
+ {
+  "n": 20,
+  "phase": "read",
+  "http": 200,
+  "ms": 13.775
+ },
+ {
+  "n": 21,
+  "phase": "read",
+  "http": 200,
+  "ms": 10.712
+ },
+ {
+  "n": 22,
+  "phase": "read",
+  "http": 200,
+  "ms": 10.78
+ },
+ {
+  "n": 23,
+  "phase": "read",
+  "http": 200,
+  "ms": 10.429
+ },
+ {
+  "n": 24,
+  "phase": "read",
+  "http": 200,
+  "ms": 11.827
+ },
+ {
+  "n": 25,
+  "phase": "read",
+  "http": 200,
+  "ms": 11.669
+ },
+ {
+  "n": 26,
+  "phase": "read",
+  "http": 200,
+  "ms": 25.797
+ },
+ {
+  "n": 27,
+  "phase": "read",
+  "http": 200,
+  "ms": 10.248
+ },
+ {
+  "n": 28,
+  "phase": "read",
+  "http": 200,
+  "ms": 10.985
+ },
+ {
+  "n": 29,
+  "phase": "read",
+  "http": 200,
+  "ms": 12.304
+ },
+ {
+  "n": 30,
+  "phase": "read",
+  "http": 200,
+  "ms": 27.726
+ },
+ {
+  "n": 31,
+  "phase": "read",
+  "http": 200,
+  "ms": 10.288
+ },
+ {
+  "n": 32,
+  "phase": "read",
+  "http": 200,
+  "ms": 32.921
+ },
+ {
+  "n": 33,
+  "phase": "read",
+  "http": 200,
+  "ms": 30.18
+ },
+ {
+  "n": 34,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.908
+ },
+ {
+  "n": 35,
+  "phase": "read",
+  "http": 200,
+  "ms": 23.586
+ },
+ {
+  "n": 36,
+  "phase": "read",
+  "http": 200,
+  "ms": 9.769
+ },
+ {
+  "n": 37,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.232
+ },
+ {
+  "n": 38,
+  "phase": "read",
+  "http": 200,
+  "ms": 9.099
+ },
+ {
+  "n": 39,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.155
+ },
+ {
+  "n": 40,
+  "phase": "read",
+  "http": 200,
+  "ms": 24.867
+ },
+ {
+  "n": 41,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.574
+ },
+ {
+  "n": 42,
+  "phase": "read",
+  "http": 200,
+  "ms": 7.904
+ },
+ {
+  "n": 43,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.409
+ },
+ {
+  "n": 44,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.68
+ },
+ {
+  "n": 45,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.581
+ },
+ {
+  "n": 46,
+  "phase": "read",
+  "http": 200,
+  "ms": 20.647
+ },
+ {
+  "n": 47,
+  "phase": "read",
+  "http": 200,
+  "ms": 10.259
+ },
+ {
+  "n": 48,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.358
+ },
+ {
+  "n": 49,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.664
+ },
+ {
+  "n": 50,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.501
+ },
+ {
+  "n": 51,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.415
+ },
+ {
+  "n": 52,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.43
+ },
+ {
+  "n": 53,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.425
+ },
+ {
+  "n": 54,
+  "phase": "read",
+  "http": 200,
+  "ms": 7.779
+ },
+ {
+  "n": 55,
+  "phase": "read",
+  "http": 200,
+  "ms": 9.247
+ },
+ {
+  "n": 56,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.939
+ },
+ {
+  "n": 57,
+  "phase": "read",
+  "http": 200,
+  "ms": 18.922
+ },
+ {
+  "n": 58,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.181
+ },
+ {
+  "n": 59,
+  "phase": "read",
+  "http": 200,
+  "ms": 23.349
+ },
+ {
+  "n": 60,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.214
+ },
+ {
+  "n": 61,
+  "phase": "read",
+  "http": 200,
+  "ms": 23.516
+ },
+ {
+  "n": 62,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.449
+ },
+ {
+  "n": 63,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.532
+ },
+ {
+  "n": 64,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.969
+ },
+ {
+  "n": 65,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.655
+ },
+ {
+  "n": 66,
+  "phase": "read",
+  "http": 200,
+  "ms": 7.921
+ },
+ {
+  "n": 67,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.932
+ },
+ {
+  "n": 68,
+  "phase": "read",
+  "http": 200,
+  "ms": 9.542
+ },
+ {
+  "n": 69,
+  "phase": "read",
+  "http": 200,
+  "ms": 9.349
+ },
+ {
+  "n": 70,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.056
+ },
+ {
+  "n": 71,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.382
+ },
+ {
+  "n": 72,
+  "phase": "read",
+  "http": 200,
+  "ms": 9.282
+ },
+ {
+  "n": 73,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.28
+ },
+ {
+  "n": 74,
+  "phase": "read",
+  "http": 200,
+  "ms": 7.707
+ },
+ {
+  "n": 75,
+  "phase": "read",
+  "http": 200,
+  "ms": 9.222
+ },
+ {
+  "n": 76,
+  "phase": "read",
+  "http": 200,
+  "ms": 7.758
+ },
+ {
+  "n": 77,
+  "phase": "read",
+  "http": 200,
+  "ms": 9.274
+ },
+ {
+  "n": 78,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.892
+ },
+ {
+  "n": 79,
+  "phase": "read",
+  "http": 200,
+  "ms": 9.531
+ },
+ {
+  "n": 80,
+  "phase": "read",
+  "http": 200,
+  "ms": 10.121
+ },
+ {
+  "n": 81,
+  "phase": "read",
+  "http": 200,
+  "ms": 30.975
+ },
+ {
+  "n": 82,
+  "phase": "read",
+  "http": 200,
+  "ms": 9.357
+ },
+ {
+  "n": 83,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.779
+ },
+ {
+  "n": 84,
+  "phase": "read",
+  "http": 200,
+  "ms": 28.194
+ },
+ {
+  "n": 85,
+  "phase": "read",
+  "http": 200,
+  "ms": 9.121
+ },
+ {
+  "n": 86,
+  "phase": "read",
+  "http": 200,
+  "ms": 22.59
+ },
+ {
+  "n": 87,
+  "phase": "read",
+  "http": 200,
+  "ms": 9.968
+ },
+ {
+  "n": 88,
+  "phase": "read",
+  "http": 200,
+  "ms": 19.005
+ },
+ {
+  "n": 89,
+  "phase": "read",
+  "http": 200,
+  "ms": 9.453
+ },
+ {
+  "n": 90,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.688
+ },
+ {
+  "n": 91,
+  "phase": "read",
+  "http": 200,
+  "ms": 28.106
+ },
+ {
+  "n": 92,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.244
+ },
+ {
+  "n": 93,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.684
+ },
+ {
+  "n": 94,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.086
+ },
+ {
+  "n": 95,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.226
+ },
+ {
+  "n": 96,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.518
+ },
+ {
+  "n": 97,
+  "phase": "read",
+  "http": 200,
+  "ms": 19.575
+ },
+ {
+  "n": 98,
+  "phase": "read",
+  "http": 200,
+  "ms": 10.496
+ },
+ {
+  "n": 99,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.567
+ },
+ {
+  "n": 100,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.346
+ },
+ {
+  "n": 101,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.88
+ },
+ {
+  "n": 102,
+  "phase": "read",
+  "http": 200,
+  "ms": 23.521
+ },
+ {
+  "n": 103,
+  "phase": "read",
+  "http": 200,
+  "ms": 7.917
+ },
+ {
+  "n": 104,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.504
+ },
+ {
+  "n": 105,
+  "phase": "read",
+  "http": 200,
+  "ms": 8.121
+ }
+]

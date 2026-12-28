@@ -154,6 +154,9 @@ public final class ScheduleValidator {
         for (int i = 1; i < ordered.size(); i++) {
             Entry previous = ordered.get(i - 1);
             Entry next = ordered.get(i);
+            if (next.startUtc().isBefore(previous.endUtc())) {
+                continue; // Overlaps already block saving. A negative transfer interval is meaningless.
+            }
             TransferEstimator.Estimate estimate = TransferEstimator.estimate(
                     previous.toPlace(), previous.toCity(), previous.toLat(), previous.toLon(),
                     next.fromPlace(), next.fromCity(), next.fromLat(), next.fromLon());

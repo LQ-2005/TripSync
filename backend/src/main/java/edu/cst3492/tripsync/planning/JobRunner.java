@@ -17,7 +17,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 import jakarta.enterprise.concurrent.ManagedExecutorService;
+import jakarta.enterprise.concurrent.ManagedScheduledExecutorService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
@@ -48,15 +51,33 @@ public class JobRunner {
     @Resource(lookup = "java:comp/DefaultManagedExecutorService")
     private ManagedExecutorService executor;
 
+    @Resource(lookup = "java:comp/DefaultManagedScheduledExecutorService")
+    private ManagedScheduledExecutorService scheduler;
+
     public void submit(long jobId, long tripId, long accountId) {
-        executor.submit(() -> run(jobId, tripId, accountId));
+        PlanningDeadline deadline = service.deadline(jobId);
+        FutureTask<Void> work = new FutureTask<>(() -> run(jobId, tripId, accountId, deadline), null);
+        // The timer also covers blocked HTTP calls. Persist the timeout before interrupting I/O.
+        var timeout = scheduler.schedule(() -> {
+            if (service.failJob(jobId, "TIMEOUT")) {
+                work.cancel(true);
+            }
+        }, deadline.remainingNanos(), TimeUnit.NANOSECONDS);
+        executor.execute(() -> {
+            try {
+                work.run();
+            } finally {
+                timeout.cancel(false);
+            }
+        });
     }
 
-    private void run(long jobId, long tripId, long accountId) {
+    private void run(long jobId, long tripId, long accountId, PlanningDeadline deadline) {
         try {
             if (!service.markRunning(jobId)) {
                 return;
             }
+            deadline.check();
             PlanContext ctx = service.context(tripId, accountId);
             PlanningViews.Job job = service.job(tripId, accountId, jobId);
             PlanningViews.Plan plan = job.request;
@@ -64,9 +85,11 @@ public class JobRunner {
             if ("JAVA".equals(plan.source)) {
                 draft = JavaPlanner.plan(ctx, plan);
             } else {
-                draft = AgentEngine.run(ctx, plan, model, new AgentTools(ctx, places));
+                draft = AgentEngine.run(ctx, plan, model, new AgentTools(ctx, places), deadline);
             }
-            draft = locate(ctx, draft, accountId);
+            deadline.check();
+            draft = locate(ctx, draft, accountId, deadline);
+            deadline.check();
             service.completeJob(jobId, tripId, draft);
         } catch (AgentException failure) {
             service.failJob(jobId, failure.code());
@@ -85,11 +108,12 @@ public class JobRunner {
      * in the document and on the map. Runs outside the trip lock and never fails the job when the
      * lookup is unavailable.
      */
-    private PlanningViews.Draft locate(PlanContext ctx, PlanningViews.Draft draft, long accountId) {
+    private PlanningViews.Draft locate(PlanContext ctx, PlanningViews.Draft draft, long accountId, PlanningDeadline deadline) {
         if (draft == null || draft.changes == null) {
             return draft;
         }
         for (PlanningViews.Change change : draft.changes) {
+            deadline.check();
             if (!"ADD".equals(change.kind) || change.newActivity == null) {
                 continue;
             }

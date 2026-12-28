@@ -2,7 +2,7 @@
 
 **English** · [简体中文](acceptance.zh-CN.md)
 
-**Release 1 · 75 required cases** · These are test specifications. Results from a running system belong in the testing stage. Reset each scenario independently. [Rulebook](business-rules.md) · [Review matrix](review.md)
+**Release 1 · 75 required cases** · These are test specifications. See the [initial and regression results](../implementation/acceptance-summary.md) for 13 executed cases. Reset each scenario independently. [Rulebook](business-rules.md) · [Review matrix](review.md)
 
 ## Walkthrough and calculation fixtures
 

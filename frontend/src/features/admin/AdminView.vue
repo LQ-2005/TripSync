@@ -72,6 +72,10 @@ async function loadLogs(): Promise<void> {
 }
 
 async function select(next: Tab): Promise<void> {
+  if (next !== tab.value) {
+    reason.value = ''
+    error.value = ''
+  }
   tab.value = next
   if (next === 'overview') {
     await loadMetrics()
@@ -129,7 +133,7 @@ onMounted(() => void loadMetrics())
       <div style="font-size: 17px; font-weight: 700; color: #fff; padding: 2px 8px 12px">
         Trip<i style="color: #5fd0c4; font-style: normal">Sync</i> {{ t('admin.title') }}
       </div>
-      <button v-for="item in tabs" :key="item" type="button" :class="{ on: tab === item }" @click="select(item)">
+      <button v-for="item in tabs" :key="item" type="button" :class="{ on: tab === item }" :disabled="busy" @click="select(item)">
         {{ t(`admin.${item}`) }}
       </button>
       <div style="margin-top: 14px">

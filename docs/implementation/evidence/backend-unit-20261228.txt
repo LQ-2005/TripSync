@@ -1,0 +1,44 @@
+-------------------------------------------------------------------------------
+Test set: edu.cst3492.tripsync.availability.DateMatcherTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.070 s -- in edu.cst3492.tripsync.availability.DateMatcherTest
+-------------------------------------------------------------------------------
+Test set: edu.cst3492.tripsync.geography.PlacesServiceTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in edu.cst3492.tripsync.geography.PlacesServiceTest
+-------------------------------------------------------------------------------
+Test set: edu.cst3492.tripsync.geography.TransferEstimatorTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in edu.cst3492.tripsync.geography.TransferEstimatorTest
+-------------------------------------------------------------------------------
+Test set: edu.cst3492.tripsync.itinerary.ItineraryServiceReplayTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.055 s -- in edu.cst3492.tripsync.itinerary.ItineraryServiceReplayTest
+-------------------------------------------------------------------------------
+Test set: edu.cst3492.tripsync.itinerary.ScheduleValidatorTest
+-------------------------------------------------------------------------------
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.111 s -- in edu.cst3492.tripsync.itinerary.ScheduleValidatorTest
+-------------------------------------------------------------------------------
+Test set: edu.cst3492.tripsync.itinerary.TimePointResolverTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in edu.cst3492.tripsync.itinerary.TimePointResolverTest
+-------------------------------------------------------------------------------
+Test set: edu.cst3492.tripsync.membership.MembershipServiceTest
+-------------------------------------------------------------------------------
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.559 s -- in edu.cst3492.tripsync.membership.MembershipServiceTest
+-------------------------------------------------------------------------------
+Test set: edu.cst3492.tripsync.planning.JavaPlannerTest
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in edu.cst3492.tripsync.planning.JavaPlannerTest
+-------------------------------------------------------------------------------
+Test set: edu.cst3492.tripsync.planning.PlanCodecTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in edu.cst3492.tripsync.planning.PlanCodecTest
+-------------------------------------------------------------------------------
+Test set: edu.cst3492.tripsync.planning.PlanEvaluatorTest
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in edu.cst3492.tripsync.planning.PlanEvaluatorTest
+-------------------------------------------------------------------------------
+Test set: edu.cst3492.tripsync.voting.VoteScorerTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in edu.cst3492.tripsync.voting.VoteScorerTest

@@ -48,6 +48,7 @@ function blankSlot(): Slot {
 }
 
 function openForm(item?: Item, proposalId?: number): void {
+  save.reset()
   editing.value = item ?? null
   slot.value = item
     ? {
@@ -69,6 +70,7 @@ function openNew(): void {
 defineExpose({ openNew })
 
 function closeForm(): void {
+  save.reset()
   formOpen.value = false
   editing.value = null
   slot.value = blankSlot()
@@ -107,24 +109,54 @@ const remove = useMutation((context, item: Item) =>
   documentApi.deleteItem(trip.value!.id, { headers: { ...context.headers, 'If-Match': quoted(item.version) } }, item.id)
 )
 
-async function check(): Promise<void> {
+// A late validation response must never label another item or a revised draft.
+let validationId = 0
+watch(slot, () => {
+  validationId++
+  acknowledged.value = []
+  draftWarnings.value = []
+  if (save.failure.value?.code === 'SCHEDULE_CONFLICT') save.reset()
+}, { deep: true, flush: 'sync' })
+
+const overlappingItems = computed(() => {
+  const ids = new Set(draftWarnings.value
+    .filter(warning => warning.id.startsWith('OVERLAP-'))
+    .flatMap(warning => warning.itemIds))
+  return (props.doc.itinerary.value?.items ?? [])
+    .filter(item => ids.has(item.id) && item.id !== editing.value?.id)
+})
+
+// The named overlap alert replaces its generic code row, leaving room for the save controls.
+const visibleWarnings = computed(() => draftWarnings.value.filter(warning =>
+  !warning.id.startsWith('OVERLAP-') || !overlappingItems.value.some(item => warning.itemIds.includes(item.id))
+))
+
+async function check(manual = true): Promise<void> {
+  const id = ++validationId
   draftWarnings.value = []
   try {
     const result = await documentApi.validateSlot(trip.value!.id, payload(), editing.value?.id)
+    if (id !== validationId) return
     draftWarnings.value = result.warnings
     acknowledged.value = []
-    ui.showToast(t('plan.checked', { version: result.planVersion }))
+    if (manual) ui.showToast(t('plan.checked', { version: result.planVersion }))
   } catch (failure) {
-    ui.showToast((failure as Error).message)
+    if (id === validationId) ui.showToast((failure as Error).message)
   }
 }
 
 async function submit(): Promise<void> {
+  const id = ++validationId
   const result = await save.run(payload())
+  if (id !== validationId && !result) return
   if (result) {
     ui.showToast(editing.value ? t('plan.updated') : t('plan.added'))
     closeForm()
     await props.doc.refresh(['plan', 'trip'])
+    return
+  }
+  if (save.failure.value?.code === 'SCHEDULE_CONFLICT') {
+    await check(false)
     return
   }
   if (save.failure.value?.code === 'ACK_REQUIRED') {
@@ -136,6 +168,7 @@ async function submit(): Promise<void> {
     } catch {
       resolved = []
     }
+    if (id !== validationId) return
     draftWarnings.value = ids.map((id) => {
       const known = resolved.find((warning) => warning.id === id)
       return known ?? { id, level: 'WARNING' as const, message: t('plan.acknowledge'), itemIds: [] }
@@ -190,7 +223,6 @@ function toneFor(item: Item): string {
           {{ t('doc.revPlan') }} v{{ props.doc.itinerary.value?.planVersion ?? 0 }} ·
           {{ t('plan.items', { n: props.doc.itinerary.value?.items.length ?? 0 }) }}
         </span>
-        <span v-if="save.error.value" class="ts-err-text">{{ save.error.value }}</span>
       </div>
 
       <div
@@ -278,11 +310,19 @@ function toneFor(item: Item): string {
         @keep="save.reset()"
         @take="closeForm(); props.doc.reload()"
       />
-      <WarningList v-if="draftWarnings.length > 0" v-model="acknowledged" :warnings="draftWarnings" acknowledge />
+      <div v-if="overlappingItems.length" class="ts-err-text" role="alert">
+        <strong>{{ t('plan.overlapWith') }}</strong>
+        <div v-for="item in overlappingItems" :key="item.id">
+          {{ proposalName(item.slot.proposalId) }} · #{{ item.id }} ·
+          {{ item.slot.start?.local?.replace('T', ' ') }} ({{ item.slot.start?.zone }}) →
+          {{ item.slot.end?.local?.replace('T', ' ') }} ({{ item.slot.end?.zone }})
+        </div>
+      </div>
+      <WarningList v-if="visibleWarnings.length > 0" v-model="acknowledged" :warnings="visibleWarnings" acknowledge />
 
-      <span v-if="createInHeader && save.error.value" class="ts-err-text">{{ save.error.value }}</span>
+      <span v-if="save.error.value && !overlappingItems.length" class="ts-err-text">{{ save.error.value }}</span>
       <div class="ts-row">
-        <button type="button" class="ts-btn" @click="check">{{ t('plan.check') }}</button>
+        <button type="button" class="ts-btn" @click="check()">{{ t('plan.check') }}</button>
         <button type="submit" class="ts-btn go" :disabled="save.busy.value">
           {{ editing ? t('common.save') : t('common.add') }}
         </button>

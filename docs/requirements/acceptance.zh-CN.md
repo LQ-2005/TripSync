@@ -2,7 +2,7 @@
 
 [English](acceptance.md) · **简体中文**
 
-**首版 · 75 个必验场景**　以下均为验收预期，实际运行结果在测试阶段填写。各场景独立准备数据。[业务规则](business-rules.zh-CN.md) · [评审矩阵](review.zh-CN.md)
+**首版 · 75 个必验场景**　以下保留验收预期。已执行的 13 项专项测试见[首轮实测与修复后回归结果](../implementation/acceptance-summary.zh-CN.md)。各场景独立准备数据。[业务规则](business-rules.zh-CN.md) · [评审矩阵](review.zh-CN.md)
 
 ## 核心流程与计算样例
 

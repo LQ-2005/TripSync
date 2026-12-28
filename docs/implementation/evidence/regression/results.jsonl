@@ -1,0 +1,26 @@
+{"check": "AC-59", "same": [[409, "JOB_ACTIVE"], [202, ""]], "peer": [202, ""], "second": [202, ""], "simple": [200, ""], "cancel": [200, ""]}
+{"check": "AC-61 tools", "state": "FAILED", "elapsed": 0.61, "error": "BUDGET_EXCEEDED", "retained": true, "unchanged": true}
+{"check": "AC-61 bad", "state": "FAILED", "elapsed": 0.56, "error": "INVALID_OUTPUT", "retained": true, "unchanged": true}
+{"check": "AC-61 bad", "state": "FAILED", "elapsed": 0.64, "error": "INVALID_OUTPUT", "retained": true, "unchanged": true}
+{"check": "AC-75 competition", "versions": [1, 1], "results": [[409, "OUTDATED"], [200, ""]], "before": {"proposal": 0, "occurrence": 0, "trip_change": 0, "notice": 3}, "after": {"proposal": 1, "occurrence": 1, "trip_change": 2, "notice": 4}}
+{"check": "AC-75 fault", "status": [500, "INTERNAL"], "before": {"proposal": 0, "occurrence": 0, "trip_change": 0, "notice": 2}, "after": {"proposal": 0, "occurrence": 0, "trip_change": 0, "notice": 2}, "versionsUnchanged": true, "candidate": "READY", "proposalNotice": ""}
+{"check": "AC-75 retry", "status": [200, ""], "after": {"proposal": 1, "occurrence": 1, "trip_change": 2, "notice": 3}, "proposalNotice": "3\tPROPOSAL\t/trips/5?proposal=3", "onlyOtherMember": true}
+{"check": "AC-75 replay", "status": [200, ""], "unchanged": true, "oneNotice": true}
+{"check": "AC-61 cancelled", "result": {"id": 1, "request": {"allowNew": true, "instruction": "hold_2_2027-06-05", "itemIds": [], "mode": "FULL", "preserve": [], "source": "AGENT"}, "state": "CANCELLED", "step": "CANCELLED"}, "other": ["COMPLETED", "COMPLETED"], "unchanged": true}
+{"check": "AC-68 SMTP down SIGNUP", "requests": [[503, "MAIL_UNAVAILABLE"], [429, "CODE_RATE_LIMITED"], [429, "CODE_RATE_LIMITED"]]}
+{"check": "AC-68 SMTP down RESET", "requests": [[503, "MAIL_UNAVAILABLE"], [429, "CODE_RATE_LIMITED"], [429, "CODE_RATE_LIMITED"]]}
+{"check": "AC-68 SMTP down", "existing": true, "activation": [422, "CODE_INVALID"], "reset": [422, "CODE_INVALID"]}
+{"check": "AC-68 recovery SIGNUP", "challengeRowsDuringFailure": "0", "duringCooldown": [429, "CODE_RATE_LIMITED"], "recovered": [204, ""]}
+{"check": "AC-68 recovery RESET", "challengeRowsDuringFailure": "0", "duringCooldown": [429, "CODE_RATE_LIMITED"], "recovered": [204, ""]}
+{"check": "AC-68 resend", "at59": [429, "CODE_RATE_LIMITED"], "at60": [204, ""], "old": [422, "CODE_INVALID"], "latest": [201, ""]}
+{"check": "AC-68 expired", "result": [422, "CODE_EXPIRED"]}
+{"check": "AC-68 attempts", "invalid": [[422, "CODE_INVALID"], [422, "CODE_INVALID"], [422, "CODE_INVALID"], [422, "CODE_INVALID"], [422, "CODE_INVALID"]], "correctAfterFive": [422, "CODE_EXHAUSTED"]}
+{"check": "AC-68 simultaneous", "statuses": [[429, "CODE_RATE_LIMITED"], [204, ""]]}
+{"check": "AC-61 late", "state": "FAILED", "elapsed": 84.39, "error": "TIMEOUT", "retained": true, "unchanged": true}
+{"check": "AC-61 timeout", "state": "FAILED", "elapsed": 84.41, "error": "TIMEOUT", "retained": true, "unchanged": true}
+{"check": "AC-61 persisted", "fields": ["job", "state", "error", "serverSeconds", "input", "candidates"], "records": [["5", "FAILED", "TIMEOUT", "84.2259", "late_2_2027-06-05", "0"], ["6", "FAILED", "TIMEOUT", "84.2239", "timeout_2_2027-06-05", "0"]]}
+{"check": "AC-61 reuse slot", "status": 202, "completed": "COMPLETED", "sharedItems": 0}
+{"check": "AC-61 reuse slot", "status": 202, "completed": "COMPLETED", "sharedItems": 0}
+{"check": "AC-61 fixture", "calls": ["2026-12-28T07:09:23.262Z late_2_2027-06-05 0 53000", "2026-12-28T07:09:23.281Z timeout_2_2027-06-05 0 53000", "2026-12-28T07:10:14.225Z late_2_2027-06-05 1 53000", "2026-12-28T07:10:14.231Z timeout_2_2027-06-05 1 53000", "2026-12-28T07:11:13.574Z recover_2_2027-06-05 0 0", "2026-12-28T07:11:14.432Z recover_2_2027-06-05 0 0"]}
+{"check": "AC-75 injected", "error": "Internal Exception: java.sql.SQLException: Check constraint 'QA_APPLY_ROLLBACK' is violated."}
+{"check": "AC-68 migration", "version": "008\t1"}

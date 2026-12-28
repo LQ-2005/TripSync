@@ -1,0 +1,308 @@
+commit b84dacbd36ce37658d5a49f92ec5764cc35ca5ee
+test: verify acknowledged adjacent slots and reconcile M06/M07 review evidence
+
+diff --git a/AI4SE/log.md b/AI4SE/log.md
+index 8e21d39..9dbed4d 100644
+--- a/AI4SE/log.md
++++ b/AI4SE/log.md
+@@ -585,11 +585,17 @@ Codex ran the design, requirements and bilingual checks. The 75 cases specify ex
+ 
+ - Outcome　[Review record](../docs/implementation/review-m06-m07.md)
+ - Check　`mvn test` (backend, Maven 3.9.16 / JDK 25 `-release 17`)
+-- Actual result　Tests run: 45, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS. Found BUG-1 idempotent replay of a deleted item causes an NPE 500, BUG-2 colliding DUPLICATE warning ids (residual from IMP-023: acknowledging one checks all when the same proposal is scheduled three times on one day), plus three minor observations such as history truncation and delayed state refresh. Dynamic tests (AC-22/23/75 concurrency scenarios) will follow once the deployment environment is ready.
++- Actual result　Tests run: 45, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS. Found BUG-1 idempotent replay of a deleted item causes an NPE 500, BUG-2 colliding DUPLICATE warning ids (residual from IMP-023: acknowledging one checks all when the same proposal is scheduled three times on one day), plus three minor observations such as history truncation and delayed state refresh. The original API script passed 15/16 checks. AC-17 omitted duplicate confirmation. AC-22 checked only a stale version. Concurrency tests for AC-22, 23 and 75 and the AC-24 restart test remain pending.
+ - Evidence　[Review record](../docs/implementation/review-m06-m07.md); [commit export](commits/50625fbdf08ade4ff634c1caad6890506062e8ed.txt)
+ - Related work commit　`50625fbdf08ade4ff634c1caad6890506062e8ed`
+ - Saved changes　[commits/50625fbdf08ade4ff634c1caad6890506062e8ed.txt](commits/50625fbdf08ade4ff634c1caad6890506062e8ed.txt)
+ 
++#### Pre-merge addendum · 2026-12-28
++
++- **Original request** “现在先把组员的审查以及修改检查一下，没有问题就合并”
++- **Review and changes** Reproduced the failure raised in the [#1 review](https://github.com/LQ-2005/TripSync/pull/1), corrected duplicate unit-test counts and missing API rows, and preserved the original results. Added AC-17 acknowledgement, AC-41 voting on a scheduled item and AC-47 history assertions.
++- **Verification** The integration of #1, [#11](https://github.com/LQ-2005/TripSync/pull/11) and [#12](https://github.com/LQ-2005/TripSync/pull/12) passed 60/60 backend tests, 16/16 API script checks and 6/6 mocked Edge tests. Separate Docker checks covered core paths for #2, #4, #6, #7 and #8. Cross-tab checks for #5 used mocked APIs. [Retest scope](../docs/implementation/review-m06-m07.md)
++
+ ## 5. Delivery
+ 
+ No entry yet. Record deployment instructions, the environment and actual smoke-test results.
+diff --git a/AI4SE/log.zh-CN.md b/AI4SE/log.zh-CN.md
+index 4c1607d..b75313a 100644
+--- a/AI4SE/log.zh-CN.md
++++ b/AI4SE/log.zh-CN.md
+@@ -585,11 +585,17 @@ Codex 已运行设计、需求及双语检查。75 个场景为验收预期，
+ 
+ - 成果　[审查记录](../docs/implementation/review-m06-m07.zh-CN.md)
+ - 检查　`mvn test`（backend，Maven 3.9.16 / JDK 25 `-release 17`）
+-- 实际结果　Tests run: 45, Failures: 0, Errors: 0, Skipped: 0，BUILD SUCCESS。发现 BUG-1 幂等重放已删除条目致 NPE 500、BUG-2 DUPLICATE 警告 ID 撞车（IMP-023 残留，同提案同日排 3 次时勾选联动），另有历史截断、状态刷新不及时等 3 项次要观察。动态实测（AC-22/23/75 并发场景）待部署环境就绪后补充。
++- 实际结果　Tests run: 45, Failures: 0, Errors: 0, Skipped: 0，BUILD SUCCESS。发现 BUG-1 幂等重放已删除条目致 NPE 500、BUG-2 DUPLICATE 警告 ID 撞车（IMP-023 残留，同提案同日排 3 次时勾选联动），另有历史截断、状态刷新不及时等 3 项次要观察。原 API 脚本通过 15/16 项，AC-17 缺少重复活动确认。AC-22 仅验证旧版本。AC-22、23、75 的并发测试及 AC-24 的重启复测仍待执行。
+ - 证据　[审查记录](../docs/implementation/review-m06-m07.zh-CN.md)；[提交导出](commits/50625fbdf08ade4ff634c1caad6890506062e8ed.txt)
+ - 相关工作提交　`50625fbdf08ade4ff634c1caad6890506062e8ed`
+ - 已保存的改动　[commits/50625fbdf08ade4ff634c1caad6890506062e8ed.txt](commits/50625fbdf08ade4ff634c1caad6890506062e8ed.txt)
+ 
++#### 合并前补记 · 2026-12-28
++
++- **请求原文**　“现在先把组员的审查以及修改检查一下，没有问题就合并”
++- **复核和调整**　对照 [#1 的评审意见](https://github.com/LQ-2005/TripSync/pull/1)复现失败，修正单测分类重复和 API 表漏项。保留原始结果。补充 AC-17 确认、AC-41 已排期改票和 AC-47 历史断言。
++- **验证**　在 #1、[#11](https://github.com/LQ-2005/TripSync/pull/11)、[#12](https://github.com/LQ-2005/TripSync/pull/12) 的合并副本中，后端 60/60、API 脚本 16/16、Edge 模拟接口测试 6/6 通过。另用 Docker 实测 #2、#4、#6、#7、#8 的核心路径。#5 跨标签页验证使用模拟接口。[复测范围](../docs/implementation/review-m06-m07.zh-CN.md)
++
+ ## 5. 交付
+ 
+ 暂无记录。请记录部署说明、运行环境和真实的冒烟测试结果。
+diff --git a/docs/implementation/review-m06-m07.md b/docs/implementation/review-m06-m07.md
+index 4d5e731..71021e2 100644
+--- a/docs/implementation/review-m06-m07.md
++++ b/docs/implementation/review-m06-m07.md
+@@ -8,7 +8,9 @@ Review method: AI-assisted static review (class-by-class reading + verification
+ 
+ ## 1. Acceptance Scenario Checklist
+ 
+-| AC | Checkpoint | Implementation Location | Result |
++The table records the original code review. A check mark indicates implementation evidence. Sections 4 and 6 identify the checks actually run.
++
++| AC | Checkpoint | Implementation Location | Static review |
+ |---|---|---|---|
+ | AC-12 | Re-voting and repeated submissions do not double-count; the unvoted list and progress are visible | `VotingService.vote()` upsert; `build()` aggregates missing | ✅ |
+ | AC-13 | 50%→75 points recommended; 25%→100 points still waiting; zero votes means no score | `VoteScorer.score()` (arithmetic re-checked: 150/2=75, 100, null) | ✅ with unit tests |
+@@ -65,31 +67,41 @@ Review method: AI-assisted static review (class-by-class reading + verification
+ | TimePointResolverTest | 5 | ✅ | AC-69 non-existent times / duplicate times |
+ | TransferEstimatorTest | 5 | ✅ | AC-66 tiered estimates |
+ | DateMatcherTest | 5 | ✅ | Date matching (M04 cross) |
+-| PlacesServiceTest / TransferEstimatorTest / JavaPlannerTest / PlanCodecTest / PlanEvaluatorTest | 16 | ✅ | Cross-module regression for remaining modules |
++| PlacesServiceTest / JavaPlannerTest / PlanCodecTest / PlanEvaluatorTest | 14 | ✅ | Cross-module regression for remaining modules |
+ 
+-## 4. Dynamic Test Evidence
++## 4. Original API run (15/16)
+ 
+ Docker Compose deployment (MySQL 8.4 + Open Liberty + Nginx + Mailpit), with a Python script invoking the REST APIs for live testing:
+ 
+ | Test Item | Scenario | Result |
+ |---|---|---|
+ | Registration / login | 3 accounts registered, verification codes, sessions | ✅ |
++| Trip and invitations | Create a fixed trip and invite two members | ✅ |
++| Proposal | Create the museum proposal | ✅ |
+ | AC-12 | Re-voting does not double-count (3 people: Ada votes, Ben changes vote, Chen does not vote) | ✅ want=2 unvoted=1 |
+ | AC-13 | Low participation waiting (1 vote / 3 people) | ✅ WAITING |
+ | AC-13 | Zero votes means no score | ✅ score=None |
+-| AC-41 | Voting does not move activities | ✅ items=0 |
++| AC-41 | Voting leaves an empty itinerary empty | ✅ items=0 |
+ | AC-14 | Add activity | ✅ id=1 rev=1 |
+ | AC-14 | Edit activity (change time) | ✅ rev=2 |
+ | AC-16 | Overlapping insertion blocked | ✅ 409 |
+-| AC-17 | Back-to-back triggers DUPLICATE requiring confirmation (AC-15 same-day confirmation mechanism) | ✅ 409 ACK_REQUIRED |
++| AC-17 | Back-to-back triggers DUPLICATE requiring confirmation (AC-15 same-day confirmation mechanism) | ❌ Expected 201, received 409 ACK_REQUIRED |
+ | AC-18 | Zero duration blocked | ✅ 409 |
+ | AC-18 | Inverted time blocked | ✅ 409 |
+ | AC-22 | Stale version edit rejected | ✅ 412 |
+-| AC-47 | History includes actor/time/target/change | ✅ 3 records |
++| AC-47 | History contains actor and action | ✅ 3 records |
+ | AC-14 | Remove activity | ✅ 204 |
+ 
+-**Test script**: `test_m06_m07.py` (repository root).
++**Test script**: `50625fb:test_m06_m07.py` (original version).
+ 
+ ## 5. Manual Review Notes
+ 
+-The conclusions above were generated with AI assistance; key arithmetic (VoteScorer thresholds, TransferEstimator tiers), concurrency semantics (pessimistic lock + REQUIRES_NEW) and edge conditions (zero duration / overnight / daylight saving time) have been manually verified. Unit tests 45/45 all pass; API dynamic tests 15/16 pass (the only "failure" is the test script lacking the ACK parameter, which is the correct behavior of the AC-15 same-day confirmation mechanism). Final conclusions are subject to human review.
++The conclusions above were generated with AI assistance; key arithmetic (VoteScorer thresholds, TransferEstimator tiers), concurrency semantics (pessimistic lock + REQUIRES_NEW) and edge conditions (zero duration / overnight / daylight saving time) have been manually verified. Unit tests 45/45 all pass; API dynamic tests 15/16 pass (AC-17 failed because the script omitted the same-day confirmation required by AC-15). Final conclusions are subject to human review.
++
++## 6. Pre-merge retest · 2026-12-28
++
++The isolated integration of #1, #11 and #12 used a JDK 17 WAR and a dedicated Docker Compose stack. The original script reproduced 15/16. The [revised API script](../../test_m06_m07.py) passed 16/16 including setup. AC-17 scheduled the same proposal in adjacent slots at the same place, checked the single duplicate warning, acknowledged it and verified HTTP 201. AC-41 changed and withdrew a vote on a scheduled low-scoring proposal and checked both the score changes and unchanged item. AC-47 checked actor, action, time, source, object and changes.
++
++The combined backend passed 60 unit tests. Separate live API checks verified HTTP 404 for replay after deletion (#7). Three same-day occurrences produced three distinct warning IDs (#8). Acknowledging one was insufficient and acknowledging all allowed the save.
++
++The 19 scenarios still require individual acceptance. AC-22 only verified HTTP 412 for a stale version. Concurrent edits, publication races, full state verification across restart, competing applications and rollback under injected failure (AC-22, 23, 24, 75) and Testcontainers integration tests remain pending.
+diff --git a/docs/implementation/review-m06-m07.zh-CN.md b/docs/implementation/review-m06-m07.zh-CN.md
+index f76709d..005a866 100644
+--- a/docs/implementation/review-m06-m07.zh-CN.md
++++ b/docs/implementation/review-m06-m07.zh-CN.md
+@@ -8,7 +8,9 @@
+ 
+ ## 1. 验收场景对照结果
+ 
+-| AC | 检查点 | 实现位置 | 结论 |
++下表记录原始代码审查。勾选表示找到实现依据，动态测试范围见第 4、6 节。
++
++| AC | 检查点 | 实现位置 | 静态审查 |
+ |---|---|---|---|
+ | AC-12 | 改票/重复提交不重复计数，未投名单与进度可见 | `VotingService.vote()` upsert；`build()` 汇总 missing | ✅ |
+ | AC-13 | 50%→75 分推荐；25%→100 分仍等待；零票无评分 | `VoteScorer.score()`（算术复核 150/2=75、100、null） | ✅ 有单测 |
+@@ -65,31 +67,41 @@
+ | TimePointResolverTest | 5 | ✅ | AC-69 不存在时刻/重复时刻 |
+ | TransferEstimatorTest | 5 | ✅ | AC-66 分档估算 |
+ | DateMatcherTest | 5 | ✅ | 日期匹配（M04 交叉） |
+-| PlacesServiceTest / TransferEstimatorTest / JavaPlannerTest / PlanCodecTest / PlanEvaluatorTest | 16 | ✅ | 其余模块交叉回归 |
++| PlacesServiceTest / JavaPlannerTest / PlanCodecTest / PlanEvaluatorTest | 14 | ✅ | 其余模块交叉回归 |
+ 
+-## 4. 动态实测证据
++## 4. 原始 API 测试（15/16）
+ 
+ Docker Compose 部署（MySQL 8.4 + Open Liberty + Nginx + Mailpit），Python 脚本调用 REST API 实测：
+ 
+ | 测试项 | 场景 | 结果 |
+ |---|---|---|
+ | 注册登录 | 3 账号注册、验证码、会话 | ✅ |
++| 旅行与邀请 | 创建固定旅行并邀请两人 | ✅ |
++| 提案 | 创建博物馆提案 | ✅ |
+ | AC-12 | 改票不重复计数（3人：Ada投、Ben改票、Chen不投） | ✅ 想去=2 未投=1 |
+ | AC-13 | 低参与率等待（1票/3人） | ✅ WAITING |
+ | AC-13 | 零票无评分 | ✅ score=None |
+-| AC-41 | 投票不移动活动 | ✅ items=0 |
++| AC-41 | 空行程投票后仍为空 | ✅ items=0 |
+ | AC-14 | 添加活动 | ✅ id=1 rev=1 |
+ | AC-14 | 编辑活动（改时间） | ✅ rev=2 |
+ | AC-16 | 重叠插入被拦截 | ✅ 409 |
+-| AC-17 | 首尾相接触发 DUPLICATE 需确认（AC-15 同日须确认机制） | ✅ 409 ACK_REQUIRED |
++| AC-17 | 首尾相接触发 DUPLICATE 需确认（AC-15 同日须确认机制） | ❌ 期望 201，实际 409 ACK_REQUIRED |
+ | AC-18 | 零时长被拦截 | ✅ 409 |
+ | AC-18 | 时间倒置被拦截 | ✅ 409 |
+ | AC-22 | 过期版本编辑被拒绝 | ✅ 412 |
+-| AC-47 | 历史含操作人/时间/对象/变动 | ✅ 3条记录 |
++| AC-47 | 历史记录含操作人和操作类型 | ✅ 3条记录 |
+ | AC-14 | 移除活动 | ✅ 204 |
+ 
+-**测试脚本**：`test_m06_m07.py`（仓库根目录）。
++**测试脚本**：`50625fb:test_m06_m07.py`（原始版本）。
+ 
+ ## 5. 人工复核说明
+ 
+-以上结论由 AI 辅助生成，已人工核对关键算术（VoteScorer 阈值、TransferEstimator 分档）、并发语义（悲观锁 + REQUIRES_NEW）与边界条件（零时长/跨夜/夏令时）。单元测试 45/45 全过，API 动态实测 15/16 通过（唯一"失败"为测试脚本缺 ACK 参数，属 AC-15 同日确认机制的正确行为）。最终以人工复核结论为准。
++以上结论由 AI 辅助生成，已人工核对关键算术（VoteScorer 阈值、TransferEstimator 分档）、并发语义（悲观锁 + REQUIRES_NEW）与边界条件（零时长/跨夜/夏令时）。单元测试 45/45 全过，API 动态实测 15/16 通过（AC-17 未按 AC-15 确认同日重复，脚本判定失败）。最终以人工复核结论为准。
++
++## 6. 合并前复测 · 2026-12-28
++
++在隔离副本合并 #1、#11 和 #12，用 JDK 17 打包 WAR 并通过 Docker Compose 启动独立环境。原脚本复现 15/16。修订后的 [API 脚本](../../test_m06_m07.py) 通过 16/16，包含准备步骤。AC-17 在同地安排首尾相接的同一提案，先核对唯一的重复警告，再确认并验证返回 201。AC-41 对已排期的低分提案改票和撤票，核对评分变化及条目保持不变。AC-47 核对操作人、类型、时间、来源、对象及变动。
++
++合并版后端通过 60 项单元测试。另用真实 API 验证 #7 删除后重试返回 404，#8 同日安排三次返回三个独立警告 ID，仅确认一条仍被拒绝，全部确认后保存成功。
++
++19 项场景仍需分别验收。AC-22 仅验证旧版本返回 412。并发编辑、发布竞争、重启后全量状态核对、竞争应用和故障回滚（AC-22、23、24、75）及 Testcontainers 集成测试仍待执行。
+diff --git a/test_m06_m07.py b/test_m06_m07.py
+index 3da4551..7caafbc 100644
+--- a/test_m06_m07.py
++++ b/test_m06_m07.py
+@@ -112,11 +112,13 @@ def main():
+     log(f"trip create status={s} resp={trip}")
+     trip_id = trip.get("id") or trip.get("tripId")
+     log(f"trip id={trip_id}, state={trip.get('state')}")
++    setup_ok = s == 201 and bool(trip_id)
+     for user in (ben, chen):
+-        cA.request("POST", f"/trips/{trip_id}/invitations/direct",
++        status, _ = cA.request("POST", f"/trips/{trip_id}/invitations/direct",
+                    {"accountId": user["account"]["id"]},
+                    {"Idempotency-Key": f"inv-{user['account']['id']}"})
+-    record(True, "Trip + invitations")
++        setup_ok = setup_ok and status == 201
++    record(setup_ok, "Trip + invitations")
+ 
+     print("\n=== 3. Create proposal ===")
+     s, tv = cA.request("GET", f"/trips/{trip_id}")
+@@ -129,7 +131,7 @@ def main():
+     log(f"proposal create status={s} resp={prop}")
+     prop_id = prop.get("id") or prop.get("proposalId")
+     log(f"proposal id={prop_id}")
+-    record(True, "Proposal")
++    record(s == 201 and bool(prop_id), "Proposal")
+ 
+     print("\n=== 4. M06 voting (AC-12/13/41) ===")
+     # AC-12: Ada votes INTERESTED
+@@ -157,23 +159,12 @@ def main():
+            "AC-13 zero votes no score",
+            f"score={v4.get('score')} grade={v4['grade']}")
+ 
+-    # AC-41: itinerary unchanged by voting
+-    s, itin = cA.request("GET", f"/trips/{trip_id}/itinerary")
+-    record(len(itin["items"]) == 0, "AC-41 votes do not move items",
+-           f"items={len(itin['items'])}")
+-
+-    print("\n=== 5. M07 scheduling (AC-14~18, 22, 47) ===")
+-    # Set dates
+-    s, tv_pre = cA.request("GET", f"/trips/{trip_id}")
+-    revision = tv_pre.get("revision", 0)
+-    s, _ = cA.request("PUT", f"/trips/{trip_id}/dates",
+-                      {"start": "2027-06-04", "end": "2027-06-06",
+-                       "confirm": True, "acknowledge": [],
+-                       "revision": revision})
+-    s, tv2 = cA.request("GET", f"/trips/{trip_id}")
+-    log(f"after dates: state={tv2.get('state')}, "
+-        f"days={tv2.get('startDay')}~{tv2.get('endDay')}")
+-    city1 = tv2["cities"][0]["id"]
++    print("\n=== 5. M07 scheduling and AC-41 ===")
++    # A fixed trip already has dates. Schedule a low-scoring proposal.
++    vote_path = f"/trips/{trip_id}/proposals/{prop_id}/votes/me"
++    cA.request("PUT", vote_path, {"choice": "AGAINST"})
++    _, low = cB.request("PUT", vote_path, {"choice": "AGAINST"})
++    city1 = city_id
+ 
+     def slot(p, c, pl, t1, t2, z="Asia/Tokyo"):
+         return {"proposalId": p,
+@@ -192,6 +183,16 @@ def main():
+         item1_id = None
+ 
+     if item1_id:
++        # AC-41: check a real scheduled item after changing and withdrawing a vote.
++        _, changed = cB.request("PUT", vote_path, {"choice": "INTERESTED"})
++        _, after_change = cA.request("GET", f"/trips/{trip_id}/itinerary")
++        _, withdrawn = cB.request("DELETE", vote_path)
++        _, after_withdraw = cA.request("GET", f"/trips/{trip_id}/itinerary")
++        record(low["grade"] == "LOW" and changed["score"] == 50
++               and withdrawn["grade"] == "WAITING"
++               and after_change["items"] == after_withdraw["items"] == [item1],
++               "AC-41 re-vote and withdrawal preserve scheduled item")
++
+         # AC-14: edit item
+         s, item1e = cB.request("PUT", f"/trips/{trip_id}/items/{item1_id}",
+             slot(prop_id, city1, "Museum", "2027-06-04T10:00", "2027-06-04T12:00"),
+@@ -202,13 +203,21 @@ def main():
+         s, body = cB.request("POST", f"/trips/{trip_id}/items",
+             slot(prop_id, city1, "Cafe", "2027-06-04T10:30", "2027-06-04T12:30"),
+             {"Idempotency-Key": "add-overlap"})
+-        record(s == 409, "AC-16 overlap blocked", f"status={s}")
+-
+-        # AC-17: adjacent (touching) allowed
+-        s, item2 = cB.request("POST", f"/trips/{trip_id}/items",
+-            slot(prop_id, city1, "GiftShop", "2027-06-04T12:00", "2027-06-04T13:00"),
+-            {"Idempotency-Key": "add-adj"})
+-        record(s == 201, "AC-17 adjacent allowed", f"status={s}")
++        record(s == 409 and body.get("code") == "SCHEDULE_CONFLICT", "AC-16 overlap blocked", f"status={s}")
++
++        # AC-17: touching slots at the same place must not conflict.
++        # AC-15 still requires explicit confirmation for the repeated proposal.
++        adjacent = slot(prop_id, city1, "Museum", "2027-06-04T12:00", "2027-06-04T13:00")
++        path = f"/trips/{trip_id}/items"
++        s, prompt = cB.request("POST", path, adjacent, {"Idempotency-Key": "add-adj"})
++        warnings = prompt.get("warnings") or []
++        expected = (s == 409 and prompt.get("code") == "ACK_REQUIRED"
++                    and len(warnings) == 1 and warnings[0].startswith(f"DUPLICATE-{prop_id}"))
++        if expected:
++            adjacent["acknowledge"] = warnings
++            s, item2 = cB.request("POST", path, adjacent, {"Idempotency-Key": "confirm-adj"})
++        record(expected and s == 201 and item2["id"] != item1_id,
++               "AC-17 adjacent allowed after AC-15 confirmation", f"status={s} warnings={warnings}")
+ 
+         # AC-18: zero duration blocked
+         s, body = cB.request("POST", f"/trips/{trip_id}/items",
+@@ -226,11 +235,12 @@ def main():
+         s, body = cB.request("PUT", f"/trips/{trip_id}/items/{item1_id}",
+             slot(prop_id, city1, "Museum", "2027-06-04T10:00", "2027-06-04T11:30"),
+             {"If-Match": str(item1_ver)})
+-        record(s in (409, 412), "AC-22 stale version rejected", f"status={s}")
++        record(s == 412, "AC-22 stale version rejected", f"status={s}")
+ 
+         # AC-47: history has actor + action
+         s, hist = cA.request("GET", f"/trips/{trip_id}/history")
+-        with_actor = [h for h in hist if h.get("actor") and h.get("action")]
++        with_actor = [h for h in hist if all(h.get(k) for k in
++                      ("actor", "action", "at", "source", "objectId", "changes"))]
+         log(f"history entries: {len(hist)}, with actor: {len(with_actor)}")
+         log(f"sample: {hist[0] if hist else 'none'}")
+         record(len(hist) >= 3 and len(with_actor) >= 3, "AC-47 history",
+@@ -238,7 +248,9 @@ def main():
+ 
+         # AC-14: remove item
+         s, itin2 = cB.request("GET", f"/trips/{trip_id}/itinerary")
+-        if itin2["items"]:
++        if not itin2["items"]:
++            record(False, "AC-14 remove item", "No scheduled item to remove")
++        else:
+             last = itin2["items"][-1]
+             s, _ = cB.request("DELETE",
+                               f"/trips/{trip_id}/items/{last['id']}",

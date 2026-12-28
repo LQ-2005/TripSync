@@ -1,0 +1,392 @@
+{
+ "/": {
+  "cities": [
+   {
+    "id": 1,
+    "name": "Tokyo",
+    "zone": "Asia/Tokyo"
+   }
+  ],
+  "days": 7,
+  "end": "2027-06-10",
+  "expired": false,
+  "id": 1,
+  "mode": "FIXED",
+  "role": "ORGANISER",
+  "start": "2027-06-04",
+  "state": "PUBLISHED",
+  "suspended": false,
+  "title": "Race",
+  "version": 15,
+  "zone": "Asia/Tokyo"
+ },
+ "/members": [
+  {
+   "blocked": false,
+   "id": 1,
+   "name": "QA0",
+   "role": "ORGANISER"
+  },
+  {
+   "blocked": false,
+   "id": 2,
+   "name": "QA1",
+   "role": "MEMBER"
+  },
+  {
+   "blocked": false,
+   "id": 3,
+   "name": "QA2",
+   "role": "MEMBER"
+  }
+ ],
+ "/restrictions": [
+  {
+   "blocked": true,
+   "id": 4,
+   "name": "QA3",
+   "role": "MEMBER"
+  }
+ ],
+ "/proposals/1/votes": {
+  "ballots": [
+   {
+    "choice": "INTERESTED",
+    "member": {
+     "blocked": false,
+     "id": 1,
+     "name": "QA0",
+     "role": "ORGANISER"
+    }
+   }
+  ],
+  "grade": "WAITING",
+  "missing": [
+   {
+    "blocked": false,
+    "id": 2,
+    "name": "QA1",
+    "role": "MEMBER"
+   },
+   {
+    "blocked": false,
+    "id": 3,
+    "name": "QA2",
+    "role": "MEMBER"
+   }
+  ],
+  "score": 100.0,
+  "turnout": 0.3333333333333333
+ },
+ "/itinerary": {
+  "days": [
+   "2027-06-04",
+   "2027-06-05",
+   "2027-06-06",
+   "2027-06-07",
+   "2027-06-08",
+   "2027-06-09",
+   "2027-06-10"
+  ],
+  "items": [
+   {
+    "id": 1,
+    "slot": {
+     "end": {
+      "cityId": 1,
+      "local": "2027-06-04T10:00",
+      "offset": "+09:00",
+      "place": "Tokyo Museum",
+      "zone": "Asia/Tokyo"
+     },
+     "proposalId": 1,
+     "start": {
+      "cityId": 1,
+      "local": "2027-06-04T09:00",
+      "offset": "+09:00",
+      "place": "Tokyo Museum",
+      "zone": "Asia/Tokyo"
+     }
+    },
+    "version": 5
+   },
+   {
+    "id": 2,
+    "slot": {
+     "end": {
+      "cityId": 1,
+      "local": "2027-06-04T14:00",
+      "offset": "+09:00",
+      "place": "Tokyo Museum",
+      "zone": "Asia/Tokyo"
+     },
+     "proposalId": 2,
+     "start": {
+      "cityId": 1,
+      "local": "2027-06-04T13:00",
+      "offset": "+09:00",
+      "place": "Tokyo Museum",
+      "zone": "Asia/Tokyo"
+     }
+    },
+    "version": 2
+   },
+   {
+    "id": 5,
+    "slot": {
+     "end": {
+      "cityId": 1,
+      "local": "2027-06-04T17:00",
+      "offset": "+09:00",
+      "place": "Tokyo Museum",
+      "zone": "Asia/Tokyo"
+     },
+     "proposalId": 4,
+     "start": {
+      "cityId": 1,
+      "local": "2027-06-04T16:00",
+      "offset": "+09:00",
+      "place": "Tokyo Museum",
+      "zone": "Asia/Tokyo"
+     }
+    },
+    "version": 1
+   }
+  ],
+  "planVersion": 10
+ },
+ "/review": {
+  "feedback": [],
+  "pending": [
+   {
+    "blocked": false,
+    "id": 1,
+    "name": "QA0",
+    "role": "ORGANISER"
+   },
+   {
+    "blocked": false,
+    "id": 2,
+    "name": "QA1",
+    "role": "MEMBER"
+   },
+   {
+    "blocked": false,
+    "id": 3,
+    "name": "QA2",
+    "role": "MEMBER"
+   }
+  ],
+  "planVersion": 10,
+  "reviewVersion": 12,
+  "warnings": [
+   {
+    "id": "EMPTY_DAY-2027-06-05",
+    "itemIds": [],
+    "level": "SUGGESTION",
+    "message": "No activities are planned on 2027-06-05."
+   },
+   {
+    "id": "EMPTY_DAY-2027-06-06",
+    "itemIds": [],
+    "level": "SUGGESTION",
+    "message": "No activities are planned on 2027-06-06."
+   },
+   {
+    "id": "EMPTY_DAY-2027-06-07",
+    "itemIds": [],
+    "level": "SUGGESTION",
+    "message": "No activities are planned on 2027-06-07."
+   },
+   {
+    "id": "EMPTY_DAY-2027-06-08",
+    "itemIds": [],
+    "level": "SUGGESTION",
+    "message": "No activities are planned on 2027-06-08."
+   },
+   {
+    "id": "EMPTY_DAY-2027-06-09",
+    "itemIds": [],
+    "level": "SUGGESTION",
+    "message": "No activities are planned on 2027-06-09."
+   },
+   {
+    "id": "EMPTY_DAY-2027-06-10",
+    "itemIds": [],
+    "level": "SUGGESTION",
+    "message": "No activities are planned on 2027-06-10."
+   },
+   {
+    "id": "LOW_TURNOUT-1",
+    "itemIds": [],
+    "level": "WARNING",
+    "message": "Fewer than half of the members voted on \"Museum 1\"."
+   },
+   {
+    "id": "NO_VOTES-2",
+    "itemIds": [],
+    "level": "WARNING",
+    "message": "The scheduled activity \"Museum 2\" has no votes."
+   },
+   {
+    "id": "NO_VOTES-4",
+    "itemIds": [],
+    "level": "WARNING",
+    "message": "The scheduled activity \"Museum 4\" has no votes."
+   }
+  ]
+ },
+ "/history": [
+  {
+   "action": "PUBLISH",
+   "actor": "QA0",
+   "at": "2026-12-28T01:16:16.838614Z",
+   "changes": [
+    "before {\"state\": \"SCHEDULING\"}",
+    "after {\"state\": \"PUBLISHED\", \"planRev\": \"9\"}"
+   ],
+   "objectId": 1,
+   "source": "MANUAL"
+  },
+  {
+   "action": "EDIT_ITEM",
+   "actor": "QA1",
+   "at": "2026-12-28T01:16:16.512730Z",
+   "changes": [
+    "before {\"end\": \"2027-06-04T09:00\", \"start\": \"2027-06-04T08:00\", \"endZone\": \"Asia/Tokyo\", \"toPlace\": \"Tokyo Museum\", \"fromPlace\": \"Tokyo Museum\", \"startZone\": \"Asia/Tokyo\", \"proposalId\": \"1\"}",
+    "after {\"end\": \"2027-06-04T10:00\", \"start\": \"2027-06-04T09:00\", \"endZone\": \"Asia/Tokyo\", \"toPlace\": \"Tokyo Museum\", \"fromPlace\": \"Tokyo Museum\", \"startZone\": \"Asia/Tokyo\", \"proposalId\": \"1\"}"
+   ],
+   "objectId": 1,
+   "source": "MANUAL"
+  },
+  {
+   "action": "ADD_ITEM",
+   "actor": "QA1",
+   "at": "2026-12-28T01:16:16.429033Z",
+   "changes": [
+    "after {\"end\": \"2027-06-04T17:00\", \"start\": \"2027-06-04T16:00\", \"endZone\": \"Asia/Tokyo\", \"toPlace\": \"Tokyo Museum\", \"fromPlace\": \"Tokyo Museum\", \"startZone\": \"Asia/Tokyo\", \"proposalId\": \"4\"}"
+   ],
+   "objectId": 5,
+   "source": "MANUAL"
+  },
+  {
+   "action": "EDIT_ITEM",
+   "actor": "QA0",
+   "at": "2026-12-28T01:16:16.377311Z",
+   "changes": [
+    "before {\"end\": \"2027-06-04T11:00\", \"start\": \"2027-06-04T10:00\", \"endZone\": \"Asia/Tokyo\", \"toPlace\": \"Tokyo Museum\", \"fromPlace\": \"Tokyo Museum\", \"startZone\": \"Asia/Tokyo\", \"proposalId\": \"1\"}",
+    "after {\"end\": \"2027-06-04T09:00\", \"start\": \"2027-06-04T08:00\", \"endZone\": \"Asia/Tokyo\", \"toPlace\": \"Tokyo Museum\", \"fromPlace\": \"Tokyo Museum\", \"startZone\": \"Asia/Tokyo\", \"proposalId\": \"1\"}"
+   ],
+   "objectId": 1,
+   "source": "MANUAL"
+  },
+  {
+   "action": "EDIT_ITEM",
+   "actor": "QA1",
+   "at": "2026-12-28T01:16:16.349530Z",
+   "changes": [
+    "before {\"end\": \"2027-06-04T13:00\", \"start\": \"2027-06-04T12:00\", \"endZone\": \"Asia/Tokyo\", \"toPlace\": \"Tokyo Museum\", \"fromPlace\": \"Tokyo Museum\", \"startZone\": \"Asia/Tokyo\", \"proposalId\": \"2\"}",
+    "after {\"end\": \"2027-06-04T14:00\", \"start\": \"2027-06-04T13:00\", \"endZone\": \"Asia/Tokyo\", \"toPlace\": \"Tokyo Museum\", \"fromPlace\": \"Tokyo Museum\", \"startZone\": \"Asia/Tokyo\", \"proposalId\": \"2\"}"
+   ],
+   "objectId": 2,
+   "source": "MANUAL"
+  },
+  {
+   "action": "EDIT_ITEM",
+   "actor": "QA1",
+   "at": "2026-12-28T01:16:16.296562Z",
+   "changes": [
+    "before {\"end\": \"2027-06-04T10:00\", \"start\": \"2027-06-04T09:00\", \"endZone\": \"Asia/Tokyo\", \"toPlace\": \"Tokyo Museum\", \"fromPlace\": \"Tokyo Museum\", \"startZone\": \"Asia/Tokyo\", \"proposalId\": \"1\"}",
+    "after {\"end\": \"2027-06-04T11:00\", \"start\": \"2027-06-04T10:00\", \"endZone\": \"Asia/Tokyo\", \"toPlace\": \"Tokyo Museum\", \"fromPlace\": \"Tokyo Museum\", \"startZone\": \"Asia/Tokyo\", \"proposalId\": \"1\"}"
+   ],
+   "objectId": 1,
+   "source": "MANUAL"
+  },
+  {
+   "action": "EDIT_ITEM",
+   "actor": "QA0",
+   "at": "2026-12-28T01:15:45.416448Z",
+   "changes": [
+    "before {\"end\": \"2027-06-04T09:00\", \"start\": \"2027-06-04T08:00\", \"endZone\": \"Asia/Tokyo\", \"toPlace\": \"Tokyo Museum\", \"fromPlace\": \"Tokyo Museum\", \"startZone\": \"Asia/Tokyo\", \"proposalId\": \"1\"}",
+    "after {\"end\": \"2027-06-04T10:00\", \"start\": \"2027-06-04T09:00\", \"endZone\": \"Asia/Tokyo\", \"toPlace\": \"Tokyo Museum\", \"fromPlace\": \"Tokyo Museum\", \"startZone\": \"Asia/Tokyo\", \"proposalId\": \"1\"}"
+   ],
+   "objectId": 1,
+   "source": "MANUAL"
+  },
+  {
+   "action": "ADD_ITEM",
+   "actor": "QA0",
+   "at": "2026-12-28T01:15:45.366234Z",
+   "changes": [
+    "after {\"end\": \"2027-06-04T13:00\", \"start\": \"2027-06-04T12:00\", \"endZone\": \"Asia/Tokyo\", \"toPlace\": \"Tokyo Museum\", \"fromPlace\": \"Tokyo Museum\", \"startZone\": \"Asia/Tokyo\", \"proposalId\": \"2\"}"
+   ],
+   "objectId": 2,
+   "source": "MANUAL"
+  },
+  {
+   "action": "ADD_ITEM",
+   "actor": "QA0",
+   "at": "2026-12-28T01:15:45.316139Z",
+   "changes": [
+    "after {\"end\": \"2027-06-04T09:00\", \"start\": \"2027-06-04T08:00\", \"endZone\": \"Asia/Tokyo\", \"toPlace\": \"Tokyo Museum\", \"fromPlace\": \"Tokyo Museum\", \"startZone\": \"Asia/Tokyo\", \"proposalId\": \"1\"}"
+   ],
+   "objectId": 1,
+   "source": "MANUAL"
+  },
+  {
+   "action": "ADD_PROPOSAL",
+   "actor": "QA0",
+   "at": "2026-12-28T01:15:45.265114Z",
+   "changes": [
+    "after {\"name\": \"Museum 4\", \"cityId\": \"1\", \"period\": \"MORNING\", \"category\": \"SIGHTSEEING\", \"location\": \"Tokyo Museum\", \"durationMinutes\": \"60\"}"
+   ],
+   "objectId": 4,
+   "source": "MANUAL"
+  },
+  {
+   "action": "ADD_PROPOSAL",
+   "actor": "QA0",
+   "at": "2026-12-28T01:15:45.211765Z",
+   "changes": [
+    "after {\"name\": \"Museum 3\", \"cityId\": \"1\", \"period\": \"MORNING\", \"category\": \"SIGHTSEEING\", \"location\": \"Tokyo Museum\", \"durationMinutes\": \"60\"}"
+   ],
+   "objectId": 3,
+   "source": "MANUAL"
+  },
+  {
+   "action": "ADD_PROPOSAL",
+   "actor": "QA0",
+   "at": "2026-12-28T01:15:45.148514Z",
+   "changes": [
+    "after {\"name\": \"Museum 2\", \"cityId\": \"1\", \"period\": \"MORNING\", \"category\": \"SIGHTSEEING\", \"location\": \"Tokyo Museum\", \"durationMinutes\": \"60\"}"
+   ],
+   "objectId": 2,
+   "source": "MANUAL"
+  },
+  {
+   "action": "ADD_PROPOSAL",
+   "actor": "QA0",
+   "at": "2026-12-28T01:14:15.923921Z",
+   "changes": [
+    "after {\"name\": \"Museum 1\", \"cityId\": \"1\", \"period\": \"MORNING\", \"category\": \"SIGHTSEEING\", \"location\": \"Tokyo Museum\", \"durationMinutes\": \"60\"}"
+   ],
+   "objectId": 1,
+   "source": "MANUAL"
+  }
+ ],
+ "/versions": {
+  "availability": 2,
+  "comments": 1,
+  "plan": 10,
+  "proposals": 5,
+  "review": 12,
+  "roster": 5,
+  "trip": 15,
+  "votes": 3
+ },
+ "feedbackRows": [
+  "1\t9\tCONFIRMED\t2026-12-28 01:16:16.684982",
+  "2\t9\tCONFIRMED\t2026-12-28 01:16:16.742736"
+ ],
+ "publicationRows": "2\t1\t9\t1\t[\"EMPTY_DAY-2027-06-05\", \"EMPTY_DAY-2027-06-06\", \"EMPTY_DAY-2027-06-07\", \"EMPTY_DAY-2027-06-08\", \"EMPTY_DAY-2027-06-09\", \"EMPTY_DAY-2027-06-10\", \"LOW_TURNOUT-1\", \"NO_VOTES-2\", \"NO_VOTES-4\"]\t2026-12-28 01:16:16.838497"
+}

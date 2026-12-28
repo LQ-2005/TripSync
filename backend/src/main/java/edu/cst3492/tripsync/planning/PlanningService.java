@@ -27,6 +27,7 @@ import edu.cst3492.tripsync.voting.VotingService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
@@ -399,7 +400,7 @@ public class PlanningService {
     public PlanningViews.Job cancelJob(long tripId, long accountId, long jobId) {
         TripEntity trip = access.requireTrip(tripId);
         MembershipEntity membership = requireMember(trip, accountId);
-        PlanningJobEntity job = em.find(PlanningJobEntity.class, jobId);
+        PlanningJobEntity job = em.find(PlanningJobEntity.class, jobId, LockModeType.PESSIMISTIC_WRITE);
         if (job == null || job.memberId == null || job.memberId.longValue() != membership.id) {
             throw ApiException.notFound("JOB_NOT_FOUND", "The planning job is not available.");
         }
@@ -413,8 +414,14 @@ public class PlanningService {
     }
 
     @Transactional
-    public boolean markRunning(long jobId) {
+    public PlanningDeadline deadline(long jobId) {
         PlanningJobEntity job = em.find(PlanningJobEntity.class, jobId);
+        return new PlanningDeadline(clock, job.createdAt);
+    }
+
+    @Transactional
+    public boolean markRunning(long jobId) {
+        PlanningJobEntity job = em.find(PlanningJobEntity.class, jobId, LockModeType.PESSIMISTIC_WRITE);
         if (job == null || !PlanningJobEntity.PENDING.equals(job.state)) {
             return false;
         }
@@ -424,18 +431,18 @@ public class PlanningService {
     }
 
     @Transactional
-    public void failJob(long jobId, String code) {
-        PlanningJobEntity job = em.find(PlanningJobEntity.class, jobId);
-        if (job == null) {
-            return;
+    public boolean failJob(long jobId, String code) {
+        PlanningJobEntity job = em.find(PlanningJobEntity.class, jobId, LockModeType.PESSIMISTIC_WRITE);
+        if (job == null || !(PlanningJobEntity.PENDING.equals(job.state)
+                || PlanningJobEntity.RUNNING.equals(job.state))) {
+            return false; // Never release the slot of a replacement job.
         }
-        if (PlanningJobEntity.PENDING.equals(job.state) || PlanningJobEntity.RUNNING.equals(job.state)) {
-            job.state = PlanningJobEntity.FAILED;
-            job.failure = code;
-            job.step = "FAILED";
-            job.finishedAt = Times.now(clock);
-        }
+        job.state = PlanningJobEntity.FAILED;
+        job.failure = code;
+        job.step = "FAILED";
+        job.finishedAt = Times.now(clock);
         releaseSlot(job.memberId);
+        return true;
     }
 
     /**
@@ -444,7 +451,7 @@ public class PlanningService {
      */
     public Long completeJob(long jobId, long tripId, PlanningViews.Draft draft) {
         return guard.inTrip(tripId, trip -> {
-            PlanningJobEntity job = em.find(PlanningJobEntity.class, jobId);
+            PlanningJobEntity job = em.find(PlanningJobEntity.class, jobId, LockModeType.PESSIMISTIC_WRITE);
             if (job == null || !PlanningJobEntity.RUNNING.equals(job.state)) {
                 return null;
             }
@@ -470,6 +477,7 @@ public class PlanningService {
             candidate.source = job.source;
             candidate.payload = PlanCodec.draftToJson(draft);
             candidate.dependencies = job.baseJson;
+            new PlanningDeadline(clock, job.createdAt).check();
             candidate.createdAt = Times.now(clock);
             em.persist(candidate);
             em.flush();
@@ -870,6 +878,8 @@ public class PlanningService {
         TripChangeEntity row = changeRow(trip, membership.userId, "ADD_PROPOSAL", "proposal:" + proposal.id,
                 null, describe(proposal), source);
         em.persist(row);
+        notices.notifyMembers(trip, membership.userId, NoticeService.PROPOSAL,
+                "/trips/" + trip.id + "?proposal=" + proposal.id);
         return proposal;
     }
 

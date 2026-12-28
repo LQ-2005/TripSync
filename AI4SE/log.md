@@ -596,6 +596,28 @@ Codex ran the design, requirements and bilingual checks. The 75 cases specify ex
 - **Review and changes** Reproduced the failure raised in the [#1 review](https://github.com/LQ-2005/TripSync/pull/1), corrected duplicate unit-test counts and missing API rows, and preserved the original results. Added AC-17 acknowledgement, AC-41 voting on a scheduled item and AC-47 history assertions.
 - **Verification** The integration of #1, [#11](https://github.com/LQ-2005/TripSync/pull/11) and [#12](https://github.com/LQ-2005/TripSync/pull/12) passed 60/60 backend tests, 16/16 API script checks and 6/6 mocked Edge tests. Separate Docker checks covered core paths for #2, #4, #6, #7 and #8. Cross-tab checks for #5 used mocked APIs. [Retest scope](../docs/implementation/review-m06-m07.md)
 
+### REV-002 · Overall acceptance review · 2026-12-28
+
+- **Team direction** “已经审查的板块就不审查了” The team reused the earlier reviews and examined the remaining modules in sequence.
+- **Review exchange** “可以，直接创建一个用于审查的管理员账号，然后继续M12的审查” Codex provisioned a dedicated local administrator, compared the dashboard with the database and provided checks for permissions, restrictions and logs.
+- **Team feedback** “M12这个板块也没有发现什么明显异常，接下来进行整体验收总结”
+- **Output and limits** Codex mapped all 75 assignments to 12 modules, separated observations from executed checks and identified missing evidence for concurrent writes, recovery and performance. The team has not approved a scenario-level pass rate.
+- **Verification** [Overall review](../docs/implementation/acceptance-summary.md) · [Fresh backend run, 60/60](../docs/implementation/evidence/backend-unit-20261228.txt) · [Reviewed baseline and prior retest evidence](commits/b84dacbd36ce37658d5a49f92ec5764cc35ca5ee.txt) `b84dacbd36ce37658d5a49f92ec5764cc35ca5ee`. The API and mocked browser results are from the earlier integration review.
+
+### REV-003 · Targeted system tests · 2026-12-28
+
+- **Request** “可以，接下来直接帮我完成剩余的专项测试，测试完成后同步更新中英文验收文档和AI4SE记录”
+- **Approach** Codex used a separate database, synthetic accounts, local mail, controlled model responses and Edge. It compared both sides of concurrent edits, reversed the order of editing and publication, restarted the isolated services, measured the prescribed workload and injected a transaction failure.
+- **Evidence review** A successful retry after the injected failure created a proposal without a new notification. A manual proposal in the same trip did create one. Codex therefore classified AC-75 as partial. AC-25, AC-61 and AC-68 failed on conflict identification, the total AI deadline and outage retry throttling respectively. The original walkthrough remains recorded.
+- **Outcome** 9 passed, 3 failed and 1 partially passed among 13. Fixes and final acceptance remain pending team review. No implementation changes were made. [Results and evidence](../docs/implementation/acceptance-summary.md) · [Baseline](commits/b84dacbd36ce37658d5a49f92ec5764cc35ca5ee.txt)
+
+### REV-004 · Fixes and targeted regression · 2026-12-28
+
+- **Team request** “可以，直接修复上述五个问题，然后对受影响的功能进行回归测试，测试完成后同步更新中英文验收文档和AI4SE记录”
+- **Changes** Codex enforced the planning deadline from submission, moved proposal notifications into the application transaction and separated the email cooldown from SMTP delivery using V008. The scheduling form identifies the overlapping item and the admin form clears unsent reasons across tabs.
+- **Review** Retained the original failure evidence. Tested AC-61 with delayed final and tool responses, AC-75 with a forced write failure, retry and replay, AC-68 with a mail outage and simultaneous requests, and AC-25 in two Edge viewport sizes. Both directions of the M12 tab switch were checked. Removed the redundant overlap row after checking the smaller screen.
+- **Result** All five fixes passed the targeted checks. Backend tests passed 63/63. The Vue build passed. Final team sign-off for the full set of 75 cases is pending. [Bilingual report and evidence](../docs/implementation/acceptance-summary.md) · [Pre-fix baseline](commits/b84dacbd36ce37658d5a49f92ec5764cc35ca5ee.txt). The test build included local changes on top of this baseline.
+
 ## 5. Delivery
 
 No entry yet. Record deployment instructions, the environment and actual smoke-test results.

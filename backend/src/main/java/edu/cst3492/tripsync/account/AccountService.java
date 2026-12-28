@@ -27,7 +27,6 @@ import java.util.Locale;
 public class AccountService {
 
     private static final Duration CODE_LIFETIME = Duration.ofMinutes(10);
-    private static final Duration RESEND_INTERVAL = Duration.ofSeconds(60);
     private static final int MAX_ATTEMPTS = 5;
     private static final int MIN_PASSWORD_LENGTH = 8;
 
@@ -83,18 +82,8 @@ public class AccountService {
             return;
         }
 
-        List<MailChallengeEntity> recent = em.createQuery(
-                        "select c from MailChallengeEntity c where c.email = :email and c.purpose = :purpose "
-                                + "order by c.issuedAt desc",
-                        MailChallengeEntity.class)
-                .setParameter("email", email)
-                .setParameter("purpose", purpose)
-                .setMaxResults(1)
-                .getResultList();
-        if (!recent.isEmpty() && recent.get(0).issuedAt.plus(RESEND_INTERVAL).isAfter(now)) {
-            throw ApiException.tooManyRequests("CODE_RATE_LIMITED",
-                    "Wait a minute before requesting another code.");
-        }
+        // Reserve before contacting SMTP. A failed send must not activate a code or reset the cooldown.
+        challenges.reserveSend(email, purpose, now);
 
         em.createQuery("update MailChallengeEntity c set c.invalidatedAt = :now "
                         + "where c.email = :email and c.purpose = :purpose "
@@ -219,7 +208,7 @@ public class AccountService {
         }
         MailChallengeEntity challenge = found.get(0);
         LocalDateTime now = Times.now(clock);
-        if (challenge.expiresAt.isBefore(now)) {
+        if (!now.isBefore(challenge.expiresAt)) {
             throw ApiException.unprocessable("CODE_EXPIRED", "The verification code has expired.", "code");
         }
         if (challenge.attempts >= MAX_ATTEMPTS) {

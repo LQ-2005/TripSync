@@ -1,0 +1,1 @@
+Internal Exception: java.sql.SQLException: Check constraint 'QA_APPLY_ROLLBACK' is violated.

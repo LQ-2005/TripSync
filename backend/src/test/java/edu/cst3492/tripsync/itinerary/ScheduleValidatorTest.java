@@ -52,6 +52,9 @@ class ScheduleValidatorTest {
                 entry(2L, 11L, ProposalCategory.FOOD, "2027-06-04T10:30", "2027-06-04T12:00", "Cafe", "Cafe")));
 
         assertTrue(hasId(warnings, "OVERLAP-"));
+        assertFalse(hasId(warnings, "TRANSFER-"));
+        assertEquals(List.of(1L, 2L), warnings.stream().filter(w -> w.id().startsWith("OVERLAP-"))
+                .findFirst().orElseThrow().itemIds());
         assertTrue(ScheduleValidator.hasErrors(warnings));
     }
 

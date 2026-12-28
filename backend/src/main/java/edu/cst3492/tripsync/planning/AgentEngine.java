@@ -24,21 +24,19 @@ public final class AgentEngine {
     }
 
     public static PlanningViews.Draft run(PlanContext ctx, PlanningViews.Plan request, AgentModel model,
-                                          AgentTools tools) {
+                                          AgentTools tools, PlanningDeadline deadline) {
         if (!model.available()) {
             throw new AgentException("MODEL_UNAVAILABLE",
                     "No language model endpoint is configured; use the Java planner or retry later.");
         }
-        long deadline = System.currentTimeMillis() + DEADLINE_MILLIS;
         String system = systemPrompt();
         String transcript = initialPrompt(ctx, request);
         int corrections = 0;
 
         while (true) {
-            if (System.currentTimeMillis() > deadline) {
-                throw new AgentException("TIMEOUT", "The planning request exceeded 90 seconds.");
-            }
+            deadline.check();
             String reply = model.complete(system, transcript);
+            deadline.check();
             JsonObject parsed = parseJson(reply);
             if (parsed == null) {
                 if (corrections >= MAX_CORRECTIONS) {
@@ -58,6 +56,7 @@ public final class AgentEngine {
                 }
                 String result;
                 try {
+                    deadline.check();
                     result = tools.invoke(tool, args);
                 } catch (AgentException failure) {
                     throw failure;
@@ -83,6 +82,7 @@ public final class AgentEngine {
                             + "\nRepair the draft and return {\"final\":{...}} with the same rules.";
                     continue;
                 }
+                deadline.check();
                 return draft;
             }
             if (corrections >= MAX_CORRECTIONS) {
