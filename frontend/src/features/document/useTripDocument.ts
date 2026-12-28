@@ -53,6 +53,7 @@ export function useTripDocument(tripId: Ref<number>, accountName: Ref<string | u
   const loading = ref(true)
   const error = ref('')
   let timer: number | undefined
+  let disposed = false
   let snapshot = ''
 
   const myMemberId = computed<number | null>(() => {
@@ -155,8 +156,11 @@ export function useTripDocument(tripId: Ref<number>, accountName: Ref<string | u
     loading.value = true
     try {
       await loadTrip()
+      if (disposed) return
       await Promise.all([loadRoster(), loadAvailability(), loadProposals(), loadPlan(), loadReview()])
+      if (disposed) return
       await loadVotes()
+      if (disposed) return
       revisions.value = await documentApi.versions(tripId.value)
       snapshot = JSON.stringify(revisions.value)
     } catch (failure) {
@@ -238,6 +242,7 @@ export function useTripDocument(tripId: Ref<number>, accountName: Ref<string | u
 
   onMounted(async () => {
     await reload()
+    if (disposed) return
     // Suspend polling while the tab is hidden and recheck as soon as it returns (BR-22).
     timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
@@ -266,6 +271,7 @@ export function useTripDocument(tripId: Ref<number>, accountName: Ref<string | u
   })
 
   onBeforeUnmount(() => {
+    disposed = true
     if (timer) {
       window.clearInterval(timer)
     }

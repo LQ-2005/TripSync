@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, onScopeDispose, ref } from 'vue'
 import { http, setCsrf } from '../../shared/api/client'
 import type { Account, Session } from '../../shared/api/types'
 
@@ -13,34 +13,73 @@ export const useSession = defineStore('session', () => {
   const admin = ref(false)
   const ready = ref(false)
   const authenticated = computed(() => account.value !== null)
+  const externalChange = ref(0)
+  let sequence = 0
+  let requests = new AbortController()
+  http.defaults.signal = requests.signal
+
+  const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('tripsync.session')
 
   function apply(session: Session): void {
+    sequence++
+    if (account.value?.id !== session.account?.id) {
+      requests.abort()
+      requests = new AbortController()
+      http.defaults.signal = requests.signal
+    }
     csrf.value = session.csrf
     account.value = session.account ?? null
     admin.value = session.admin
-    setCsrf(session.csrf)
+    ready.value = true
+    setCsrf(session.csrf, bootstrap)
   }
 
   async function bootstrap(): Promise<void> {
+    const current = ++sequence
     const response = await http.get<Session>('/session')
+    if (current !== sequence) return
+    const switched = ready.value && account.value?.id !== response.data.account?.id
     apply(response.data)
-    ready.value = true
+    if (switched) externalChange.value++
   }
 
   async function signIn(email: string, password: string): Promise<void> {
     const response = await http.post<Session>('/session', { email, password })
     apply(response.data)
+    channel?.postMessage('changed')
   }
 
   async function signOut(): Promise<void> {
     await http.delete('/session')
-    await bootstrap()
+    apply({ csrf: '', admin: false })
+    try {
+      await bootstrap()
+    } catch {
+      // The sign-out succeeded. Let the next navigation retry the guest session.
+      ready.value = false
+    }
+    channel?.postMessage('changed')
   }
 
-  async function refreshProfile(): Promise<void> {
-    const response = await http.get<Account>('/me')
-    account.value = response.data
+  function recheck(): void {
+    if (ready.value) {
+      // A transient network failure is not a sign-out.
+      void bootstrap().catch(() => {})
+    }
   }
 
-  return { csrf, account, admin, ready, authenticated, apply, bootstrap, signIn, signOut, refreshProfile }
+  function onVisible(): void {
+    if (document.visibilityState === 'visible') recheck()
+  }
+
+  channel?.addEventListener('message', recheck)
+  document.addEventListener('visibilitychange', onVisible)
+  window.addEventListener('focus', onVisible)
+  onScopeDispose(() => {
+    channel?.close()
+    document.removeEventListener('visibilitychange', onVisible)
+    window.removeEventListener('focus', onVisible)
+  })
+
+  return { csrf, account, admin, ready, authenticated, externalChange, bootstrap, signIn, signOut, recheck }
 })

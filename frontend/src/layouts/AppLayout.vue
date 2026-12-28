@@ -28,7 +28,7 @@ const mobileNav = ref(false)
 const showRail = computed(() => route.meta.rail !== false)
 const tripId = computed(() => (route.name === 'trip' ? Number(route.params.id) : null))
 
-const trips = useResource<Trip[]>(() => tripsApi.list())
+const trips = useResource<Trip[]>(() => tripsApi.list(), session.authenticated)
 
 let unreadTimer: number | undefined
 
@@ -55,10 +55,6 @@ onBeforeUnmount(() => {
   }
 })
 
-watch(
-  () => session.authenticated,
-  () => void refreshUnread()
-)
 watch(
   () => route.path,
   () => {

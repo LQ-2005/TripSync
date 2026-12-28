@@ -62,7 +62,7 @@ cd ../deploy
 docker compose -f compose.yaml up -d --build
 ```
 
-启动顺序为 MySQL、应用启动时执行 Flyway 迁移、Open Liberty 后端、Nginx。查看状态与日志：
+后端等待 MySQL 就绪且一次性服务 `media-init` 执行成功。该服务为 Open Liberty 设置媒体卷根目录的属主和权限，不修改已有文件。应用启动时执行 Flyway 迁移，随后启动 Nginx。可用以下命令查看状态和日志。
 
 ```bash
 docker compose -f compose.yaml ps

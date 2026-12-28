@@ -76,7 +76,10 @@ const groups = computed(() => {
     <div class="ts-docwrap">
     <div class="ts-row" style="margin-bottom: 6px">
       <h1>{{ t('trips.title') }}</h1>
-      <button type="button" class="ts-btn go ts-push" @click="router.push('/trips/new')">
+      <button type="button" class="ts-btn ts-push" @click="router.push('/invite')">
+        {{ t('invite.join') }}
+      </button>
+      <button type="button" class="ts-btn go" @click="router.push('/trips/new')">
         {{ t('nav.newTrip') }}
       </button>
     </div>

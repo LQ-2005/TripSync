@@ -70,7 +70,7 @@ watch(query, (value) => {
   const term = value.trim()
   searchError.value = ''
   inviteDirect.reset()
-  if (term.length < 2) {
+  if (!term) {
     searchSeq++
     suggestions.value = []
     searching.value = false
@@ -268,7 +268,7 @@ async function quit(): Promise<void> {
           :placeholder="t('drawer.inviteSearchPlaceholder')"
           :aria-label="t('drawer.directInvite')"
         />
-        <div v-if="query.trim().length < 2" class="ts-sub">{{ t('drawer.inviteSearchStart') }}</div>
+        <div v-if="!query.trim()" class="ts-sub">{{ t('drawer.inviteSearchStart') }}</div>
         <div v-else-if="searching" class="ts-sub">{{ t('common.loading') }}</div>
         <div v-else-if="searchError" class="ts-err-text">{{ searchError }}</div>
         <div v-else-if="searched && suggestions.length === 0" class="ts-sub">
@@ -276,7 +276,7 @@ async function quit(): Promise<void> {
         </div>
         <ul v-else-if="suggestions.length > 0" class="ts-invite-list">
           <li v-for="account in suggestions" :key="account.id" class="ts-invite-row">
-            <span class="ts-comment-avatar" aria-hidden="true">{{ account.name.slice(0, 1) }}</span>
+            <span class="ts-comment-avatar" aria-hidden="true">{{ Array.from(account.name)[0] }}</span>
             <div class="ts-invite-who">
               <b>{{ account.name }}</b>
               <span class="ts-sub">{{ account.email }}</span>

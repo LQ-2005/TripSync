@@ -11,9 +11,11 @@ export const http = axios.create({
 })
 
 let csrf = ''
+let refreshSession: (() => Promise<void>) | undefined
 
-export function setCsrf(token: string): void {
+export function setCsrf(token: string, refresh: () => Promise<void>): void {
   csrf = token
+  refreshSession = refresh
 }
 
 export function csrfToken(): string {
@@ -34,36 +36,23 @@ interface RetriableConfig extends AxiosRequestConfig {
 
 let csrfRecovery: Promise<void> | null = null
 
-/** Fetch a fresh CSRF token after the session expired or the server restarted. */
-function recoverCsrf(): Promise<void> {
-  if (!csrfRecovery) {
-    csrfRecovery = http
-      .get<{ csrf: string }>('/session')
-      .then((response) => {
-        setCsrf(response.data.csrf)
-      })
-      .finally(() => {
-        csrfRecovery = null
-      })
-  }
-  return csrfRecovery
-}
-
-// A write rejected for a stale CSRF token was never applied, so fetching a new token and sending
-// it once more is safe. This keeps a tab that stayed open across a server restart or sign-out
-// usable without asking the traveller to reload the page.
+// Refresh identity together with the token. Never replay a write under another account.
 http.interceptors.response.use(undefined, async (error: AxiosError<ApiErrorBody>) => {
   const config = error.config as RetriableConfig | undefined
   if (
     error.response?.status === 403 &&
     error.response.data?.code === 'CSRF_INVALID' &&
     config &&
+    refreshSession &&
     !config._csrfRetried
   ) {
     config._csrfRetried = true
     try {
-      await recoverCsrf()
-      return await http.request(config)
+      csrfRecovery ??= refreshSession().finally(() => { csrfRecovery = null })
+      await csrfRecovery
+      if (!config.signal?.aborted) {
+        return await http.request(config)
+      }
     } catch {
       // The retry failed as well; report the original rejection.
     }

@@ -62,7 +62,7 @@ cd ../deploy
 docker compose -f compose.yaml up -d --build
 ```
 
-Startup order: MySQL, Flyway migrations on application start, the Open Liberty backend, then Nginx. Check status and logs:
+The backend waits for MySQL and the one-time `media-init` service. This service sets ownership and permissions on the media volume root for Open Liberty without modifying existing files. Flyway runs during application startup. Nginx starts after the backend. Check status and logs with the following commands.
 
 ```bash
 docker compose -f compose.yaml ps

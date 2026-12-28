@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSession } from '../../app/stores/session'
 import { useUi } from '../../app/stores/ui'
@@ -15,6 +15,9 @@ const name = ref('')
 const passwords = ref({ currentPassword: '', newPassword: '', confirmation: '' })
 const avatarBusy = ref(false)
 const avatarError = ref('')
+
+// GET /session includes the latest profile and trip counts.
+onMounted(session.recheck)
 
 watch(
   () => session.account?.name,
@@ -40,21 +43,24 @@ async function submitName(): Promise<void> {
   const result = await saveName.run()
   if (result) {
     ui.showToast(t('profile.saved'))
-    await session.refreshProfile()
+    await session.bootstrap()
   }
 }
 
 async function pickAvatar(event: Event): Promise<void> {
-  const file = (event.target as HTMLInputElement).files?.[0]
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
   if (!file) {
     return
   }
+  // Allow selecting the same file again after removal or a failed upload.
+  input.value = ''
   avatarBusy.value = true
   avatarError.value = ''
   try {
     const id = await uploadMedia(file)
     await http.put('/me', { name: name.value || undefined, avatarId: id })
-    await session.refreshProfile()
+    await session.bootstrap()
     ui.showToast(t('profile.avatarSaved'))
   } catch (failure) {
     avatarError.value = (failure as Error).message
@@ -68,7 +74,7 @@ async function removeAvatar(): Promise<void> {
   avatarError.value = ''
   try {
     await http.put('/me', { name: name.value || undefined, clearAvatar: true })
-    await session.refreshProfile()
+    await session.bootstrap()
     ui.showToast(t('profile.avatarRemoved'))
   } catch (failure) {
     avatarError.value = (failure as Error).message
