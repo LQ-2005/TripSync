@@ -1,0 +1,22 @@
+{
+  "initial": {
+    "runtimeVersion": "3.0.3",
+    "runtimePaths": 66,
+    "designOperations": 84,
+    "runtimeOperations": 85,
+    "designOnly": [],
+    "runtimeOnly": [
+      [
+        "GET",
+        "/trips/{}/restrictions"
+      ]
+    ]
+  },
+  "after": {
+    "designOperations": 85,
+    "runtimeOperations": 85,
+    "runtimeOnly": [],
+    "designOnly": []
+  },
+  "scope": "HTTP method and path only. Base prefix and path parameter names normalised."
+}

@@ -8,7 +8,7 @@
 
 | 组件 | 版本 | 用途 |
 |---|---|---|
-| Docker Desktop 或 Docker Engine + Compose | Compose v2 | 运行数据库、邮件、后端与网关容器 |
+| Docker Desktop 或 Docker Engine + Compose | Compose v2+ | 运行数据库、邮件、后端与网关容器 |
 | Node.js | 20 或更高 | 构建 Vue 3 客户端 |
 | JDK 与 Maven | JDK 17、Maven 3.9 或更高 | 仅在本机直接运行后端或执行单元测试时需要 |
 | Git | 任意较新版本 | 克隆仓库 |
@@ -38,7 +38,7 @@ cp frontend/.env.example frontend/.env
 | `TRIPSYNC_DB_NAME`、`TRIPSYNC_DB_USER`、`TRIPSYNC_DB_PASSWORD`、`TRIPSYNC_DB_ROOT_PASSWORD` | 内置 MySQL 的库名与账号密码，示例中的 `change-me` 请替换为本机值 |
 | `TRIPSYNC_PUBLIC_URL` | 浏览器访问前端所用的地址，用于生成邀请链接；默认 `http://localhost:8080`，改用本地端口覆盖时同步修改 |
 | `TRIPSYNC_MAIL_*` | 默认指向内置 Mailpit（主机 `mail`、端口 `1025`、不认证）。要发真实邮件时改为真实 SMTP 中继，不要把授权码写入仓库 |
-| `TRIPSYNC_LLM_BASE_URL`、`TRIPSYNC_LLM_API_KEY`、`TRIPSYNC_LLM_MODEL` | 可选的 OpenAI 兼容模型接口；留空时助手提示模型不可用并改用 Java 基础规划 |
+| `TRIPSYNC_LLM_BASE_URL`、`TRIPSYNC_LLM_API_KEY`、`TRIPSYNC_LLM_MODEL` | 可选的 OpenAI 兼容模型接口；留空时助手提示模型不可用。可继续手动排期或通过 API 指定 Java 基础规划 |
 | `TRIPSYNC_AMAP_KEY` | 可选的高德开放平台 Web 服务 Key，用于地点搜索与驾车时间；留空时地点搜索返回 503，路线估算退回 A4 规则 |
 
 `frontend/.env` 在构建时注入浏览器地图配置：
@@ -86,12 +86,27 @@ docker compose -f compose.yaml -f compose.local.yaml up -d --build
 
 此时前端为 `http://localhost:8081`、后端为 `http://localhost:9081`，需把 `deploy/.env` 的 `TRIPSYNC_PUBLIC_URL` 改为 `http://localhost:8081` 后重启后端。
 
+本机覆盖文件使用 `!override` 替换端口映射。先执行 `docker compose -f compose.yaml -f compose.local.yaml config --quiet`。若本机 Compose 不支持该标签，可在端口空闲时使用基础文件或升级 Compose。
+
+### 备用构建方式与冒烟测试
+
+若宿主机已缓存 Maven 依赖，前端按上文构建，后端可改在宿主机打包。从仓库根目录使用 JDK 17 与 Maven 3.9 执行以下命令。此方式使用本地 WAR、JDBC 驱动及相同的 Open Liberty 运行镜像。
+
+```bash
+cd backend
+mvn package
+cd ../deploy
+docker compose -f compose.yaml -f compose.prebuilt.yaml up -d --build
+```
+
+仅在使用内置 Mailpit 的隔离环境中运行冒烟测试。模型和高德配置留空，待后端就绪后从仓库根目录运行 `python tools/smoke_delivery.py`（Python 3.10 以上）。使用本机端口覆盖时加 `--web-port 8081`。每次执行都会创建两个测试账号和一场已发布旅行，请使用临时数据。脚本通过显式 API 请求核查 Java 规划。[交付证据](../delivery/README.zh-CN.md)
+
 ## 5. 首次使用与验证
 
 1. 打开前端地址，用任意邮箱注册；邮箱验证码与密码重置邮件可在 Mailpit 的 `http://localhost:8025` 查看。
 2. 登录后可创建旅行、生成邀请链接或搜索账号直接邀请成员、提交日期、创建提案、投票、安排日程并由组织者发布。系统没有预置账号。
 3. 验证后端健康与数据库迁移：`docker compose -f compose.yaml logs backend` 中应出现 Flyway 成功与 Open Liberty 启动信息。
-4. 验证未配置可选密钥时的降级：地点搜索提示不可用但可手动填写地点，助手提示模型未配置并提供 Java 基础规划。
+4. 验证未配置可选密钥时的降级：地点搜索提示不可用但可手动填写地点，助手提示模型未配置。可手动排期或通过 API 指定 Java 基础规划。
 
 ## 6. 更新与重置
 

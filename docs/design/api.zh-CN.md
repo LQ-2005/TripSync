@@ -4,7 +4,7 @@
 
 **已通过 · 2026-12-23 · [详细设计总览](detailed-design.zh-CN.md)**
 
-[OpenAPI 3.0.3 JSON](openapi.json)描述 /api/v1 下 84 个操作、69 个数据结构和会话 Cookie。此文件是后续 MicroProfile 导出的设计依据，发布前核对差异。下表为相对路径，@ 表示 /trips/{trip}。
+[OpenAPI 3.0.3 JSON](openapi.json)描述 /api/v1 下 85 个操作、69 个数据结构和会话 Cookie。2026-12-28 [交付核查](../delivery/README.zh-CN.md)已与 MicroProfile 导出结果比对并同步路径和 HTTP 方法。下表为相对路径，@ 表示 /trips/{trip}。
 
 ## 1. 调用约定
 
@@ -80,6 +80,7 @@
 | M03 | `GET @/members` | roster | M | - | Member[] |
 | M03 | `DELETE @/members/me` | leave | M | - | 204 |
 | M03 | `DELETE @/members/{member}` | removeMember | O V | - | 204 |
+| M03 | `GET @/restrictions` | blockedMembers | O | - | Member[] |
 | M03 | `DELETE @/restrictions/{member}` | unblock | O | - | 204 |
 | M03 | `POST @/transfer` | transfer | O VK | Transfer | Trip |
 | M04 | `PUT @/availability/me` | submitDates | M | Reply | Matches |

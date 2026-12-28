@@ -2,8 +2,8 @@
 # Usage: docker compose -f compose.yaml -f compose.local.yaml up -d
 services:
   backend:
-    ports:
+    ports: !override
       - "9081:9080"
   web:
-    ports:
+    ports: !override
       - "8081:80"

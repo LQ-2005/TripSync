@@ -6,6 +6,8 @@
 
 **All five fixes passed regression.** The initial run had 9 passes, 3 failures and 1 partial result. The four affected cases now pass, bringing the latest results to 13/13 across both runs. The admin form observation was checked separately. Final acceptance of all 75 cases remains with the team.
 
+[Delivery and sign-off matrix](../delivery/acceptance-matrix.md)
+
 ## Regression after the five fixes · 2026-12-28
 
 The isolated stack ran a locally built WAR and Vue production bundle with Flyway V008. The earlier run used the baseline above. The regression used the working tree with the fixes. Controlled replies from a local model stub and a Mailpit outage exercised the actual application and MySQL transactions.

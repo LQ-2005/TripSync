@@ -4,7 +4,7 @@
 
 **Approved · 2026-12-23 · [Design index](detailed-design.md)**
 
-[OpenAPI 3.0.3 JSON](openapi.json) describes 84 operations, 69 schemas and the session cookie for /api/v1. This is the design input for the later MicroProfile export. Resolve differences before release. All paths below are relative to this base. Expand @ to /trips/{trip}.
+[OpenAPI 3.0.3 JSON](openapi.json) describes 85 operations, 69 schemas and the session cookie for /api/v1. The 2026-12-28 [delivery check](../delivery/README.md) reconciled paths and HTTP methods with the MicroProfile export. All paths below are relative to this base. Expand @ to /trips/{trip}.
 
 ## 1. Calling rules
 
@@ -80,6 +80,7 @@ Successful reads and updates use 200. Selected creations use 201, queued plannin
 | M03 | `GET @/members` | roster | M | - | Member[] |
 | M03 | `DELETE @/members/me` | leave | M | - | 204 |
 | M03 | `DELETE @/members/{member}` | removeMember | O V | - | 204 |
+| M03 | `GET @/restrictions` | blockedMembers | O | - | Member[] |
 | M03 | `DELETE @/restrictions/{member}` | unblock | O | - | 204 |
 | M03 | `POST @/transfer` | transfer | O VK | Transfer | Trip |
 | M04 | `PUT @/availability/me` | submitDates | M | Reply | Matches |

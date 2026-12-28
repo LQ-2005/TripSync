@@ -1,0 +1,1 @@
+PASS Edge 159.0.4402.78 auth form rendered at 1366 x 768, zero page errors

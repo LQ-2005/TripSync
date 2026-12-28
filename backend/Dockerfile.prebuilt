@@ -1,0 +1,5 @@
+# Build with mvn package first. Only the application and its JDBC driver enter the runtime.
+FROM icr.io/appcafe/open-liberty:full-java17-openj9-ubi
+COPY target/tripsync.war /config/dropins/tripsync.war
+COPY target/liberty/wlp/usr/servers/tripsync/lib/mysql-connector-j-*.jar /config/lib/
+COPY src/main/liberty/config/server.xml /config/server.xml

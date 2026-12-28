@@ -1,0 +1,15 @@
+PASS Nginx SPA route
+PASS DeliveryHost registered via Mailpit and signed in
+PASS DeliveryGuest registered via Mailpit and signed in
+PASS Fixed trip created
+PASS Invitation preview and join
+PASS Only organiser reads re-entry restrictions
+PASS Place lookup unavailable without keys
+PASS Manual proposal and two votes
+PASS Unconfigured model fails explicitly
+PASS Explicit Java planner completed
+PASS Preview leaves shared plan untouched
+PASS Member sees confirmed plan
+PASS Organiser publishes after member denial
+PASS Member reads published state
+PASS Member admin denial and sign-out

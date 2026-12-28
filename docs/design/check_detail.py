@@ -42,8 +42,8 @@ for path, methods in spec["paths"].items():
         if method != "get":
             require(any(p["name"] == "X-CSRF-Token" for p in params), op)
         operations[op] = [item["tags"][0], method.upper() + " " + path, item["x-access"]]
-require(len(operations) == 84, "Operation count")
-print("PASS 84 operation IDs, path parameters, CSRF declarations and 69 schema references")
+require(len(operations) == 85, "Operation count")
+print("PASS 85 operation IDs, path parameters, CSRF declarations and 69 schema references")
 
 for suffix in ["", ".zh-CN"]:
     def page(name):
